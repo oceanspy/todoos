@@ -25,7 +25,7 @@ AddItemUseCase::AddItemUseCase(IOService& ioService,
 void
 AddItemUseCase::execute(Command& command, ListName& currentList)
 {
-    AddItemAction itemAction(ioService, commandService, listItemService);
+    AddItemAction itemAction(ioService, commandService, listItemService, listService);
     std::string id = itemAction.execute(command, currentList);
 
     Command describeCommand(id, {}, {});

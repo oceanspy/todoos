@@ -1,5 +1,8 @@
 # ToDoOs
 ## Unreleased
+- `add {value} -C/--create-attached-from-list {list}`: also attach to the new item one child per open
+  (not completed / cancelled) top-level item of `{list}`, with the same text and priority, status queued.
+  An unknown list adds nothing; cannot be combined with `--to`.
 - `add -i/--id {id}`: choose the id of a new item (4 letters or digits, upper or lower case). When it
   is already used, a generated id is given instead and a notice says so; a malformed id is refused.
 - **Breaking:** the deadline option is now `-x/--deadline` (was `-i`), so `-i` can name the id of a new item.

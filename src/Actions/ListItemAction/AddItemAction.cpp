@@ -1,9 +1,13 @@
 #include "AddItemAction.h"
 
-AddItemAction::AddItemAction(IOService& ioService, CommandService& commandService, ListItemService& listItemService)
+AddItemAction::AddItemAction(IOService& ioService,
+                             CommandService& commandService,
+                             ListItemService& listItemService,
+                             ListService& listService)
   : ioService(ioService)
   , commandService(commandService)
   , listItemService(listItemService)
+  , listService(listService)
 {
 }
 
@@ -53,6 +57,30 @@ AddItemAction::execute(Command& command, ListName& listName)
     // --id {id}: used when free, a generated id otherwise
     const std::string requestedId = command.hasOption("id") ? command.getOption("id") : "";
 
+    // --create-attached-from-list {list}: one child per open top-level item of that list. The source
+    // items are read before the new item is written, so nothing is added when the list is invalid.
+    const bool withAttachedFromList = command.hasOption("create-attached-from-list");
+    const std::string sourceListValue = withAttachedFromList ? command.getOption("create-attached-from-list") : "";
+    std::vector<ListItemEntity> sourceItems;
+    if (withAttachedFromList) {
+        if (!parentId.empty()) {
+            ioService.br();
+            ioService.error("Items cannot be attached to a child item: --create-attached-from-list cannot be used "
+                            "with --to.");
+            ioService.br();
+            return id;
+        }
+        try {
+            ListName sourceListName = listService.createListName(sourceListValue);
+            sourceItems = listItemService.getOpenTopLevelItems(sourceListName);
+        } catch (std::exception& e) {
+            ioService.br();
+            ioService.error("List " + sourceListValue + " not found.");
+            ioService.br();
+            return id;
+        }
+    }
+
     try {
         id = listItemService.add(listName,
                                  StringHelpers::vectorToString(itemValueFromArguments),
@@ -69,11 +97,33 @@ AddItemAction::execute(Command& command, ListName& listName)
         return id;
     }
 
+    long attachedCount = 0;
+    for (const ListItemEntity& sourceItem : sourceItems) {
+        const std::string sourcePriority = *sourceItem.priority()->getName();
+        try {
+            listItemService.add(listName, *sourceItem.getValue(), &sourcePriority, nullptr, 0, id);
+            attachedCount++;
+        } catch (std::exception& e) {
+            ioService.br();
+            ioService.error("Item \"" + *sourceItem.getValue() + "\" could not be attached.");
+            ioService.info(e.what());
+        }
+    }
+
     ioService.br();
     if (!requestedId.empty() && requestedId != id) {
         ioService.info("Id " + requestedId + " is already used, a new id was generated.");
     }
-    ioService.success("Item " + id + " correctly added" + (parentId.empty() ? "" : " to " + parentId) + ".");
+    if (withAttachedFromList && sourceItems.empty()) {
+        ioService.info("No open item in list " + sourceListValue + ", nothing attached.");
+    }
+    std::string attachedMessage;
+    if (attachedCount > 0) {
+        attachedMessage = " with " + std::to_string(attachedCount) + " attached item" + (attachedCount > 1 ? "s" : "") +
+                          " from " + sourceListValue;
+    }
+    ioService.success("Item " + id + " correctly added" + (parentId.empty() ? "" : " to " + parentId) +
+                      attachedMessage + ".");
     ioService.br();
     return id;
 }

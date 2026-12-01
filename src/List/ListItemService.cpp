@@ -1018,6 +1018,19 @@ ListItemService::getChildren(const std::string& parentId, ListName& listName)
     return children;
 }
 
+std::vector<ListItemEntity>
+ListItemService::getOpenTopLevelItems(ListName& listName)
+{
+    std::vector<ListItemEntity> items;
+    for (const ListItemEntity& item : get(listName)) {
+        if (!item.hasParent() && !*item.status()->isClosed()) {
+            items.push_back(item);
+        }
+    }
+
+    return items;
+}
+
 std::vector<std::string>
 ListItemService::getChildIdsFollowingStatus(const std::string& parentId,
                                             ListName& listName,

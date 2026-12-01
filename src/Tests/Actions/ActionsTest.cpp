@@ -18,6 +18,7 @@
 #include "../Mock/MockAppInitialization.h"
 #include "../Mock/MockAppInstallation.h"
 #include <catch2/catch_test_macros.hpp>
+#include <map>
 
 TEST_CASE("Remove controller", "[CommandRouter][Remove]")
 {
@@ -617,7 +618,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = listService.createUsedListName();
 
-        AddItemAction actions(ioService, commandService, listItemService);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addCommand, listName));
 
         std::vector<ListItemEntity> items = listItemService.get(listName);
@@ -650,13 +651,84 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = listService.createUsedListName();
 
-        AddItemAction actions(ioService, commandService, listItemService);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
         std::string id = actions.execute(addCommand, listName);
         REQUIRE(*listItemService.find(id, listName).getParentId() == "aaaa");
 
         Command orphanCommand = Command("add", { "orphan" }, { { "to", "zzzz" } }, "add orphan --to zzzz");
         REQUIRE(actions.execute(orphanCommand, listName).empty());
         REQUIRE(listItemService.get(listName).size() == 3);
+
+        installation.wipe();
+        installation.make();
+    }
+
+    SECTION("add --create-attached-from-list attaches the open top-level items of the list")
+    {
+        Command addCommand = Command(
+            "add", { "example" }, { { "create-attached-from-list", "tempList2Name" } }, "add example -C tempList2Name");
+        ConfigService configService(ioService, init, configRepository, cacheRepository, addCommand);
+        ListItemRepository listItemRepository(
+            configService, fileDataStorageServicePtr.get(), priorityService, statusService);
+        DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+        ListItemService listItemService(
+            ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+        ListRepository listRepository(configService, fileDataStorageServicePtr.get());
+        ListService listService(ioService, configService, listRepository, bus);
+        ListName listName = listService.createUsedListName();
+
+        // Source list: cccc "test 1" (high, queued), dddd "test 2" (medium, started), plus a completed
+        // item and a child, which are not attached
+        ListName sourceListName = listService.createListName("tempList2Name");
+        const std::string completed = "completed";
+        listItemService.add(sourceListName, "done", nullptr, &completed);
+        listItemService.add(sourceListName, "sub item", nullptr, nullptr, 0, "cccc");
+
+        AddItemAction actions(ioService, commandService, listItemService, listService);
+        std::string id = actions.execute(addCommand, listName);
+        REQUIRE_FALSE(id.empty());
+        REQUIRE(listItemService.find(id, listName).getParentId()->empty());
+
+        std::vector<ListItemEntity> children = listItemService.getChildren(id, listName);
+        REQUIRE(children.size() == 2);
+        std::map<std::string, std::string> priorityByValue;
+        for (const ListItemEntity& child : children) {
+            priorityByValue[*child.getValue()] = *child.priority()->getName();
+            REQUIRE(*child.status()->getName() == "queued");
+        }
+        REQUIRE(priorityByValue["test 1"] == "high");
+        REQUIRE(priorityByValue["test 2"] == "medium");
+        REQUIRE(listItemService.get(listName).size() == 5);
+        // The source list is unchanged
+        REQUIRE(listItemService.get(sourceListName).size() == 4);
+
+        installation.wipe();
+        installation.make();
+    }
+
+    SECTION("add --create-attached-from-list adds nothing with an unknown list or with --to")
+    {
+        Command unknownCommand =
+            Command("add", { "example" }, { { "create-attached-from-list", "nope" } }, "add example -C nope");
+        ConfigService configService(ioService, init, configRepository, cacheRepository, unknownCommand);
+        ListItemRepository listItemRepository(
+            configService, fileDataStorageServicePtr.get(), priorityService, statusService);
+        DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+        ListItemService listItemService(
+            ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+        ListRepository listRepository(configService, fileDataStorageServicePtr.get());
+        ListService listService(ioService, configService, listRepository, bus);
+        ListName listName = listService.createUsedListName();
+
+        AddItemAction actions(ioService, commandService, listItemService, listService);
+        REQUIRE(actions.execute(unknownCommand, listName).empty());
+
+        Command withToCommand = Command("add",
+                                        { "example" },
+                                        { { "create-attached-from-list", "tempList2Name" }, { "to", "aaaa" } },
+                                        "add example -C tempList2Name --to aaaa");
+        REQUIRE(actions.execute(withToCommand, listName).empty());
+        REQUIRE(listItemService.get(listName).size() == 2);
 
         installation.wipe();
         installation.make();
@@ -676,7 +748,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = listService.createUsedListName();
 
-        AddItemAction actions(ioService, commandService, listItemService);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(emptyAddCommand, listName));
 
         // No item should have been added
@@ -699,7 +771,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = listService.createUsedListName();
 
-        AddItemAction actions(ioService, commandService, listItemService);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addWithPrio, listName));
 
         std::vector<ListItemEntity> items = listItemService.get(listName);
@@ -724,7 +796,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = listService.createUsedListName();
 
-        AddItemAction actions(ioService, commandService, listItemService);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addCommand, listName));
 
         std::vector<ListItemEntity> items = listItemService.get(listName);

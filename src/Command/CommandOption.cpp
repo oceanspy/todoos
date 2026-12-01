@@ -26,6 +26,7 @@ CommandOption::populateOptions()
     options["F"] = "force-permanently";
     options["a"] = "attached";
     options["i"] = "id";
+    options["C"] = "create-attached-from-list";
 }
 
 bool
@@ -59,6 +60,8 @@ CommandOption::isOptionWithValue(const std::string& arg)
     } else if (shortToLongOption(arg) == "to") {
         return true;
     } else if (shortToLongOption(arg) == "id") {
+        return true;
+    } else if (shortToLongOption(arg) == "create-attached-from-list") {
         return true;
     }
 

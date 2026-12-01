@@ -42,6 +42,15 @@ CommandAutoCompleteUseCase::execute(Command& command)
                 return true;
             }
             return true;
+        } else if (command.hasOption("create-attached-from-list") &&
+                   !listService.isListExist(command.getOption("create-attached-from-list"))) {
+            // add --create-attached-from-list {list}: the source list of the attached items
+            try {
+                autocompleteOptionList(command, "create-attached-from-list");
+            } catch (std::exception& e) {
+                return true;
+            }
+            return true;
         } else if (command.hasOption("id") && command.getOption("id").empty()) {
             // add --id {id}: a new id is typed, nothing to suggest
             return true;
