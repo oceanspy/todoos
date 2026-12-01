@@ -2,6 +2,7 @@
 #include "../../../List/ListItems/ListItemEntity.h"
 #include "../../../FileDataStorageRepositories/ListRepository.h"
 #include "../../../IOService/IOService.h"
+#include "../../../List/CurrentList.h"
 #include "../../../List/ListService.h"
 #include "../../../Serializers/ConfSerializer.h"
 #include "../../../Serializers/JsonSerializer.h"
@@ -27,13 +28,13 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
     Command command = Command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     PriorityService priorityService = PriorityService();
     StatusService statusService = StatusService();
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     EventBus bus = EventBus();
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("Test setting and getting properties")
     {

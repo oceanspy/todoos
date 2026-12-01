@@ -14,6 +14,7 @@
 #include "src/IOService/IOService.h"
 #include "src/Init/AppInitialization.h"
 #include "src/Init/AppInstallation.h"
+#include "src/List/CurrentList.h"
 #include "src/List/ListItemService.h"
 #include "src/List/ListService.h"
 #include "src/Serializers/ConfSerializer.h"
@@ -100,7 +101,7 @@ main(int argc, const char* argv[])
     // Configuration initialization
     ConfigRepository configRepository = ConfigRepository(&confService, init.getConfigFilePath());
     ConfigRepository cacheRepository = ConfigRepository(&confService, init.getCacheFilePath());
-    ConfigService configService = ConfigService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService = ConfigService(ioService, init, configRepository, cacheRepository);
 
     // ----
     // Storage initialization
@@ -130,20 +131,21 @@ main(int argc, const char* argv[])
     ListService listService = ListService(ioService, configService, listRepository, bus);
 
     // ----
+    // Determine the list the command works on
+    ListName currentList = CurrentList(configService).determine(command);
+
+    // ----
     // Dealing with command autocomplete
     if (CommandService::isCommand(command, Command::COMMAND_AUTOCOMPLETE)) {
         try {
-            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService).execute(command);
+            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService)
+                .execute(command, currentList);
             return 0;
         } catch (const std::exception& e) {
             // Just Quit
             return 1;
         }
     }
-
-    // ----
-    // Get list used
-    ListName currentList = listService.createUsedListName();
 
     // ----
     // TEMPORARY: rows now carry a parent_id column, refuse to run on unmigrated data

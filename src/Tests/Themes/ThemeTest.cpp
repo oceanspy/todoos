@@ -7,6 +7,7 @@
 #include "../../FileDataStorageRepositories/ListRepository.h"
 #include "../../Helpers/StringHelpers.h"
 #include "../../Helpers/TerminalStyle.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListCountSummary.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/ListItemEntity.h"
@@ -130,7 +131,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     Command command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -146,7 +147,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     EventBus bus;
     ListService listService(ioService, configService, listRepository, bus);
 
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     Default theme(ioService, listService, listItemService, 140, 140);
 
@@ -681,7 +682,7 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
     Command command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     PriorityService priorityService;
     StatusService statusService;
     ListItemRepository listItemRepository(
@@ -694,7 +695,7 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
     ListRepository listRepository(configService, jsonFileDataStorageServicePtr.get());
     EventBus bus;
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     ChildRowTheme theme(ioService, listService, listItemService, 140, 140);
     theme.fitIdColumn({});

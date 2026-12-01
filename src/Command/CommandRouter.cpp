@@ -62,7 +62,7 @@ CommandRouter::execute(Command& command, ListName& currentList)
     switch (commandService.list().getCommandId(CommandService::getCommandName(command.getName()))) {
         case CommandRegistry::SHOW:
             ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
-                .execute(command);
+                .execute(command, currentList);
             return;
         case CommandRegistry::ADD: {
             DescribeItemUseCase describeItemUseCase(ioService,
@@ -100,7 +100,8 @@ CommandRouter::execute(Command& command, ListName& currentList)
                 .execute(command, currentList);
             return;
         case CommandRegistry::FIND:
-            FindUseCase(ioService, configService, listService, listItemService, themeService).execute(command);
+            FindUseCase(ioService, configService, listService, listItemService, themeService)
+                .execute(command, currentList);
             return;
         case CommandRegistry::PRIORITY:
             PriorityUseCase(ioService, listItemService, listService, configService, themeService)
@@ -217,7 +218,7 @@ CommandRouter::execute(Command& command, ListName& currentList)
                     ioService, listService, listItemService, fileStorageService, configService, themeService)
                     .execute(subCommand);
             } else if (commandService.isCommand(subCommand, "current")) {
-                CurrentListUseCase(ioService, configService).execute(subCommand);
+                CurrentListUseCase(ioService, configService).execute(subCommand, currentList);
             } else {
                 help.commandNotFound();
             }
@@ -231,7 +232,7 @@ CommandRouter::execute(Command& command, ListName& currentList)
                               fileStorageService,
                               configService,
                               themeService)
-                .execute(command);
+                .execute(command, currentList);
             return;
         case CommandRegistry::STATS:
             StatsUseCase(ioService, configService, listItemService, themeService, listService)

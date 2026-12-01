@@ -21,7 +21,7 @@ class ShowUseCase
                 ListService& listService,
                 ListItemService& listItemService,
                 ThemeService& themeService);
-    void execute(Command& command);
+    void execute(Command& command, ListName& currentList);
 
   private:
     IOService& ioService;

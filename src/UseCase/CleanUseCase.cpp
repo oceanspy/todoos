@@ -23,7 +23,7 @@ CleanUseCase::execute(Command& command, ListName& currentList)
 {
     ioService.br();
     std::string message = "Are you sure you want to archive all completed & cancelled from ";
-    message += StringHelpers::colorize(configService.getUsedListNameStr(), RED);
+    message += StringHelpers::colorize(currentList.getName(), RED);
     message += " list? (yes/no) ";
     std::string answer = ioService.ask(message);
 

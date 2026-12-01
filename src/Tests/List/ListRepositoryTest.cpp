@@ -24,10 +24,9 @@ TEST_CASE("ListRepositoryTest", "[ListRepository]")
     std::string tempList2Name = "tempList2Name";
     installation.wipe();
     installation.make();
-    Command command = Command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
 
     SECTION("Test get method")

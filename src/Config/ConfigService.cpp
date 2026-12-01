@@ -6,13 +6,11 @@
 ConfigService::ConfigService(IOService& ioService,
                              AppInitializationInterface& init,
                              ConfigRepository& configRepository,
-                             ConfigRepository& cacheRepository,
-                             Command& command)
+                             ConfigRepository& cacheRepository)
   : ioService(ioService)
   , init(init)
   , configRepository(configRepository)
   , cacheRepository(cacheRepository)
-  , command(command)
 {
 }
 
@@ -152,26 +150,10 @@ ConfigService::getDefaultList()
 }
 
 std::string
-ConfigService::getUsedListNameStr()
+ConfigService::getCurrentListNameStr()
 {
-    if (!command.getOptions().empty() && command.hasOption("list")) {
-        return command.getOption("list");
-    }
-
     ConfigEntity cacheEntity = cacheRepository.find("currentList");
     return *cacheEntity.getValue();
-}
-
-std::string
-ConfigService::getUsedListVariantStr()
-{
-    if (!command.getOptions().empty() && command.hasOption("archived")) {
-        return "archive";
-    } else if (!command.getOptions().empty() && command.hasOption("deleted")) {
-        return "delete";
-    }
-
-    return "default";
 }
 
 std::filesystem::path
@@ -206,7 +188,7 @@ ConfigService::getListDeleteFilePath(const std::string& listName)
 std::filesystem::path
 ConfigService::getCurrentListFilePath()
 {
-    return getListFilePath(getUsedListNameStr());
+    return getListFilePath(getCurrentListNameStr());
 }
 
 std::filesystem::path

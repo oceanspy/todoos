@@ -19,7 +19,7 @@ class SwitchListUseCase
                       FileStorageService& fileStorageService,
                       ConfigService& configService,
                       ThemeService& themeService);
-    void execute(Command& command);
+    void execute(Command& command, ListName& currentList);
 
   private:
     IOService& ioService;

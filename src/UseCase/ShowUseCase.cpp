@@ -65,7 +65,7 @@ ShowUseCase::filterListItemsWithOptions(Command& command, std::vector<ListItemEn
 }
 
 void
-ShowUseCase::execute(Command& command)
+ShowUseCase::execute(Command& command, ListName& currentList)
 {
     if (commandService.hasSubCommand(command) && commandService.getSubCommand(command).getName() == "all") {
         std::vector<ListName> listNames = {};
@@ -73,7 +73,7 @@ ShowUseCase::execute(Command& command)
 
         std::vector<ListEntity> lists = listService.get();
         for (const ListEntity& list : lists) {
-            ListName listName = listService.createListName(*list.getName(), configService.getUsedListVariantStr());
+            ListName listName = listService.createListName(*list.getName(), currentList.getVariant());
             listNames.push_back(listName);
 
             std::vector<ListItemEntity> listItems = listItemService.get(listName);
@@ -97,7 +97,7 @@ ShowUseCase::execute(Command& command)
     }
 
     if (commandService.hasSubCommand(command) && command.countArguments() >= 1) {
-        std::string variant = configService.getUsedListVariantStr();
+        std::string variant = currentList.getVariant();
         std::vector<ListName> listNames = {};
         std::vector<ListItemEntity> allListItems = {};
 
@@ -161,8 +161,7 @@ ShowUseCase::execute(Command& command)
         return;
     }
 
-    std::string listNameStr = configService.getUsedListNameStr();
-    ListName listName = listService.createListName(listNameStr, configService.getUsedListVariantStr());
+    ListName listName = listService.createListName(currentList.getName(), currentList.getVariant());
     ShowAction show(ioService, listService, listItemService, themeService);
 
     std::vector<ListItemEntity> listItems = listItemService.get(listName);

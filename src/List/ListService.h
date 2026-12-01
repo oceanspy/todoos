@@ -15,7 +15,6 @@ class ListService
 {
   public:
     ListService(IOService& ioService, ConfigService& configService, ListRepository& listRepository, EventBus& bus);
-    ListName createUsedListName();
     ListName createListName(std::string name, std::string variant = "default");
     std::vector<ListName> getAutocompletedLists(std::string& name, std::string& variant);
     ListEntity find(const std::string& listName);

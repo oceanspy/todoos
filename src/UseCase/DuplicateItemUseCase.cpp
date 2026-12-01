@@ -24,7 +24,7 @@ DuplicateItemUseCase::execute(Command& command, ListName& currentList)
     std::string newListNameStr = action.execute(command, currentList);
 
     if (!newListNameStr.empty()) {
-        ListName newListName = listService.createListName(newListNameStr, configService.getUsedListVariantStr());
+        ListName newListName = listService.createListName(newListNameStr, currentList.getVariant());
         ShowAction show(ioService, listService, listItemService, themeService);
 
         std::vector<ListItemEntity> listItems = listItemService.get(newListName);

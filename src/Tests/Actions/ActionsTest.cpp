@@ -12,6 +12,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListService.h"
 #include "../../Serializers/ConfSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
@@ -37,7 +38,7 @@ TEST_CASE("Remove controller", "[CommandRouter][Remove]")
     Command command = Command("remove", { "aaaa" }, {}, "remove aaaa");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -49,7 +50,7 @@ TEST_CASE("Remove controller", "[CommandRouter][Remove]")
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("remove with valid ID soft deletes item")
     {
@@ -279,7 +280,7 @@ TEST_CASE("Status controller", "[CommandRouter][Status]")
     Command command = Command("start", { "aaaa" }, {}, "start aaaa");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -291,7 +292,7 @@ TEST_CASE("Status controller", "[CommandRouter][Status]")
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("markAs changes item status")
     {
@@ -501,7 +502,7 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
     Command command = Command("increase", { "aaaa" }, {}, "increase aaaa");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -513,7 +514,7 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("increase priority")
     {
@@ -607,7 +608,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     SECTION("add via AddItemAction")
     {
         Command addCommand = Command("add", { "new", "test", "item" }, {}, "add new test item");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -616,7 +617,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addCommand);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addCommand, listName));
@@ -641,7 +642,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     SECTION("add --to {id} adds a child; an unknown parent adds nothing")
     {
         Command addCommand = Command("add", { "child" }, { { "to", "aaaa" } }, "add child --to aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -649,7 +650,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addCommand);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         std::string id = actions.execute(addCommand, listName);
@@ -667,7 +668,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     {
         Command addCommand = Command(
             "add", { "example" }, { { "create-attached-from-list", "tempList2Name" } }, "add example -C tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -675,7 +676,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addCommand);
 
         // Source list: cccc "test 1" (high, queued), dddd "test 2" (medium, started), plus a completed
         // item and a child, which are not attached
@@ -710,7 +711,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     {
         Command unknownCommand =
             Command("add", { "example" }, { { "create-attached-from-list", "nope" } }, "add example -C nope");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, unknownCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -718,7 +719,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(unknownCommand);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE(actions.execute(unknownCommand, listName).empty());
@@ -737,7 +738,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     SECTION("add with empty arguments does not throw")
     {
         Command emptyAddCommand = Command("add", {}, {}, "add");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, emptyAddCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -746,7 +747,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(emptyAddCommand);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(emptyAddCommand, listName));
@@ -760,7 +761,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     {
         std::map<std::string, std::string> options = { { "priority", "critical" } };
         Command addWithPrio = Command("add", { "urgent", "task" }, options, "add urgent task -p critical");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addWithPrio);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -769,7 +770,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addWithPrio);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addWithPrio, listName));
@@ -785,7 +786,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
     {
         // This is tested indirectly via add - the value should be "word1 word2 word3"
         Command addCommand = Command("add", { "word1", "word2", "word3" }, {}, "add word1 word2 word3");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addCommand);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(
             configService, fileDataStorageServicePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -794,7 +795,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addCommand);
 
         AddItemAction actions(ioService, commandService, listItemService, listService);
         REQUIRE_NOTHROW(actions.execute(addCommand, listName));

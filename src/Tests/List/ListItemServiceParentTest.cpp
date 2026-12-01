@@ -1,6 +1,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
 #include "../../IOService/IOService.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemId.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListService.h"
@@ -33,7 +34,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     Command command = Command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService = PriorityService();
     StatusService statusService = StatusService();
@@ -45,7 +46,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     ListName listNameDelete = ListName::createVariant(listName, "delete");
     ListName tempListName = listService.createListName(tempListNameStr);

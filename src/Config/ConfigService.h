@@ -1,7 +1,6 @@
 #ifndef CONFIGSERVICE_H
 #define CONFIGSERVICE_H
 
-#include "../Command/Command.h"
 #include "../FileDataStorageRepositories/ConfigRepository.h"
 #include "../IOService/IOService.h"
 #include "../Init/AppInitializationInterface.h"
@@ -14,8 +13,7 @@ class ConfigService
     ConfigService(IOService& ioService,
                   AppInitializationInterface& init,
                   ConfigRepository& configRepository,
-                  ConfigRepository& cacheRepository,
-                  Command& command);
+                  ConfigRepository& cacheRepository);
     std::vector<ConfigEntity> get();
     std::string getValue(const std::string& key);
     bool isTrue(const std::string& key);
@@ -28,8 +26,8 @@ class ConfigService
     std::filesystem::path getAppDirPath();
     std::string getFileDataStorageType();
     std::string getDefaultSystemExtension();
-    std::string getUsedListNameStr();
-    std::string getUsedListVariantStr();
+    // The list saved as in use; the list a command works on is decided by CurrentList
+    std::string getCurrentListNameStr();
     std::string getDefaultList();
     std::filesystem::path getListofListFilePath();
     std::filesystem::path getListFilePath(const std::string& listName);
@@ -45,7 +43,6 @@ class ConfigService
     AppInitializationInterface& init;
     ConfigRepository& configRepository;
     ConfigRepository& cacheRepository;
-    Command& command;
     ConfigRepository& getRepository(const std::string& key);
 };
 

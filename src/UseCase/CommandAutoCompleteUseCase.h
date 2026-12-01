@@ -15,7 +15,7 @@ class CommandAutoCompleteUseCase
                                CommandService& commandService,
                                ListService& listService,
                                ListItemService& listItemService);
-    bool execute(Command& command);
+    bool execute(Command& command, ListName& currentList);
 
   protected:
     void autocompleteOptionList(Command& command, const std::string& optionName);

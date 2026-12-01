@@ -14,12 +14,6 @@ ListService::ListService(IOService& ioService,
 }
 
 ListName
-ListService::createUsedListName()
-{
-    return ListName(configService.getUsedListNameStr(), configService.getUsedListVariantStr());
-}
-
-ListName
 ListService::createListName(std::string name, std::string variant)
 {
     if (!isListExist(name)) {

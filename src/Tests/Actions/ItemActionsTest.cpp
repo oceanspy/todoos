@@ -12,6 +12,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/PriorityService.h"
 #include "../../List/ListItems/StatusService.h"
@@ -54,7 +55,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     SECTION("append adds text to end of item value")
     {
         Command command("append", { "aaaa", "appended", "text" }, {}, "append aaaa appended text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -62,7 +63,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -79,7 +80,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     SECTION("append with no arguments does not throw")
     {
         Command command("append", {}, {}, "append");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -87,7 +88,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -99,7 +100,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     SECTION("append with only ID and no text does not throw")
     {
         Command command("append", { "aaaa" }, {}, "append aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -107,7 +108,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -116,7 +117,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     SECTION("append with invalid ID does not throw")
     {
         Command command("append", { "!!!", "some", "text" }, {}, "append !!! some text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -124,7 +125,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -136,7 +137,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     SECTION("append with non-existent ID does not throw")
     {
         Command command("append", { "zzzz", "some", "text" }, {}, "append zzzz some text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -144,7 +145,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -154,7 +155,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "low" } };
         Command command("append", { "aaaa", "extra" }, options, "append aaaa extra -p low");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -162,7 +163,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -178,7 +179,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     {
         std::map<std::string, std::string> options = { { "status", "paused" } };
         Command command("append", { "aaaa", "extra" }, options, "append aaaa extra -s paused");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -186,7 +187,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -202,7 +203,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "notapriority" } };
         Command command("append", { "aaaa", "extra" }, options, "append aaaa extra -p notapriority");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -210,7 +211,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         AppendItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -252,7 +253,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     SECTION("prepend adds text to beginning of item value")
     {
         Command command("prepend", { "aaaa", "prefix", "text" }, {}, "prepend aaaa prefix text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -260,7 +261,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -276,7 +277,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     SECTION("prepend with no arguments does not throw")
     {
         Command command("prepend", {}, {}, "prepend");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -284,7 +285,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -296,7 +297,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     SECTION("prepend with only ID does not throw")
     {
         Command command("prepend", { "aaaa" }, {}, "prepend aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -304,7 +305,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -313,7 +314,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     SECTION("prepend with invalid ID does not throw")
     {
         Command command("prepend", { "@#$%", "prefix" }, {}, "prepend @#$% prefix");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -321,7 +322,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -333,7 +334,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     SECTION("prepend with non-existent ID does not throw")
     {
         Command command("prepend", { "zzzz", "prefix" }, {}, "prepend zzzz prefix");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -341,7 +342,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -351,7 +352,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "low" } };
         Command command("prepend", { "aaaa", "note" }, options, "prepend aaaa note -p low");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -359,7 +360,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         PrependItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -375,7 +376,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
     {
         Command appendCmd("append", { "aaaa", "suffix" }, {}, "append aaaa suffix");
         Command prependCmd("prepend", { "bbbb", "prefix" }, {}, "prepend bbbb prefix");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, appendCmd);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -383,7 +384,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(appendCmd);
 
         AppendItemAction appendAction(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(appendAction.execute(appendCmd, listName));
@@ -433,7 +434,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     SECTION("edit replaces item value")
     {
         Command command("edit", { "aaaa", "new", "value" }, {}, "edit aaaa new value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -441,7 +442,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -456,7 +457,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     SECTION("edit with no arguments does not throw")
     {
         Command command("edit", {}, {}, "edit");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -464,7 +465,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -476,7 +477,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     SECTION("edit with invalid ID does not throw")
     {
         Command command("edit", { "!!!", "new", "value" }, {}, "edit !!! new value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -484,7 +485,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -497,7 +498,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "critical" } };
         Command command("edit", { "aaaa" }, options, "edit aaaa -p critical");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -505,7 +506,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -521,7 +522,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     {
         std::map<std::string, std::string> options = { { "status", "completed" } };
         Command command("edit", { "aaaa" }, options, "edit aaaa -s completed");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -529,7 +530,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -545,7 +546,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "bogus" } };
         Command command("edit", { "aaaa", "new", "text" }, options, "edit aaaa new text -p bogus");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -553,7 +554,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -566,7 +567,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     {
         std::map<std::string, std::string> options = { { "deadline", "notadate" } };
         Command command("edit", { "aaaa", "text" }, options, "edit aaaa text --deadline notadate");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -574,7 +575,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -583,7 +584,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     SECTION("edit with non-existent ID does not throw")
     {
         Command command("edit", { "zzzz", "new", "value" }, {}, "edit zzzz new value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -591,7 +592,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -600,7 +601,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
     SECTION("edit does not alter item count")
     {
         Command command("edit", { "aaaa", "updated", "value" }, {}, "edit aaaa updated value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -608,7 +609,7 @@ TEST_CASE("EditItemAction", "[Actions][EditItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         EditItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -650,7 +651,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline sets due date on item")
     {
         Command command("deadline", { "2031.01.15", "aaaa" }, {}, "deadline 2031.01.15 aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -658,7 +659,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -673,7 +674,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with no arguments does not throw")
     {
         Command command("deadline", {}, {}, "deadline");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -681,7 +682,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -690,7 +691,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with only date and no ID does not throw")
     {
         Command command("deadline", { "2031.01.15" }, {}, "deadline 2031.01.15");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -698,7 +699,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -707,7 +708,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with invalid ID does not throw")
     {
         Command command("deadline", { "2031.01.15", "!!!" }, {}, "deadline 2031.01.15 !!!");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -715,7 +716,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -727,7 +728,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with multiple IDs sets all deadlines")
     {
         Command command("deadline", { "2031.06.01", "aaaa", "bbbb" }, {}, "deadline 2031.06.01 aaaa bbbb");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -735,7 +736,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -752,7 +753,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with duplicate IDs deduplicates and sets deadline once")
     {
         Command command("deadline", { "2031.06.01", "aaaa", "aaaa" }, {}, "deadline 2031.06.01 aaaa aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -760,7 +761,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -775,7 +776,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
     SECTION("deadline with non-existent ID does not throw")
     {
         Command command("deadline", { "2031.06.01", "zzzz" }, {}, "deadline 2031.06.01 zzzz");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -783,7 +784,7 @@ TEST_CASE("DeadlineItemAction", "[Actions][DeadlineItem]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DeadlineItemAction action(ioService, commandService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -817,7 +818,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("copy", { "aaaa" }, forceOpt, "copy aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -826,7 +827,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         CopyItemAction action(ioService, listService, listItemService);
@@ -852,7 +853,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy with no arguments does not throw")
     {
         Command command("copy", {}, {}, "copy");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -861,7 +862,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         CopyItemAction action(ioService, listService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -870,7 +871,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy with --to but no ID does not throw")
     {
         Command command("copy", {}, { { "to", "tempList2Name" } }, "copy --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -879,7 +880,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         CopyItemAction action(ioService, listService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -889,7 +890,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     {
         std::map<std::string, std::string> options = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("copy", { "aaaa" }, options, "copy aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -898,7 +899,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         CopyItemAction action(ioService, listService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -920,7 +921,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy with non-existent source ID does not throw")
     {
         Command command("copy", { "zzzz" }, { { "to", "tempList2Name" } }, "copy zzzz --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -929,7 +930,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         CopyItemAction action(ioService, listService, listItemService);
         REQUIRE_NOTHROW(action.execute(command, listName));
@@ -938,7 +939,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy copies the item description to the target list")
     {
         Command command("copy", { "aaaa" }, { { "to", "tempList2Name" } }, "copy aaaa --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -947,7 +948,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         std::filesystem::path sourcePath = descriptionRepository.getFilePath("aaaa", listName);
@@ -972,7 +973,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy of an item without description does not create one in the target list")
     {
         Command command("copy", { "aaaa" }, { { "to", "tempList2Name" } }, "copy aaaa --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -981,7 +982,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         CopyItemAction action(ioService, listService, listItemService);
@@ -998,7 +999,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("copy", { "aaaa" }, forceOpt, "copy aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -1007,7 +1008,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         // target list already has an item aaaa with its own description, source aaaa has none
@@ -1029,7 +1030,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
     SECTION("copy of several items only copies the existing descriptions")
     {
         Command command("copy", { "aaaa", "bbbb" }, { { "to", "tempList2Name" } }, "copy aaaa bbbb --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -1038,7 +1039,7 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         std::filesystem::path sourcePath = descriptionRepository.getFilePath("bbbb", listName);

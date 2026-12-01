@@ -1,6 +1,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../IOService/IOService.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../Serializers/ConfSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
@@ -11,14 +12,14 @@
 #include <iostream>
 
 std::string
-captureGetCompletionOutput(CommandAutoCompleteUseCase& autocompleteService, Command& command)
+captureGetCompletionOutput(CommandAutoCompleteUseCase& autocompleteService, Command& command, ListName& currentList)
 {
     std::ostringstream oss;
     std::streambuf* coutBuffer = std::cout.rdbuf();
     std::cout.rdbuf(oss.rdbuf());
 
     // Call execute()
-    autocompleteService.execute(command);
+    autocompleteService.execute(command, currentList);
 
     // Restore cout buffer
     std::cout.rdbuf(coutBuffer);
@@ -54,7 +55,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -68,12 +69,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = commandService.getMainCommandListAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -84,7 +86,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -98,12 +100,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -114,7 +117,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -128,12 +131,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -144,7 +148,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -158,12 +162,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -174,7 +179,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -188,12 +193,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = priorityService.getNamesAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -204,7 +210,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -218,12 +224,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -234,7 +241,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -248,12 +255,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = statusService.getCommandNamesAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -264,7 +272,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -278,12 +286,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = statusService.getCommandNamesAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -294,7 +303,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -308,12 +317,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -325,7 +335,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -339,12 +349,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -356,7 +367,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -370,12 +381,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -389,7 +401,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -403,12 +415,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -419,7 +432,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -433,12 +446,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = commandService.getMainCommandListAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -449,7 +463,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -463,12 +477,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -479,7 +494,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -493,12 +508,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -509,7 +525,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -523,12 +539,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -539,7 +556,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -553,12 +570,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "\"test\\ 1\"\n";
         REQUIRE(printedString == expectedString);
     }
@@ -569,7 +587,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -583,12 +601,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -599,7 +618,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -613,12 +632,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -629,7 +649,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -643,12 +663,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = commandService.getMainCommandListAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -660,7 +681,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -674,12 +695,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = commandService.getMainCommandListAsString() + "\n";
         REQUIRE(printedString == expectedString);
     }
@@ -690,7 +712,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -704,12 +726,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -720,7 +743,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -734,12 +757,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -750,7 +774,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -764,12 +788,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "add rename remove show copy\n";
         REQUIRE(printedString == expectedString);
     }
@@ -780,7 +805,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -794,12 +819,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -810,7 +836,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -824,12 +850,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -841,7 +868,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -855,12 +882,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -874,7 +902,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -888,12 +916,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -904,7 +933,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -918,12 +947,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -934,7 +964,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -948,12 +978,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -964,7 +995,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -978,12 +1009,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -994,7 +1026,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1008,12 +1040,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1024,7 +1057,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1038,12 +1071,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -1054,7 +1088,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1068,12 +1102,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1084,7 +1119,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1098,12 +1133,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1114,7 +1150,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1128,12 +1164,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1144,7 +1181,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1158,12 +1195,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1174,7 +1212,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1188,12 +1226,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1204,7 +1243,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1218,12 +1257,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1234,7 +1274,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1248,12 +1288,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1264,7 +1305,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1278,12 +1319,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1294,7 +1336,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1308,12 +1350,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1324,7 +1367,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1338,12 +1381,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1354,7 +1398,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1368,12 +1412,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1384,7 +1429,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1398,12 +1443,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1414,7 +1460,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1428,12 +1474,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1444,7 +1491,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1458,12 +1505,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1474,7 +1522,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1488,12 +1536,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1504,7 +1553,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1518,12 +1567,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -1534,7 +1584,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1548,12 +1598,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1564,7 +1615,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1578,12 +1629,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "";
         REQUIRE(printedString == expectedString);
     }
@@ -1594,7 +1646,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1608,12 +1660,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1624,7 +1677,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1638,12 +1691,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "today tomorrow monday tuesday wednesday thursday friday saturday sunday "
                                      "next-week next-month next-year reset\n";
         REQUIRE(printedString == expectedString);
@@ -1655,7 +1709,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1669,12 +1723,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1685,7 +1740,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1699,12 +1754,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1715,7 +1771,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1729,12 +1785,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1746,7 +1803,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1760,12 +1817,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "tempList2Name tempListName\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1780,7 +1838,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1794,12 +1852,13 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Create an instance of CommandAutocompleteService
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
-        REQUIRE_NOTHROW(autocompleteService.execute(command));
+        REQUIRE_NOTHROW(autocompleteService.execute(command, currentList));
 
         // Capture the printed output of getCompletion()
-        std::string printedString = captureGetCompletionOutput(autocompleteService, command);
+        std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
         std::string expectedString = "aaaa bbbb\n";
         REQUIRE(printedString == expectedString);
     }
@@ -1809,7 +1868,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
     auto completionOf = [&](Command command) {
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1820,7 +1879,8 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
-        return captureGetCompletionOutput(autocompleteService, command);
+        ListName currentList = CurrentList(configService).determine(command);
+        return captureGetCompletionOutput(autocompleteService, command, currentList);
     };
 
     SECTION("Autocomplete commands: attach / detach / reassign suggest the item ids")
@@ -1893,7 +1953,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         Command command = Command("commands", { "restore" }, {}, "commands restore");
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService = PriorityService();
         StatusService statusService = StatusService();
         ListItemRepository listItemRepository(
@@ -1905,7 +1965,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // one item in the archive, one in the delete list
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName archiveName = ListName::createVariant(listName, "archive");
         ListName deleteName = ListName::createVariant(listName, "delete");
         std::string archivedId = listItemService.moveToVariant("aaaa", listName, archiveName);

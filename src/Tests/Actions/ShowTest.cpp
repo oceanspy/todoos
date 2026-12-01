@@ -5,6 +5,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/PriorityService.h"
 #include "../../List/ListItems/StatusService.h"
@@ -33,7 +34,7 @@ TEST_CASE("Show action", "[Show]")
     Command command("show", {}, {}, "show");
     ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -47,7 +48,7 @@ TEST_CASE("Show action", "[Show]")
     ListService listService(ioService, configService, listRepository, bus);
     ThemeService themeService(ioService, configService, listService, listItemService);
 
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     // ---- print -----------------------------------------------------------------
 

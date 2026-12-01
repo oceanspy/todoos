@@ -40,6 +40,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../List/ListItems/StatusService.cpp
         ../List/ListService.cpp
         ../List/ListName.cpp
+        ../List/CurrentList.cpp
         ../List/ListItemService.cpp
         ../List/ListItems/PriorityService.cpp
         ../List/ListItems/StatusService.cpp
@@ -79,6 +80,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         List/ListItemServiceCountSummaryTest.cpp
         List/ListServiceTest.cpp
         List/ListNameTest.cpp
+        List/CurrentListTest.cpp
         List/ListItemRepositoryTest.cpp
         Init/AppInstallationTest.cpp
         Serializers/ConfSerializerTest.cpp

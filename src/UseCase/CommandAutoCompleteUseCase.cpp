@@ -12,7 +12,7 @@ CommandAutoCompleteUseCase::CommandAutoCompleteUseCase(IOService& ioService,
 }
 
 bool
-CommandAutoCompleteUseCase::execute(Command& command)
+CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
 {
     if (!CommandService::isCommand(command, Command::COMMAND_AUTOCOMPLETE)) {
         return false;
@@ -29,7 +29,7 @@ CommandAutoCompleteUseCase::execute(Command& command)
         return true;
     }
 
-    ListName listName = listService.createUsedListName();
+    ListName listName = currentList;
 
     // Autocomplete for options
     // An option only stops the autocompletion while its value is still being typed (empty or not valid yet),

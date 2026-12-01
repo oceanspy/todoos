@@ -7,6 +7,7 @@
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
 #include "../../Helpers/StringHelpers.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/ListItemEntity.h"
 #include "../../List/ListItems/PriorityService.h"
@@ -45,7 +46,7 @@ TEST_CASE("ThemeService", "[ThemeService]")
     Command command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     PriorityService priorityService;
     StatusService statusService;
@@ -61,7 +62,7 @@ TEST_CASE("ThemeService", "[ThemeService]")
     EventBus bus;
     ListService listService(ioService, configService, listRepository, bus);
 
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     // ---- getTheme ---------------------------------------------------------------
 

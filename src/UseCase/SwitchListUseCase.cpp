@@ -21,7 +21,7 @@ SwitchListUseCase::SwitchListUseCase(IOService& ioService,
 }
 
 void
-SwitchListUseCase::execute(Command& command)
+SwitchListUseCase::execute(Command& command, ListName& currentList)
 {
     std::string listName =
         command.getArguments().empty() ? configService.getDefaultList() : command.getArguments().at(0);
@@ -38,7 +38,7 @@ SwitchListUseCase::execute(Command& command)
     ioService.br();
 
     ListName currentListName =
-        listService.createListName(configService.getUsedListNameStr(), configService.getUsedListVariantStr());
+        listService.createListName(configService.getCurrentListNameStr(), currentList.getVariant());
     ShowAction show(ioService, listService, listItemService, themeService);
 
     std::vector<ListItemEntity> listItems = listItemService.get(currentListName);
