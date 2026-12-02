@@ -66,6 +66,9 @@ TEST_CASE("CommandOptionTest", "[CommandOption]")
         REQUIRE(commandOption.isOptionWithValue("t") == true);
         REQUIRE(commandOption.isOptionWithValue("to") == true);
         REQUIRE(commandOption.getLongOptionName("t") == "to");
+        REQUIRE(commandOption.isOptionWithValue("C") == true);
+        REQUIRE(commandOption.isOptionWithValue("create-attached-from-list") == true);
+        REQUIRE(commandOption.getLongOptionName("C") == "create-attached-from-list");
 
         REQUIRE(commandOption.isOptionWithValue("A") == false);
         REQUIRE(commandOption.isOptionWithValue("archived") == false);

@@ -26,7 +26,7 @@ RenameListAction::execute(Command& command)
     std::string oldListName = removeSpaceFromListName(arguments.at(0));
     std::string newListName = removeSpaceFromListName(arguments.at(1));
     std::string goBackList =
-        configService.getUsedListNameStr() == oldListName ? newListName : configService.getUsedListNameStr();
+        configService.getCurrentListNameStr() == oldListName ? newListName : configService.getCurrentListNameStr();
 
     try {
         ListName oldList = listService.createListName(oldListName);

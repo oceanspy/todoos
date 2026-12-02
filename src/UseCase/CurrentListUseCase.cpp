@@ -8,9 +8,9 @@ CurrentListUseCase::CurrentListUseCase(IOService& ioService, ConfigService& conf
 }
 
 void
-CurrentListUseCase::execute(Command& command)
+CurrentListUseCase::execute(Command& command, ListName& currentList)
 {
-    std::string name = configService.getUsedListNameStr();
+    std::string name = currentList.getName();
     std::replace(name.begin(), name.end(), '_', ' ');
     ioService.print(name);
 }

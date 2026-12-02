@@ -1,6 +1,7 @@
 #include "../../List/ListService.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
 #include "../../IOService/IOService.h"
+#include "../../List/CurrentList.h"
 #include "../../Serializers/ConfSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
 #include "../Mock/MockAppInitialization.h"
@@ -28,11 +29,11 @@ TEST_CASE("ListServiceTest", "[ListService]")
     Command command = Command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     ListRepository listRepository(configService, fileDataStorageServicePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     ListName listNameDelete = ListName::createVariant(listName, "delete");
     ListName tempListName = listService.createListName(tempListNameStr);
@@ -142,7 +143,7 @@ TEST_CASE("ListServiceTest", "[ListService]")
         REQUIRE(result == true);
 
         // Verify currentList was updated
-        REQUIRE(configService.getUsedListNameStr() == tempListNameStr);
+        REQUIRE(configService.getCurrentListNameStr() == tempListNameStr);
 
         // Using a non-existent list returns false
         bool result2 = listService.use("nonExistentList");

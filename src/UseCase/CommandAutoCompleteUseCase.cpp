@@ -3,16 +3,18 @@
 CommandAutoCompleteUseCase::CommandAutoCompleteUseCase(IOService& ioService,
                                                        CommandService& commandService,
                                                        ListService& listService,
-                                                       ListItemService& listItemService)
+                                                       ListItemService& listItemService,
+                                                       ListRuleService& listRuleService)
   : ioService(ioService)
   , commandService(commandService)
   , listService(listService)
   , listItemService(listItemService)
+  , listRuleService(listRuleService)
 {
 }
 
 bool
-CommandAutoCompleteUseCase::execute(Command& command)
+CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
 {
     if (!CommandService::isCommand(command, Command::COMMAND_AUTOCOMPLETE)) {
         return false;
@@ -29,7 +31,7 @@ CommandAutoCompleteUseCase::execute(Command& command)
         return true;
     }
 
-    ListName listName = listService.createUsedListName();
+    ListName listName = currentList;
 
     // Autocomplete for options
     // An option only stops the autocompletion while its value is still being typed (empty or not valid yet),
@@ -38,6 +40,15 @@ CommandAutoCompleteUseCase::execute(Command& command)
         if (command.hasOption("list") && !listService.isListExist(command.getOption("list"))) {
             try {
                 autocompleteOptionList(command, "list");
+            } catch (std::exception& e) {
+                return true;
+            }
+            return true;
+        } else if (command.hasOption("create-attached-from-list") &&
+                   !listService.isListExist(command.getOption("create-attached-from-list"))) {
+            // add --create-attached-from-list {list}: the source list of the attached items
+            try {
+                autocompleteOptionList(command, "create-attached-from-list");
             } catch (std::exception& e) {
                 return true;
             }
@@ -65,6 +76,10 @@ CommandAutoCompleteUseCase::execute(Command& command)
             } catch (std::exception& e) {
                 return true;
             }
+            return true;
+        } else if (command.hasOption("when") && command.getOption("when").find(':') == std::string::npos) {
+            // use {list} --when {type}:{value}: the rule types
+            ioService.print(ListRuleEntity::TYPE_DIR + ":");
             return true;
         } else if (command.hasOption("priority") &&
                    !listItemService.priority().isNameValid(command.getOption("priority"))) {
@@ -390,7 +405,7 @@ CommandAutoCompleteUseCase::autocompleteMoveList(const Command& firstSubCommand,
 void
 CommandAutoCompleteUseCase::autocompleteListActions(const Command& firstSubCommand, Command& command)
 {
-    std::string listActions = "add rename remove show copy";
+    std::string listActions = "add rename remove show copy rules";
 
     if (!commandService.hasSubCommand(firstSubCommand)) {
         ioService.print(listActions);
@@ -408,6 +423,9 @@ CommandAutoCompleteUseCase::autocompleteListActions(const Command& firstSubComma
     Command thirdSubCommand = commandService.getSubCommand(secondSubCommand);
     if (CommandService::isCommand(secondSubCommand, "add")) {
         return;
+    } else if (CommandService::isCommand(secondSubCommand, "rules")) {
+        autocompleteListRules(secondSubCommand);
+        return;
     } else if (CommandService::isCommand(secondSubCommand, "rename") ||
                CommandService::isCommand(secondSubCommand, "remove") ||
                CommandService::isCommand(secondSubCommand, "copy")) {
@@ -421,6 +439,29 @@ CommandAutoCompleteUseCase::autocompleteListActions(const Command& firstSubComma
             !StringHelpers::containsWord(listString, thirdSubCommand.getName())) {
             ioService.print(listString);
         }
+    }
+}
+
+void
+CommandAutoCompleteUseCase::autocompleteListRules(Command rulesCommand)
+{
+    std::string rulesActions = "remove pause resume";
+    std::vector<std::string> arguments = rulesCommand.getArguments();
+
+    if (arguments.empty() || (!StringHelpers::containsWord(rulesActions, arguments.at(0)) && arguments.size() == 1)) {
+        ioService.print(rulesActions);
+        return;
+    }
+
+    if (arguments.size() <= 2 && StringHelpers::containsWord(rulesActions, arguments.at(0))) {
+        std::string ids;
+        for (const ListRuleEntity& rule : listRuleService.get()) {
+            if (arguments.size() == 2 && arguments.at(1) == rule.getId()) {
+                return;
+            }
+            ids += (ids.empty() ? "" : " ") + rule.getId();
+        }
+        ioService.print(ids);
     }
 }
 

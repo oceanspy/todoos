@@ -45,7 +45,7 @@ ShowListAction::buildName(const ListEntity& listEntity)
         name += " (default)";
     }
 
-    if (configService.getUsedListNameStr() == *listEntity.getName()) {
+    if (configService.getCurrentListNameStr() == *listEntity.getName()) {
         name += " (in use)";
         name = StringHelpers::colorize(name, GREEN);
     } else if (configService.getDefaultList() == *listEntity.getName()) {

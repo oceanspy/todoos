@@ -18,10 +18,9 @@ TEST_CASE("ConfigServiceTest", "[ConfigService]")
     installation.wipe();
     installation.make();
 
-    Command command = Command("", {}, {}, "");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
 
     SECTION("get returns all config entries")
     {
@@ -120,46 +119,10 @@ TEST_CASE("ConfigServiceTest", "[ConfigService]")
         REQUIRE(configService.expandTilde("~other/todoos") == std::filesystem::path("~other/todoos"));
     }
 
-    SECTION("getUsedListNameStr returns default list when no command option")
+    SECTION("getCurrentListNameStr returns the list saved as in use")
     {
-        std::string listName = configService.getUsedListNameStr();
+        std::string listName = configService.getCurrentListNameStr();
         REQUIRE(listName.empty() == false);
-    }
-
-    SECTION("getUsedListVariantStr returns default when no option")
-    {
-        std::string variant = configService.getUsedListVariantStr();
-        REQUIRE(variant == "default");
-    }
-
-    SECTION("getUsedListVariantStr returns archive when command has archive option")
-    {
-        std::map<std::string, std::string> options = { { "archived", "" } };
-        Command archiveCommand = Command("show", {}, options, "show --archived");
-        ConfigService archiveConfigService(ioService, init, configRepository, cacheRepository, archiveCommand);
-
-        std::string variant = archiveConfigService.getUsedListVariantStr();
-        REQUIRE(variant == "archive");
-    }
-
-    SECTION("getUsedListVariantStr returns delete when command has delete option")
-    {
-        std::map<std::string, std::string> options = { { "deleted", "" } };
-        Command deleteCommand = Command("show", {}, options, "show --deleted");
-        ConfigService deleteConfigService(ioService, init, configRepository, cacheRepository, deleteCommand);
-
-        std::string variant = deleteConfigService.getUsedListVariantStr();
-        REQUIRE(variant == "delete");
-    }
-
-    SECTION("getUsedListNameStr uses command option when present")
-    {
-        std::map<std::string, std::string> options = { { "list", "myList" } };
-        Command listCommand = Command("show", {}, options, "show --list myList");
-        ConfigService listConfigService(ioService, init, configRepository, cacheRepository, listCommand);
-
-        std::string listName = listConfigService.getUsedListNameStr();
-        REQUIRE(listName == "myList");
     }
 
     SECTION("add with unknown key throws")
@@ -169,9 +132,9 @@ TEST_CASE("ConfigServiceTest", "[ConfigService]")
 
     SECTION("editCurrentList updates cache")
     {
-        std::string originalList = configService.getUsedListNameStr();
+        std::string originalList = configService.getCurrentListNameStr();
         configService.editCurrentList("newListValue");
-        REQUIRE(configService.getUsedListNameStr() == "newListValue");
+        REQUIRE(configService.getCurrentListNameStr() == "newListValue");
         // Restore
         configService.editCurrentList(originalList);
     }

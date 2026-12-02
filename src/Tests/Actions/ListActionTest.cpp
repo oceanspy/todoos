@@ -14,6 +14,7 @@
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
 #include "../../FileStorage/FileStorageService.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/PriorityService.h"
 #include "../../List/ListItems/StatusService.h"
@@ -63,7 +64,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("show — no subcommand shows list without throwing")
     {
         Command command("list", {}, {}, "list");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -83,7 +84,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("add — with name creates new list")
     {
         Command command("list", { "add", "newTestList" }, {}, "list add newTestList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -110,7 +111,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("add — with no name does not throw")
     {
         Command command("list", { "add" }, {}, "list add");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -131,7 +132,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — existing list removes it")
     {
         Command command("list", { "remove", "tempList2Name" }, {}, "list remove tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -158,7 +159,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with no name does not throw")
     {
         Command command("list", { "remove" }, {}, "list remove");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -177,7 +178,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — without force keeps a backup of the list files")
     {
         Command command("list", { "remove", "tempList2Name" }, {}, "list remove tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -202,7 +203,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
         Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -227,7 +228,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
         Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -250,20 +251,20 @@ TEST_CASE("ListAction action", "[ListAction]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
         Command command("list", { "remove", "tempListName" }, forceOpt, "list remove --force tempListName");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         FileStorageService fileStorageService(ioService, configService);
 
         configService.edit("defaultList", "tempList2Name");
-        REQUIRE(configService.getUsedListNameStr() == "tempListName");
+        REQUIRE(configService.getCurrentListNameStr() == "tempListName");
 
         Command subCommand("remove", { "tempListName" }, forceOpt, "remove --force tempListName");
         RemoveListAction action(ioService, listService, fileStorageService, configService);
         REQUIRE_NOTHROW(action.execute(subCommand));
 
-        REQUIRE(configService.getUsedListNameStr() == "tempList2Name");
+        REQUIRE(configService.getCurrentListNameStr() == "tempList2Name");
         REQUIRE_FALSE(std::filesystem::exists(configService.getListFilePath("tempListName")));
 
         installation.wipe();
@@ -274,7 +275,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
         Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -284,7 +285,7 @@ TEST_CASE("ListAction action", "[ListAction]")
         RemoveListAction action(ioService, listService, fileStorageService, configService);
         REQUIRE_NOTHROW(action.execute(subCommand));
 
-        REQUIRE(configService.getUsedListNameStr() == "tempListName");
+        REQUIRE(configService.getCurrentListNameStr() == "tempListName");
         REQUIRE(std::filesystem::exists(configService.getListFilePath("tempListName")));
 
         installation.wipe();
@@ -295,7 +296,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
         Command command("list", { "remove", "unknownList" }, forceOpt, "list remove --force unknownList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -308,7 +309,7 @@ TEST_CASE("ListAction action", "[ListAction]")
         REQUIRE_NOTHROW(action.execute(subCommand));
 
         REQUIRE(listService.get().size() == countBefore);
-        REQUIRE(configService.getUsedListNameStr() == "tempListName");
+        REQUIRE(configService.getCurrentListNameStr() == "tempListName");
         REQUIRE(std::filesystem::exists(configService.getListFilePath("tempListName")));
         REQUIRE(std::filesystem::exists(configService.getListFilePath("tempList2Name")));
     }
@@ -318,7 +319,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("rename — move renames a list")
     {
         Command command("list", { "move", "tempListName", "renamedList" }, {}, "list move tempListName renamedList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
         DescriptionService descriptionService(init.getCacheDirPath(), descriptionRepository);
@@ -350,7 +351,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("rename — move with too few arguments does not throw")
     {
         Command command("list", { "move", "tempListName" }, {}, "list move tempListName");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
         DescriptionService descriptionService(init.getCacheDirPath(), descriptionRepository);
@@ -370,7 +371,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("rename — move moves the list descriptions to the renamed list")
     {
         Command command("list", { "move", "tempListName", "renamedList" }, {}, "list move tempListName renamedList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
         DescriptionService descriptionService(init.getCacheDirPath(), descriptionRepository);
@@ -405,7 +406,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("copy — copies the list descriptions to the new list")
     {
         Command command("list", { "copy", "tempListName", "copiedList" }, {}, "list copy tempListName copiedList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -438,7 +439,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("copy — keeps the parent / child links and the children's descriptions")
     {
         Command command("list", { "copy", "tempListName", "copiedList" }, {}, "list copy tempListName copiedList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -473,7 +474,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("list current — does not throw")
     {
         Command command("list", { "current" }, {}, "list current");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -494,7 +495,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("list — invalid subcommand shows error without throwing")
     {
         Command command("list", { "badsubcmd" }, {}, "list badsubcmd");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -508,7 +509,8 @@ TEST_CASE("ListAction action", "[ListAction]")
 
         SwitchListUseCase useCase(
             ioService, commandService, listService, listItemService, fileStorageService, configService, themeService);
-        REQUIRE_NOTHROW(useCase.execute(command));
+        ListName currentList = CurrentList(configService).determine(command);
+        REQUIRE_NOTHROW(useCase.execute(command, currentList));
     }
 
     // ---- SwitchListUseCase ---------------------------------------------------------------
@@ -516,7 +518,7 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("use — with valid list name switches active list")
     {
         Command command("use", { "tempList2Name" }, {}, "use tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -530,13 +532,14 @@ TEST_CASE("ListAction action", "[ListAction]")
 
         SwitchListUseCase useCase(
             ioService, commandService, listService, listItemService, fileStorageService, configService, themeService);
-        REQUIRE_NOTHROW(useCase.execute(command));
+        ListName currentList = CurrentList(configService).determine(command);
+        REQUIRE_NOTHROW(useCase.execute(command, currentList));
     }
 
     SECTION("use — with empty arguments switches to default list")
     {
         Command command("use", {}, {}, "use");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -550,13 +553,14 @@ TEST_CASE("ListAction action", "[ListAction]")
 
         SwitchListUseCase useCase(
             ioService, commandService, listService, listItemService, fileStorageService, configService, themeService);
-        REQUIRE_NOTHROW(useCase.execute(command));
+        ListName currentList = CurrentList(configService).determine(command);
+        REQUIRE_NOTHROW(useCase.execute(command, currentList));
     }
 
     SECTION("use — with non-existent list does not throw")
     {
         Command command("use", { "noSuchList" }, {}, "use noSuchList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -570,6 +574,7 @@ TEST_CASE("ListAction action", "[ListAction]")
 
         SwitchListUseCase useCase(
             ioService, commandService, listService, listItemService, fileStorageService, configService, themeService);
-        REQUIRE_NOTHROW(useCase.execute(command));
+        ListName currentList = CurrentList(configService).determine(command);
+        REQUIRE_NOTHROW(useCase.execute(command, currentList));
     }
 }

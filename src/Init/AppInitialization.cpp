@@ -45,6 +45,12 @@ AppInitialization::getCacheFilePath()
 }
 
 std::filesystem::path
+AppInitialization::getListRulesFilePath()
+{
+    return configDirPath / "list_rules.csv";
+}
+
+std::filesystem::path
 AppInitialization::getListOfListFilePath()
 {
     std::filesystem::path path = appDirPath / listOfListFileName;

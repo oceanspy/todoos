@@ -22,8 +22,8 @@ RemoveListAction::execute(Command& command)
     }
 
     std::string listName = removeSpaceFromListName(arguments.at(0));
-    std::string goBackList = configService.getUsedListNameStr() == listName ? configService.getDefaultList()
-                                                                            : configService.getUsedListNameStr();
+    std::string goBackList = configService.getCurrentListNameStr() == listName ? configService.getDefaultList()
+                                                                               : configService.getCurrentListNameStr();
 
     try {
         listService.remove(listName);

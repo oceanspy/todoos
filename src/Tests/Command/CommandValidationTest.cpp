@@ -137,7 +137,7 @@ TEST_CASE("CommandValidation Tests", "[CommandValidation]")
 
     SECTION("Get command: no arguments, one non-supported option")
     {
-        const char* argv[] = { "./program", "ls", "-w", "test" };
+        const char* argv[] = { "./program", "ls", "-k", "test" };
         int argc = sizeof(argv) / sizeof(argv[0]);
         CommandOption commandOption = CommandOption();
         CommandValidation commandValidation(commandOption, argc, argv);
@@ -363,7 +363,7 @@ TEST_CASE("CommandValidation Tests", "[CommandValidation]")
 
     SECTION("Autocompletion: a partial option as last word is kept as an argument")
     {
-        for (const char* partial : { "-", "--", "--pri", "-w" }) {
+        for (const char* partial : { "-", "--", "--pri", "-k" }) {
             const char* argv[] = { "./program", "commands", "add", "foo", partial };
             int argc = sizeof(argv) / sizeof(argv[0]);
             CommandOption commandOption = CommandOption();
@@ -376,7 +376,7 @@ TEST_CASE("CommandValidation Tests", "[CommandValidation]")
 
     SECTION("Autocompletion: an invalid option that is not the last word still throws")
     {
-        const char* argv[] = { "./program", "commands", "add", "-w", "foo" };
+        const char* argv[] = { "./program", "commands", "add", "-k", "foo" };
         int argc = sizeof(argv) / sizeof(argv[0]);
         CommandOption commandOption = CommandOption();
         CommandValidation commandValidation(commandOption, argc, argv);

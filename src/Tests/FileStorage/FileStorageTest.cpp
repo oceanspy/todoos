@@ -24,7 +24,7 @@ TEST_CASE("FileStorage", "[moveFileTo]")
     Command command = Command("commands", {}, {}, "commands");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     FileStorageService fileStorageService(ioService, configService);
     EventBus bus = EventBus();
 

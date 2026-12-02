@@ -39,7 +39,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — no subcommand shows config without throwing")
     {
         Command command("config", {}, {}, "config");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -54,7 +54,7 @@ TEST_CASE("Config action", "[Config]")
     {
         Command command(
             "config", { "edit", "defaultList", "tempListName" }, {}, "config edit defaultList tempListName");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -68,7 +68,7 @@ TEST_CASE("Config action", "[Config]")
     {
         Command command(
             "config", { "edit", "defaultList", "nonExistentList" }, {}, "config edit defaultList nonExistentList");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -82,7 +82,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — edit theme to valid value does not throw")
     {
         Command command("config", { "edit", "theme", "default" }, {}, "config edit theme default");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -94,7 +94,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — edit theme to invalid value does not throw")
     {
         Command command("config", { "edit", "theme", "badTheme" }, {}, "config edit theme badTheme");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -108,7 +108,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — edit unsupported key does not throw")
     {
         Command command("config", { "edit", "unknownKey", "value" }, {}, "config edit unknownKey value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -120,7 +120,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — edit with missing value argument does not throw")
     {
         Command command("config", { "edit" }, {}, "config edit");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
@@ -134,7 +134,7 @@ TEST_CASE("Config action", "[Config]")
     SECTION("make — invalid subcommand throws std::invalid_argument")
     {
         Command command("config", { "badsubcmd" }, {}, "config badsubcmd");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);

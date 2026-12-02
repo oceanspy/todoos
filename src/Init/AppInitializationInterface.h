@@ -10,6 +10,7 @@ class AppInitializationInterface
 
     virtual std::filesystem::path getConfigFilePath() = 0;
     virtual std::filesystem::path getCacheFilePath() = 0;
+    virtual std::filesystem::path getListRulesFilePath() = 0;
     virtual std::filesystem::path getListOfListFilePath() = 0;
     virtual std::filesystem::path getAppDirPath() = 0;
     virtual std::filesystem::path getDefaultListFilePath() = 0;

@@ -43,6 +43,12 @@ MockAppInitialization::getCacheFilePath()
 }
 
 std::filesystem::path
+MockAppInitialization::getListRulesFilePath()
+{
+    return appDirPath / "list_rules.csv";
+}
+
+std::filesystem::path
 MockAppInitialization::getListOfListFilePath()
 {
     std::filesystem::path path = appDirPath / listOfListFileName;

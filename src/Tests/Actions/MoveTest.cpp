@@ -10,6 +10,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
 #include "../../List/ListItems/PriorityService.h"
 #include "../../List/ListItems/StatusService.h"
@@ -52,7 +53,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move moves item to target list")
     {
         Command command("move", { "aaaa" }, { { "to", "tempList2Name" } }, "move aaaa --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -61,7 +62,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         REQUIRE_NOTHROW(move.execute(command, listName));
@@ -77,7 +78,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move with --to but no ID does not throw")
     {
         Command command("move", {}, { { "to", "tempList2Name" } }, "move --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -86,7 +87,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         REQUIRE_NOTHROW(move.execute(command, listName));
@@ -95,7 +96,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move with empty arguments does not throw")
     {
         Command command("move", {}, {}, "move");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -104,7 +105,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         REQUIRE_NOTHROW(move.execute(command, listName));
@@ -113,7 +114,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move without --to does nothing, even with the old positional list argument")
     {
         Command command("move", { "tempList2Name", "aaaa" }, {}, "move tempList2Name aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -122,7 +123,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         std::string result;
@@ -134,7 +135,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move with an empty --to does nothing")
     {
         Command command("move", { "aaaa" }, { { "to", "" } }, "move aaaa --to");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -143,7 +144,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         std::string result;
@@ -155,7 +156,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move --to the current list does nothing")
     {
         Command command("move", { "aaaa" }, { { "to", "tempListName" } }, "move aaaa --to tempListName");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -164,7 +165,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         MoveItemAction move(ioService, listService, listItemService);
         std::string result;
@@ -178,7 +179,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move moves the item description to the target list")
     {
         Command command("move", { "aaaa" }, { { "to", "tempList2Name" } }, "move aaaa --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -187,7 +188,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName newListName = listService.createListName("tempList2Name");
 
         std::filesystem::path oldPath = descriptionRepository.getFilePath("aaaa", listName);
@@ -217,7 +218,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move of an item without description does not create one in the target list")
     {
         Command command("move", { "aaaa" }, { { "to", "tempList2Name" } }, "move aaaa --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -226,7 +227,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName newListName = listService.createListName("tempList2Name");
 
         MoveItemAction move(ioService, listService, listItemService);
@@ -242,7 +243,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("move of several items only moves the existing descriptions")
     {
         Command command("move", { "aaaa", "bbbb" }, { { "to", "tempList2Name" } }, "move aaaa bbbb --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -251,7 +252,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName newListName = listService.createListName("tempList2Name");
 
         std::filesystem::path oldPath = descriptionRepository.getFilePath("bbbb", listName);
@@ -274,7 +275,7 @@ TEST_CASE("Move action", "[Move]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("move", { "aaaa" }, forceOpt, "move aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -283,7 +284,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         // target list already has an item aaaa with its own description, source aaaa has none
@@ -306,7 +307,7 @@ TEST_CASE("Move action", "[Move]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("move", { "aaaa" }, forceOpt, "move aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -315,7 +316,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         // target list already has an item aaaa with its own description, source aaaa has none
@@ -346,7 +347,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("duplicate increases item count")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -355,7 +356,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DuplicateItemAction move(ioService, listService, listItemService);
         REQUIRE_NOTHROW(move.execute(command, listName));
@@ -370,7 +371,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("duplicate copies the item description to the new item")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -379,7 +380,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         std::filesystem::path sourcePath = descriptionRepository.getFilePath("aaaa", listName);
         std::filesystem::create_directories(sourcePath.parent_path());
@@ -408,7 +409,7 @@ TEST_CASE("Move action", "[Move]")
     SECTION("duplicate of an item without description does not create one")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
 
@@ -417,7 +418,7 @@ TEST_CASE("Move action", "[Move]")
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         DuplicateItemAction duplicate(ioService, listService, listItemService);
         REQUIRE(duplicate.execute(command, listName) == listName.getName());
@@ -445,7 +446,7 @@ TEST_CASE("Move action", "[Move]")
         SECTION(action + " a parent: a child with a colliding id gets a new id, its description follows it")
         {
             Command command(action, { "aaaa" }, { { "to", "tempList2Name" } }, action + " aaaa --to tempList2Name");
-            ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+            ConfigService configService(ioService, init, configRepository, cacheRepository);
             ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
             DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
             ListItemService listItemService(
@@ -453,7 +454,7 @@ TEST_CASE("Move action", "[Move]")
             std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
             ListRepository listRepository(configService, listStoragePtr.get());
             ListService listService(ioService, configService, listRepository, bus);
-            ListName listName = listService.createUsedListName();
+            ListName listName = CurrentList(configService).determine(command);
             ListName targetList = listService.createListName("tempList2Name");
 
             listItemService.attach("bbbb", "aaaa", listName);

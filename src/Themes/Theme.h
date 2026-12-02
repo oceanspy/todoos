@@ -47,6 +47,13 @@ class Theme
     // Expects the rows grouped by ListItemService::groupChildren.
     static std::string childConnectorFor(const std::vector<ListItemEntity>& listItems, size_t index);
 
+    // Where the shown list comes from (e.g. "rule · dir: ~/work"), printed grayed above the list title
+    void setListSource(std::string source);
+    // "List chosen by {source}" in gray, "" without a source
+    std::string buildListSource() const;
+    // "  · {source}" in gray, to put after the list name; "" without a source
+    std::string buildListSourceSuffix() const;
+
     // Pure virtual — theme-specific
     virtual void printListTitle(ListName& listName) = 0;
     virtual void printMultipleListTitles(std::vector<ListName>& listNames) = 0;
@@ -73,6 +80,7 @@ class Theme
     int idColumnLength = ID_LENGTH;
     // Connector of the row being printed, set by print / printMultipleList for buildValue
     std::string childConnector;
+    std::string listSource;
     static const int CHILD_CONNECTOR_LENGTH = 3;
     int idColumnExtraLength() const { return idColumnLength - ID_LENGTH; }
     int statsWhenLength = 0;

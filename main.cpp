@@ -8,12 +8,14 @@
 #include "src/FileDataStorageRepositories/DescriptionRepository.h"
 #include "src/FileDataStorageRepositories/ListItemRepository.h"
 #include "src/FileDataStorageRepositories/ListRepository.h"
+#include "src/FileDataStorageRepositories/ListRuleRepository.h"
 #include "src/FileStorage/FileStorageService.h"
 #include "src/Help/HelpPrinter.h"
 #include "src/Helpers/PathHelpers.h"
 #include "src/IOService/IOService.h"
 #include "src/Init/AppInitialization.h"
 #include "src/Init/AppInstallation.h"
+#include "src/List/CurrentList.h"
 #include "src/List/ListItemService.h"
 #include "src/List/ListService.h"
 #include "src/Serializers/ConfSerializer.h"
@@ -100,7 +102,7 @@ main(int argc, const char* argv[])
     // Configuration initialization
     ConfigRepository configRepository = ConfigRepository(&confService, init.getConfigFilePath());
     ConfigRepository cacheRepository = ConfigRepository(&confService, init.getCacheFilePath());
-    ConfigService configService = ConfigService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService = ConfigService(ioService, init, configRepository, cacheRepository);
 
     // ----
     // Storage initialization
@@ -129,21 +131,27 @@ main(int argc, const char* argv[])
     ListRepository listRepository = ListRepository(configService, &jsonService);
     ListService listService = ListService(ioService, configService, listRepository, bus);
 
+    ListRuleRepository listRuleRepository = ListRuleRepository(&csvService, init.getListRulesFilePath());
+    ListRuleService listRuleService = ListRuleService(ioService, listRuleRepository, listService, configService);
+    listRuleService.subscribeToEvents(bus);
+    ListRuleContext listRuleContext = ListRuleContext::fromEnvironment(init.getHomeDir());
+
+    // ----
+    // Determine the list the command works on: --list, then the list rules, then the list in use
+    ListName currentList = CurrentList(configService, listRuleService, listRuleContext).determine(command);
+
     // ----
     // Dealing with command autocomplete
     if (CommandService::isCommand(command, Command::COMMAND_AUTOCOMPLETE)) {
         try {
-            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService).execute(command);
+            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService, listRuleService)
+                .execute(command, currentList);
             return 0;
         } catch (const std::exception& e) {
             // Just Quit
             return 1;
         }
     }
-
-    // ----
-    // Get list used
-    ListName currentList = listService.createUsedListName();
 
     // ----
     // TEMPORARY: rows now carry a parent_id column, refuse to run on unmigrated data
@@ -182,7 +190,9 @@ main(int argc, const char* argv[])
                                                 listItemService,
                                                 themeService,
                                                 descriptionRepository,
-                                                descriptionService);
+                                                descriptionService,
+                                                listRuleService,
+                                                listRuleContext);
 
     // ----
     // Do the actions and print

@@ -40,6 +40,19 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../List/ListItems/StatusService.cpp
         ../List/ListService.cpp
         ../List/ListName.cpp
+        ../List/CurrentList.cpp
+        ../List/Rules/ListRuleEntity.cpp
+        ../List/Rules/ListRuleContext.cpp
+        ../List/Rules/DirListRuleMatcher.cpp
+        ../List/Rules/ListRuleService.cpp
+        ../FileDataStorageRepositories/ListRuleRepository.cpp
+        ../UseCase/AddListRuleUseCase.cpp
+        ../UseCase/ListRulesUseCase.cpp
+        List/Rules/ListRuleEntityTest.cpp
+        List/Rules/DirListRuleMatcherTest.cpp
+        List/Rules/ListRuleRepositoryTest.cpp
+        List/Rules/ListRuleServiceTest.cpp
+        UseCase/ListRulesUseCaseTest.cpp
         ../List/ListItemService.cpp
         ../List/ListItems/PriorityService.cpp
         ../List/ListItems/StatusService.cpp
@@ -79,6 +92,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         List/ListItemServiceCountSummaryTest.cpp
         List/ListServiceTest.cpp
         List/ListNameTest.cpp
+        List/CurrentListTest.cpp
         List/ListItemRepositoryTest.cpp
         Init/AppInstallationTest.cpp
         Serializers/ConfSerializerTest.cpp

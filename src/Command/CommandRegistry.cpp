@@ -260,6 +260,16 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
                 command.getName() == Command::COMMAND_AUTOCOMPLETE) {
                 return true;
             }
+        } else if (option.first == "create-attached-from-list") {
+            if (CommandShortcut::getCommandName(command.getName()) == "add" ||
+                command.getName() == Command::COMMAND_AUTOCOMPLETE) {
+                return true;
+            }
+        } else if (option.first == "when") {
+            if (CommandShortcut::getCommandName(command.getName()) == "use" ||
+                command.getName() == Command::COMMAND_AUTOCOMPLETE) {
+                return true;
+            }
         } else if (option.first == "no-quit") {
             return true;
         } else if (option.first == "config") {

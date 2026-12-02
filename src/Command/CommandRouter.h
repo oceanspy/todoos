@@ -15,6 +15,8 @@
 #include "../List/ListItemService.h"
 #include "../List/ListName.h"
 #include "../List/ListService.h"
+#include "../List/Rules/ListRuleContext.h"
+#include "../List/Rules/ListRuleService.h"
 #include "../Themes/ThemeService.h"
 
 class CommandRouter
@@ -29,7 +31,9 @@ class CommandRouter
                   ListItemService& listItemService,
                   ThemeService& themeService,
                   DescriptionRepository& descriptionRepository,
-                  DescriptionService& descriptionService);
+                  DescriptionService& descriptionService,
+                  ListRuleService& listRuleService,
+                  const ListRuleContext& listRuleContext);
 
     void execute(Command& command, ListName& currentList);
 
@@ -45,6 +49,8 @@ class CommandRouter
     ThemeService& themeService;
     DescriptionRepository& descriptionRepository;
     DescriptionService& descriptionService;
+    ListRuleService& listRuleService;
+    const ListRuleContext& listRuleContext;
 };
 
 #endif // COMMANDROUTER_H

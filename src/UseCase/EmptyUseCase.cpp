@@ -22,7 +22,7 @@ EmptyUseCase::execute(Command& command, ListName& currentList)
 {
     ioService.br();
     std::string message = "Are you sure you want to empty ";
-    message += StringHelpers::colorize(configService.getUsedListNameStr(), RED);
+    message += StringHelpers::colorize(currentList.getName(), RED);
     message += " list? (yes/no) ";
     std::string answer = ioService.ask(message);
 
@@ -34,7 +34,7 @@ EmptyUseCase::execute(Command& command, ListName& currentList)
 
         listService.use(configService.getDefaultList());
         ListName defaultListName =
-            listService.createListName(configService.getUsedListNameStr(), configService.getUsedListVariantStr());
+            listService.createListName(configService.getCurrentListNameStr(), currentList.getVariant());
         ShowAction show(ioService, listService, listItemService, themeService);
         std::vector<ListItemEntity> listItems = listItemService.get(defaultListName);
         try {

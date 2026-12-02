@@ -1,6 +1,8 @@
 #include "CommandRouter.h"
 #include "../FileDataStorageRepositories/DescriptionRepository.h"
+#include "../List/CurrentList.h"
 #include "../UseCase/AddItemUseCase.h"
+#include "../UseCase/AddListRuleUseCase.h"
 #include "../UseCase/AddListUseCase.h"
 #include "../UseCase/AppendItemUseCase.h"
 #include "../UseCase/ArchiveUseCase.h"
@@ -16,6 +18,7 @@
 #include "../UseCase/EditItemUseCase.h"
 #include "../UseCase/EmptyUseCase.h"
 #include "../UseCase/FindUseCase.h"
+#include "../UseCase/ListRulesUseCase.h"
 #include "../UseCase/MoveItemUseCase.h"
 #include "../UseCase/MoveListUseCase.h"
 #include "../UseCase/PrependItemUseCase.h"
@@ -40,7 +43,9 @@ CommandRouter::CommandRouter(IOService& ioService,
                              ListItemService& listItemService,
                              ThemeService& themeService,
                              DescriptionRepository& descriptionRepository,
-                             DescriptionService& descriptionService)
+                             DescriptionService& descriptionService,
+                             ListRuleService& listRuleService,
+                             const ListRuleContext& listRuleContext)
   : ioService(ioService)
   , help(help)
   , commandService(commandService)
@@ -51,6 +56,8 @@ CommandRouter::CommandRouter(IOService& ioService,
   , themeService(themeService)
   , descriptionRepository(descriptionRepository)
   , descriptionService(descriptionService)
+  , listRuleService(listRuleService)
+  , listRuleContext(listRuleContext)
 {
 }
 
@@ -58,11 +65,13 @@ void
 CommandRouter::execute(Command& command, ListName& currentList)
 {
     Command subCommand = commandService.getSubCommand(command);
+    std::optional<ListRuleEntity> appliedRule =
+        CurrentList(configService, listRuleService, listRuleContext).getAppliedRule(command);
 
     switch (commandService.list().getCommandId(CommandService::getCommandName(command.getName()))) {
         case CommandRegistry::SHOW:
             ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
-                .execute(command);
+                .execute(command, currentList, appliedRule);
             return;
         case CommandRegistry::ADD: {
             DescribeItemUseCase describeItemUseCase(ioService,
@@ -100,7 +109,8 @@ CommandRouter::execute(Command& command, ListName& currentList)
                 .execute(command, currentList);
             return;
         case CommandRegistry::FIND:
-            FindUseCase(ioService, configService, listService, listItemService, themeService).execute(command);
+            FindUseCase(ioService, configService, listService, listItemService, themeService)
+                .execute(command, currentList);
             return;
         case CommandRegistry::PRIORITY:
             PriorityUseCase(ioService, listItemService, listService, configService, themeService)
@@ -216,14 +226,20 @@ CommandRouter::execute(Command& command, ListName& currentList)
                 CopyListUseCase(
                     ioService, listService, listItemService, fileStorageService, configService, themeService)
                     .execute(subCommand);
+            } else if (commandService.isCommand(subCommand, "rules")) {
+                ListRulesUseCase(ioService, listRuleService, listRuleContext).execute(subCommand);
             } else if (commandService.isCommand(subCommand, "current")) {
-                CurrentListUseCase(ioService, configService).execute(subCommand);
+                CurrentListUseCase(ioService, configService).execute(subCommand, currentList);
             } else {
                 help.commandNotFound();
             }
 
             return;
         case CommandRegistry::USE:
+            if (command.hasOption("when")) {
+                AddListRuleUseCase(ioService, listRuleService, listRuleContext).execute(command);
+                return;
+            }
             SwitchListUseCase(ioService,
                               commandService,
                               listService,
@@ -231,7 +247,7 @@ CommandRouter::execute(Command& command, ListName& currentList)
                               fileStorageService,
                               configService,
                               themeService)
-                .execute(command);
+                .execute(command, currentList, appliedRule);
             return;
         case CommandRegistry::STATS:
             StatsUseCase(ioService, configService, listItemService, themeService, listService)

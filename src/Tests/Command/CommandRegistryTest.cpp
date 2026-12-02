@@ -78,6 +78,16 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
         REQUIRE(CommandRegistry::isCommandValidWithOptions(edit) == false);
     }
 
+    SECTION("--create-attached-from-list is accepted on add only")
+    {
+        Command add("add", { "example" }, { { "create-attached-from-list", "work" } }, "add example -C work");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(add) == true);
+        Command addShortcut("a", { "example" }, { { "create-attached-from-list", "work" } }, "a example -C work");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(addShortcut) == true);
+        Command edit("edit", { "aaaa", "text" }, { { "create-attached-from-list", "work" } }, "edit aaaa text -C work");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(edit) == false);
+    }
+
     SECTION("--to is rejected on other commands")
     {
         Command remove("remove", { "aaaa" }, { { "to", "work" } }, "remove aaaa --to work");

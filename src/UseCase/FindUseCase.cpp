@@ -17,10 +17,9 @@ FindUseCase::FindUseCase(IOService& ioService,
 }
 
 void
-FindUseCase::execute(Command& command)
+FindUseCase::execute(Command& command, ListName& currentList)
 {
-    ListName listName =
-        listService.createListName(configService.getUsedListNameStr(), configService.getUsedListVariantStr());
+    ListName listName = listService.createListName(currentList.getName(), currentList.getVariant());
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     ListName listNameDelete = ListName::createVariant(listName, "delete");
     ShowAction show(ioService, listService, listItemService, themeService);

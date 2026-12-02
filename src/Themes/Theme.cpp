@@ -32,6 +32,30 @@ Theme::print(ListName& listName, std::vector<ListItemEntity> listItems, bool sho
 }
 
 void
+Theme::setListSource(std::string source)
+{
+    listSource = std::move(source);
+}
+
+std::string
+Theme::buildListSource() const
+{
+    if (listSource.empty()) {
+        return "";
+    }
+    return StringHelpers::colorize("List chosen by " + listSource, GRAY);
+}
+
+std::string
+Theme::buildListSourceSuffix() const
+{
+    if (listSource.empty()) {
+        return "";
+    }
+    return "  " + StringHelpers::colorize("\xC2\xB7 " + listSource, GRAY);
+}
+
+void
 Theme::printMultipleList(std::vector<ListName>& listNames, std::vector<ListItemEntity>& listItems)
 {
     printMultipleListTitles(listNames);

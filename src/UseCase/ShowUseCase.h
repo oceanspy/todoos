@@ -8,7 +8,9 @@
 #include "../List/ListItemService.h"
 #include "../List/ListItems/ListItemEntity.h"
 #include "../List/ListService.h"
+#include "../List/Rules/ListRuleEntity.h"
 #include "../Themes/ThemeService.h"
+#include <optional>
 #include <vector>
 
 class ShowUseCase
@@ -21,7 +23,10 @@ class ShowUseCase
                 ListService& listService,
                 ListItemService& listItemService,
                 ThemeService& themeService);
-    void execute(Command& command);
+    // appliedRule: the rule that chose currentList, if any
+    void execute(Command& command,
+                 ListName& currentList,
+                 const std::optional<ListRuleEntity>& appliedRule = std::nullopt);
 
   private:
     IOService& ioService;

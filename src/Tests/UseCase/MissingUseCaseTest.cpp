@@ -6,6 +6,7 @@
 #include "../../FileDataStorageRepositories/ConfigRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../List/CurrentList.h"
 #include "../../Serializers/ConfSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
 #include "../../Themes/ThemeService.h"
@@ -45,7 +46,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
     SECTION("appended text appears at end of item value")
     {
         Command command("append", { "aaaa", "extra", "suffix" }, {}, "append aaaa extra suffix");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -56,7 +57,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             AppendItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -73,7 +74,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
     SECTION("append does not change item count")
     {
         Command command("append", { "aaaa", "more", "text" }, {}, "append aaaa more text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -84,7 +85,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             AppendItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -100,7 +101,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
     SECTION("append with no arguments does not throw")
     {
         Command command("append", {}, {}, "append");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -111,7 +112,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             AppendItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -121,7 +122,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
     SECTION("append with invalid ID does not throw")
     {
         Command command("append", { "!!!", "text" }, {}, "append !!! text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -132,7 +133,7 @@ TEST_CASE("AppendItemUseCase", "[UseCase][AppendItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             AppendItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -166,7 +167,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
     SECTION("prepended text appears at beginning of item value")
     {
         Command command("prepend", { "aaaa", "prefix", "words" }, {}, "prepend aaaa prefix words");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -177,7 +178,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             PrependItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -194,7 +195,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
     SECTION("prepend does not change item count")
     {
         Command command("prepend", { "aaaa", "note" }, {}, "prepend aaaa note");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -205,7 +206,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             PrependItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -221,7 +222,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
     SECTION("prepend with no arguments does not throw")
     {
         Command command("prepend", {}, {}, "prepend");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -232,7 +233,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             PrependItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -242,7 +243,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
     SECTION("prepend with invalid ID does not throw")
     {
         Command command("prepend", { "@#$", "text" }, {}, "prepend @#$ text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -253,7 +254,7 @@ TEST_CASE("PrependItemUseCase", "[UseCase][PrependItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             PrependItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -287,7 +288,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     SECTION("edit replaces item value")
     {
         Command command("edit", { "aaaa", "replaced", "value" }, {}, "edit aaaa replaced value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -298,7 +299,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -314,7 +315,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     SECTION("edit does not change item count")
     {
         Command command("edit", { "aaaa", "new", "text" }, {}, "edit aaaa new text");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -325,7 +326,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -341,7 +342,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     SECTION("edit with no arguments does not throw")
     {
         Command command("edit", {}, {}, "edit");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -352,7 +353,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -363,7 +364,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     {
         std::map<std::string, std::string> options = { { "priority", "low" } };
         Command command("edit", { "aaaa" }, options, "edit aaaa -p low");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -374,7 +375,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -391,7 +392,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     {
         std::map<std::string, std::string> options = { { "status", "triaged" } };
         Command command("edit", { "aaaa" }, options, "edit aaaa -s reviewing");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -402,7 +403,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -418,7 +419,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     SECTION("edit with invalid ID does not throw")
     {
         Command command("edit", { "!!!", "new", "value" }, {}, "edit !!! new value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -429,7 +430,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -440,7 +441,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
     {
         std::map<std::string, std::string> options = { { "deadline", "notadate" } };
         Command command("edit", { "aaaa", "text" }, options, "edit aaaa text --deadline notadate");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -451,7 +452,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             EditItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -485,7 +486,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
     SECTION("deadline sets due date on item")
     {
         Command command("deadline", { "2031.03.20", "aaaa" }, {}, "deadline 2031.03.20 aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -496,7 +497,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             DeadlineItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -512,7 +513,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
     SECTION("deadline with no arguments does not throw")
     {
         Command command("deadline", {}, {}, "deadline");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -523,7 +524,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             DeadlineItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -533,7 +534,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
     SECTION("deadline does not change item count")
     {
         Command command("deadline", { "2031.03.20", "aaaa" }, {}, "deadline 2031.03.20 aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -544,7 +545,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             DeadlineItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -560,7 +561,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
     SECTION("deadline with invalid ID does not throw")
     {
         Command command("deadline", { "2031.03.20", "!!!" }, {}, "deadline 2031.03.20 !!!");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -571,7 +572,7 @@ TEST_CASE("DeadlineItemUseCase", "[UseCase][DeadlineItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(
             DeadlineItemUseCase(ioService, commandService, listItemService, listService, configService, themeService)
@@ -603,7 +604,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" }, { "to", "tempList2Name" } };
         Command command("copy", { "aaaa" }, forceOpt, "copy aaaa --to tempList2Name --force");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -614,7 +615,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
         ListName targetListName = listService.createListName("tempList2Name");
 
         REQUIRE_NOTHROW(CopyItemUseCase(ioService, listService, listItemService, configService, themeService)
@@ -639,7 +640,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
     SECTION("copy with no arguments does not throw")
     {
         Command command("copy", {}, {}, "copy");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -650,7 +651,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(CopyItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -659,7 +660,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
     SECTION("copy with non-existent ID does not throw")
     {
         Command command("copy", { "zzzz" }, { { "to", "tempList2Name" } }, "copy zzzz --to tempList2Name");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -670,7 +671,7 @@ TEST_CASE("CopyItemUseCase", "[UseCase][CopyItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(CopyItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -700,7 +701,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
     SECTION("duplicate increases item count by one")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -711,7 +712,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(DuplicateItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -726,7 +727,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
     SECTION("duplicated item has same value as original")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -737,7 +738,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(DuplicateItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -758,7 +759,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
     SECTION("duplicated item has a different ID than original")
     {
         Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -769,7 +770,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(DuplicateItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -790,7 +791,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
     SECTION("duplicate with no arguments does not throw")
     {
         Command command("duplicate", {}, {}, "duplicate");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -801,7 +802,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(DuplicateItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -813,7 +814,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
     SECTION("duplicate with non-existent ID does not throw")
     {
         Command command("duplicate", { "zzzz" }, {}, "duplicate zzzz");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -824,7 +825,7 @@ TEST_CASE("DuplicateItemUseCase", "[UseCase][DuplicateItem]")
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(command);
 
         REQUIRE_NOTHROW(DuplicateItemUseCase(ioService, listService, listItemService, configService, themeService)
                             .execute(command, listName));
@@ -857,7 +858,7 @@ TEST_CASE("Integration: add then edit then append sequence", "[Integration][Sequ
     SECTION("add then edit then append yields correct final value")
     {
         Command addCmd("add", { "initial", "value" }, {}, "add initial value");
-        ConfigService configService(ioService, init, configRepository, cacheRepository, addCmd);
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -868,7 +869,7 @@ TEST_CASE("Integration: add then edit then append sequence", "[Integration][Sequ
         ListRepository listRepository(configService, storagePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
         ThemeService themeService(ioService, configService, listService, listItemService);
-        ListName listName = listService.createUsedListName();
+        ListName listName = CurrentList(configService).determine(addCmd);
 
         std::string newId = listItemService.add(listName, "initial value");
         REQUIRE(!newId.empty());
@@ -904,7 +905,7 @@ TEST_CASE("Integration: archive then restore sequence", "[Integration][ArchiveRe
     Command command("archive", { "aaaa" }, {}, "archive aaaa");
     ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     PriorityService priorityService;
     StatusService statusService;
     ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -914,7 +915,7 @@ TEST_CASE("Integration: archive then restore sequence", "[Integration][ArchiveRe
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, storagePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("archive then restore returns item to main list")
     {
@@ -972,7 +973,7 @@ TEST_CASE("Integration: duplicate preserves value and priority", "[Integration][
     Command command("duplicate", { "aaaa" }, {}, "duplicate aaaa");
     ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     PriorityService priorityService;
     StatusService statusService;
     ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -982,7 +983,7 @@ TEST_CASE("Integration: duplicate preserves value and priority", "[Integration][
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, storagePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("duplicate copies value and priority from original")
     {
@@ -1024,7 +1025,7 @@ TEST_CASE("Integration: boundary cases on empty-ish operations", "[Integration][
     Command command("remove", { "aaaa" }, {}, "remove aaaa");
     ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
-    ConfigService configService(ioService, init, configRepository, cacheRepository, command);
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
     PriorityService priorityService;
     StatusService statusService;
     ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
@@ -1034,7 +1035,7 @@ TEST_CASE("Integration: boundary cases on empty-ish operations", "[Integration][
         ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
     ListRepository listRepository(configService, storagePtr.get());
     ListService listService(ioService, configService, listRepository, bus);
-    ListName listName = listService.createUsedListName();
+    ListName listName = CurrentList(configService).determine(command);
 
     SECTION("remove all items then try to remove again throws")
     {

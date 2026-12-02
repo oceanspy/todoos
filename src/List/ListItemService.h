@@ -90,6 +90,8 @@ class ListItemService
     ListCountSummary getCountSummary(const std::vector<ListName>& listNames);
     // ---- parent / child items (one level: a child cannot have children) ----
     std::vector<ListItemEntity> getChildren(const std::string& parentId, ListName& listName);
+    // Top-level items of the list that are still open (not completed / cancelled), in display order
+    std::vector<ListItemEntity> getOpenTopLevelItems(ListName& listName);
     // Ids of the children of `parentId` that follow it to `targetStatus` (status --attached): the open ones
     // (not completed / cancelled) that are not already in `targetStatus`.
     std::vector<std::string> getChildIdsFollowingStatus(const std::string& parentId,

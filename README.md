@@ -74,6 +74,9 @@ todoos add -p high "Urgent refactor"
 # Add with a chosen id (used when free, a generated one otherwise)
 todoos add -i SRV1 "Server inventory"
 
+# Add with one attached item per open item of the "computers" list
+todoos add "Deploy release" -C computers
+
 # Edit an item
 todoos edit ab12 "Updated text"
 
@@ -158,6 +161,7 @@ todoos [flags] [options] <command> [args]
 | `-t/--to {id}`         | Parent item for `add` and `attach` |
 | `-t/--to {newId}`      | New id for `reassign`              |
 | `-i/--id {id}`         | Id of the new item for `add`       |
+| `-C/--create-attached-from-list {list}` | `add`: attach one child per open top-level item of `{list}` |
 
 ## Lists
 
@@ -207,6 +211,7 @@ Children are shown right under their parent:
 | Command                     | Description                                                                |
 |-----------------------------|----------------------------------------------------------------------------|
 | `add (a) {value} --to {id}` | Add a child item                                                           |
+| `add (a) {value} -C {list}` | Add an item with one child per open top-level item of `{list}` (priority kept) |
 | `attach {ids} --to {id}`    | Attach items to a parent (`-f` to move an attached item to another parent) |
 | `detach {ids}`              | Detach children; on a parent, detach all its children (`-f` required)      |
 
