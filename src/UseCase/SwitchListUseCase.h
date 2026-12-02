@@ -7,7 +7,9 @@
 #include "../IOService/IOService.h"
 #include "../List/ListItemService.h"
 #include "../List/ListService.h"
+#include "../List/Rules/ListRuleEntity.h"
 #include "../Themes/ThemeService.h"
+#include <optional>
 
 class SwitchListUseCase
 {
@@ -19,7 +21,10 @@ class SwitchListUseCase
                       FileStorageService& fileStorageService,
                       ConfigService& configService,
                       ThemeService& themeService);
-    void execute(Command& command, ListName& currentList);
+    // appliedRule: the rule choosing the list in the current context, if any
+    void execute(Command& command,
+                 ListName& currentList,
+                 const std::optional<ListRuleEntity>& appliedRule = std::nullopt);
 
   private:
     IOService& ioService;

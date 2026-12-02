@@ -229,6 +229,23 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(archivedHeader.find("TITLE") == activeHeader.find("TITLE") + 1);
     }
 
+    SECTION("buildListSource — empty without a source, grayed \"List chosen by\" with one")
+    {
+        REQUIRE(theme.buildListSource().empty());
+        theme.setListSource("rule \xC2\xB7 dir: ~/work");
+        REQUIRE(theme.buildListSource() == StringHelpers::colorize("List chosen by rule \xC2\xB7 dir: ~/work", GRAY));
+        theme.setListSource("");
+        REQUIRE(theme.buildListSource().empty());
+    }
+
+    SECTION("buildListSourceSuffix — empty without a source, grayed \"· {source}\" after the name with one")
+    {
+        REQUIRE(theme.buildListSourceSuffix().empty());
+        theme.setListSource("rule \xC2\xB7 dir: ~/work");
+        REQUIRE(theme.buildListSourceSuffix() ==
+                "  " + StringHelpers::colorize("\xC2\xB7 rule \xC2\xB7 dir: ~/work", GRAY));
+    }
+
     SECTION("buildId — open item contains the ID")
     {
         ListItemEntity item = buildOpenItem("aaaa", "test value", "high", "queued", listName);

@@ -99,14 +99,17 @@ ListService::edit(const std::string& oldListName, std::string newListName)
     validateListName(newListName);
 
     ListEntity listEntity = find(oldListName);
-    listEntity.setName(std::move(newListName));
+    listEntity.setName(newListName);
     listRepository.update(oldListName, listEntity);
+    // list names have no space (validateListName)
+    bus.publish(Event("listRenamed", oldListName + " " + newListName));
 }
 
 void
 ListService::remove(std::string& listName)
 {
     listRepository.remove(listName);
+    bus.publish(Event("listRemoved", listName));
 }
 
 bool

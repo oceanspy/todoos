@@ -5,30 +5,54 @@ CurrentList::CurrentList(ConfigService& configService)
 {
 }
 
+CurrentList::CurrentList(ConfigService& configService, ListRuleService& listRuleService, const ListRuleContext& context)
+  : configService(configService)
+  , listRuleService(&listRuleService)
+  , context(context)
+{
+}
+
 ListName
 CurrentList::determine(Command& command)
 {
-    return ListName(determineName(command), determineVariant(command));
+    std::optional<ListRuleEntity> appliedRule = getAppliedRule(command);
+    return ListName(determineName(command, appliedRule), determineVariant(command, appliedRule));
+}
+
+std::optional<ListRuleEntity>
+CurrentList::getAppliedRule(Command& command)
+{
+    if (command.hasOption("list") || listRuleService == nullptr || !context.has_value()) {
+        return std::nullopt;
+    }
+
+    return listRuleService->findMatching(context.value());
 }
 
 std::string
-CurrentList::determineName(Command& command)
+CurrentList::determineName(Command& command, const std::optional<ListRuleEntity>& appliedRule)
 {
     if (command.hasOption("list")) {
         return command.getOption("list");
+    }
+    if (appliedRule.has_value()) {
+        return appliedRule->getList();
     }
 
     return configService.getCurrentListNameStr();
 }
 
 std::string
-CurrentList::determineVariant(Command& command)
+CurrentList::determineVariant(Command& command, const std::optional<ListRuleEntity>& appliedRule)
 {
     if (command.hasOption("archived")) {
         return "archive";
     }
     if (command.hasOption("deleted")) {
         return "delete";
+    }
+    if (appliedRule.has_value()) {
+        return appliedRule->getVariant();
     }
 
     return "default";

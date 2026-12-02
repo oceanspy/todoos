@@ -8,6 +8,7 @@
 #include "src/FileDataStorageRepositories/DescriptionRepository.h"
 #include "src/FileDataStorageRepositories/ListItemRepository.h"
 #include "src/FileDataStorageRepositories/ListRepository.h"
+#include "src/FileDataStorageRepositories/ListRuleRepository.h"
 #include "src/FileStorage/FileStorageService.h"
 #include "src/Help/HelpPrinter.h"
 #include "src/Helpers/PathHelpers.h"
@@ -130,15 +131,20 @@ main(int argc, const char* argv[])
     ListRepository listRepository = ListRepository(configService, &jsonService);
     ListService listService = ListService(ioService, configService, listRepository, bus);
 
+    ListRuleRepository listRuleRepository = ListRuleRepository(&csvService, init.getListRulesFilePath());
+    ListRuleService listRuleService = ListRuleService(ioService, listRuleRepository, listService, configService);
+    listRuleService.subscribeToEvents(bus);
+    ListRuleContext listRuleContext = ListRuleContext::fromEnvironment(init.getHomeDir());
+
     // ----
-    // Determine the list the command works on
-    ListName currentList = CurrentList(configService).determine(command);
+    // Determine the list the command works on: --list, then the list rules, then the list in use
+    ListName currentList = CurrentList(configService, listRuleService, listRuleContext).determine(command);
 
     // ----
     // Dealing with command autocomplete
     if (CommandService::isCommand(command, Command::COMMAND_AUTOCOMPLETE)) {
         try {
-            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService)
+            CommandAutoCompleteUseCase(ioService, commandService, listService, listItemService, listRuleService)
                 .execute(command, currentList);
             return 0;
         } catch (const std::exception& e) {
@@ -184,7 +190,9 @@ main(int argc, const char* argv[])
                                                 listItemService,
                                                 themeService,
                                                 descriptionRepository,
-                                                descriptionService);
+                                                descriptionService,
+                                                listRuleService,
+                                                listRuleContext);
 
     // ----
     // Do the actions and print

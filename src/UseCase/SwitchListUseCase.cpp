@@ -21,7 +21,7 @@ SwitchListUseCase::SwitchListUseCase(IOService& ioService,
 }
 
 void
-SwitchListUseCase::execute(Command& command, ListName& currentList)
+SwitchListUseCase::execute(Command& command, ListName& currentList, const std::optional<ListRuleEntity>& appliedRule)
 {
     std::string listName =
         command.getArguments().empty() ? configService.getDefaultList() : command.getArguments().at(0);
@@ -35,6 +35,11 @@ SwitchListUseCase::execute(Command& command, ListName& currentList)
 
     ioService.br();
     ioService.success("Now using list: " + listName);
+    if (appliedRule.has_value() && appliedRule->getList() != listName) {
+        ioService.info("Rule " + appliedRule->getId() + " (" + appliedRule->describe() + ") picks " +
+                       appliedRule->getList() + " here: " + listName + " applies where no rule matches.");
+        ioService.info("Pause it: todoos list rules pause " + appliedRule->getId());
+    }
     ioService.br();
 
     ListName currentListName =

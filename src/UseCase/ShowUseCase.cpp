@@ -2,6 +2,8 @@
 #include "../Actions/ConfigAction/ConfigAction.h"
 #include "../Actions/ShowAction/ShowAction.h"
 #include "../Helpers/DateHelpers.h"
+#include "../Helpers/StringHelpers.h"
+#include "../Helpers/TerminalStyle.h"
 #include "../List/ListEntity.h"
 #include "../List/ListName.h"
 
@@ -65,7 +67,7 @@ ShowUseCase::filterListItemsWithOptions(Command& command, std::vector<ListItemEn
 }
 
 void
-ShowUseCase::execute(Command& command, ListName& currentList)
+ShowUseCase::execute(Command& command, ListName& currentList, const std::optional<ListRuleEntity>& appliedRule)
 {
     if (commandService.hasSubCommand(command) && commandService.getSubCommand(command).getName() == "all") {
         std::vector<ListName> listNames = {};
@@ -168,7 +170,7 @@ ShowUseCase::execute(Command& command, ListName& currentList)
     filterListItemsWithOptions(command, listItems);
 
     try {
-        show.execute(listItems, listName);
+        show.execute(listItems, listName, true, true, appliedRule ? appliedRule->describeAsSource() : "");
     } catch (std::exception& e) {
         ioService.br();
         ioService.error(e.what());

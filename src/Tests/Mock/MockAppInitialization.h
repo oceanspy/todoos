@@ -10,6 +10,7 @@ class MockAppInitialization : public AppInitializationInterface
     explicit MockAppInitialization(IOService& ioService, const std::filesystem::path& customSubDir);
     std::filesystem::path getConfigFilePath() override;
     std::filesystem::path getCacheFilePath() override;
+    std::filesystem::path getListRulesFilePath() override;
     std::filesystem::path getHomeDir() override;
     std::filesystem::path getConfigDirPath() override;
     std::filesystem::path getCacheDirPath() override;

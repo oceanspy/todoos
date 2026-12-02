@@ -46,6 +46,21 @@ add_executable(todoos main.cpp
         src/List/ListName.h
         src/List/CurrentList.cpp
         src/List/CurrentList.h
+        src/List/Rules/ListRuleEntity.cpp
+        src/List/Rules/ListRuleEntity.h
+        src/List/Rules/ListRuleContext.cpp
+        src/List/Rules/ListRuleContext.h
+        src/List/Rules/ListRuleMatcherInterface.h
+        src/List/Rules/DirListRuleMatcher.cpp
+        src/List/Rules/DirListRuleMatcher.h
+        src/List/Rules/ListRuleService.cpp
+        src/List/Rules/ListRuleService.h
+        src/FileDataStorageRepositories/ListRuleRepository.cpp
+        src/FileDataStorageRepositories/ListRuleRepository.h
+        src/UseCase/AddListRuleUseCase.cpp
+        src/UseCase/AddListRuleUseCase.h
+        src/UseCase/ListRulesUseCase.cpp
+        src/UseCase/ListRulesUseCase.h
         src/List/ListItemId.cpp
         src/List/ListItemId.h
         src/Init/AppInitialization.cpp

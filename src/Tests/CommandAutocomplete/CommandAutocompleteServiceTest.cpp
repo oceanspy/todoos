@@ -1,9 +1,12 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
+#include "../../FileDataStorageRepositories/ListRuleRepository.h"
 #include "../../IOService/IOService.h"
 #include "../../List/CurrentList.h"
 #include "../../List/ListItemService.h"
+#include "../../List/Rules/ListRuleService.h"
 #include "../../Serializers/ConfSerializer.h"
+#include "../../Serializers/CsvSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
 #include "../../UseCase/CommandAutoCompleteUseCase.h"
 #include "../Mock/MockAppInitialization.h"
@@ -35,6 +38,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
     IOService ioService(channel);
     ConfSerializer confService = ConfSerializer(ioService);
     JsonSerializer jsonService = JsonSerializer(ioService);
+    CsvSerializer ruleSerializer(ioService);
     std::unique_ptr<DataSerializerInterface> fileDataStorageServicePtr = std::make_unique<JsonSerializer>(ioService);
     std::unique_ptr<DataSerializerInterface> fileDataConfigStorageServicePtr =
         std::make_unique<ConfSerializer>(ioService);
@@ -68,7 +72,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -99,7 +106,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -130,7 +140,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -161,7 +174,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -192,7 +208,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -223,7 +242,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -254,7 +276,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -285,7 +310,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -316,7 +344,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -348,7 +379,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -380,7 +414,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -414,7 +451,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -445,7 +485,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -476,7 +519,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -507,7 +553,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -538,7 +587,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -569,7 +621,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -600,7 +655,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -631,7 +689,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -662,7 +723,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -694,7 +758,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -725,7 +792,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -756,7 +826,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -787,7 +860,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -795,7 +871,7 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
 
         // Capture the printed output of getCompletion()
         std::string printedString = captureGetCompletionOutput(autocompleteService, command, currentList);
-        std::string expectedString = "add rename remove show copy\n";
+        std::string expectedString = "add rename remove show copy rules\n";
         REQUIRE(printedString == expectedString);
     }
 
@@ -818,7 +894,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -849,7 +928,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -881,7 +963,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -915,7 +1000,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -946,7 +1034,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -977,7 +1068,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1008,7 +1102,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1039,7 +1136,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1070,7 +1170,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1101,7 +1204,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1132,7 +1238,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1163,7 +1272,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1194,7 +1306,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1225,7 +1340,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1256,7 +1374,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1287,7 +1408,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1318,7 +1442,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1349,7 +1476,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1380,7 +1510,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1411,7 +1544,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1442,7 +1578,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1473,7 +1612,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1504,7 +1646,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1535,7 +1680,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1566,7 +1714,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1597,7 +1748,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1628,7 +1782,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1659,7 +1816,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1690,7 +1850,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1722,7 +1885,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1753,7 +1919,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1784,7 +1953,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1816,7 +1988,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1851,7 +2026,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         ListService listService(ioService, configService, listRepository, bus);
 
         // Create an instance of CommandAutocompleteService
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
 
         // Test getCompletion function
@@ -1878,7 +2056,10 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
             ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
         ListRepository listRepository(configService, fileDataStorageServicePtr.get());
         ListService listService(ioService, configService, listRepository, bus);
-        CommandAutoCompleteUseCase autocompleteService(ioService, commandService, listService, listItemService);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        CommandAutoCompleteUseCase autocompleteService(
+            ioService, commandService, listService, listItemService, listRuleService);
         ListName currentList = CurrentList(configService).determine(command);
         return captureGetCompletionOutput(autocompleteService, command, currentList);
     };
@@ -2007,5 +2188,37 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         REQUIRE(completionOf(Command("commands", { "add", "foo", "--pr" }, {}, "commands add foo --pr")) == longNames);
         // a title starting with a dash (it contains a space) is not an option
         REQUIRE(completionOf(Command("commands", { "add", "- foo bar" }, {}, "commands add - foo bar")).empty());
+    }
+
+    // ---- list rules ------------------------------------------------------------------------
+
+    SECTION("Autocomplete: use --when suggests the rule types until one is typed")
+    {
+        REQUIRE(completionOf(Command(
+                    "commands", { "use", "tempListName" }, { { "when", "" } }, "commands use x --when")) == "dir:\n");
+        REQUIRE(completionOf(Command(
+                    "commands", { "use", "tempListName" }, { { "when", "di" } }, "commands use x -w di")) == "dir:\n");
+        REQUIRE(completionOf(
+                    Command("commands", { "use", "tempListName" }, { { "when", "dir:~" } }, "commands use x -w dir:~"))
+                    .find("dir:") == std::string::npos);
+    }
+
+    SECTION("Autocomplete: list rules suggests its actions, then the rule ids")
+    {
+        CsvSerializer csv(ioService);
+        ListRuleRepository rules(&csv, init.getListRulesFilePath());
+        rules.save(
+            { ListRuleEntity("ab12", "dir", "~", "tempListName"), ListRuleEntity("cd34", "dir", "/", "tempListName") });
+
+        REQUIRE(completionOf(Command("commands", { "list", "rules" }, {}, "commands list rules")) ==
+                "remove pause resume\n");
+        REQUIRE(completionOf(Command("commands", { "list", "rules", "pa" }, {}, "commands list rules pa")) ==
+                "remove pause resume\n");
+        REQUIRE(completionOf(Command("commands", { "list", "rules", "pause" }, {}, "commands list rules pause")) ==
+                "ab12 cd34\n");
+        REQUIRE(completionOf(
+                    Command("commands", { "list", "rules", "pause", "ab12" }, {}, "commands list rules pause ab12"))
+                    .empty());
+        std::filesystem::remove(init.getListRulesFilePath());
     }
 }

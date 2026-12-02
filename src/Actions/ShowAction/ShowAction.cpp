@@ -12,10 +12,15 @@ ShowAction::ShowAction(IOService& ioService,
 }
 
 void
-ShowAction::execute(std::vector<ListItemEntity>& listItems, ListName& listName, bool showListName, bool showTitle)
+ShowAction::execute(std::vector<ListItemEntity>& listItems,
+                    ListName& listName,
+                    bool showListName,
+                    bool showTitle,
+                    const std::string& listSource)
 {
     ListItemService::groupChildren(listItems);
     auto theme = themeService.adaptConsoleRowLengthWithMaxItemValueLength(listItems).getTheme();
+    theme->setListSource(listSource);
     theme->print(listName, listItems, showListName, showTitle);
 }
 

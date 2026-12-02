@@ -9,6 +9,7 @@
 #include "../../FileDataStorageRepositories/DescriptionRepository.h"
 #include "../../FileDataStorageRepositories/ListItemRepository.h"
 #include "../../FileDataStorageRepositories/ListRepository.h"
+#include "../../FileDataStorageRepositories/ListRuleRepository.h"
 #include "../../FileStorage/FileStorageService.h"
 #include "../../Help/HelpPrinter.h"
 #include "../../List/CurrentList.h"
@@ -16,7 +17,9 @@
 #include "../../List/ListItems/PriorityService.h"
 #include "../../List/ListItems/StatusService.h"
 #include "../../List/ListService.h"
+#include "../../List/Rules/ListRuleService.h"
 #include "../../Serializers/ConfSerializer.h"
+#include "../../Serializers/CsvSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
 #include "../../Themes/ThemeService.h"
 #include "../Mock/MockAppInitialization.h"
@@ -43,6 +46,7 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
     CommandOption commandOption;
     CommandService commandService(commandList, commandOption);
     HelpPrinter help(ioService);
+    CsvSerializer ruleSerializer(ioService);
 
     ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
@@ -69,6 +73,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
 
         ListName listName = CurrentList(configService).determine(command);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -78,7 +85,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
     }
 
@@ -101,6 +110,12 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
         ListName listName = CurrentList(configService).determine(command);
 
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
+
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -110,7 +125,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
 
         std::vector<ListItemEntity> items = listItemService.get(listName);
@@ -139,6 +156,12 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
         ListName listName = CurrentList(configService).determine(command);
 
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
+
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -148,7 +171,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
 
         std::vector<ListItemEntity> items = listItemService.get(listName);
@@ -177,6 +202,12 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
         ListName listName = CurrentList(configService).determine(command);
 
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
+
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -186,7 +217,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
@@ -215,6 +248,12 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
         ListName listName = CurrentList(configService).determine(command);
 
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
+
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -224,7 +263,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
@@ -253,6 +294,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
 
         ListName listName = CurrentList(configService).determine(command);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -262,7 +306,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_NOTHROW(router.execute(command, listName));
     }
 
@@ -286,6 +332,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         ThemeService themeService(ioService, configService, listService, listItemService);
 
         ListName listName = CurrentList(configService).determine(command);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -295,7 +344,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         REQUIRE_THROWS_AS(router.execute(command, listName), std::invalid_argument);
     }
 
@@ -315,6 +366,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         FileStorageService fileStorageService(ioService, configService);
         ThemeService themeService(ioService, configService, listService, listItemService);
         ListName listName = CurrentList(configService).determine(command);
+        ListRuleRepository listRuleRepository(&ruleSerializer, init.getListRulesFilePath());
+        ListRuleService listRuleService(ioService, listRuleRepository, listService, configService);
+        ListRuleContext listRuleContext(init.getAppDirPath(), init.getHomeDir());
         CommandRouter router(ioService,
                              help,
                              commandService,
@@ -324,7 +378,9 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
                              listItemService,
                              themeService,
                              descriptionRepository,
-                             descriptionService);
+                             descriptionService,
+                             listRuleService,
+                             listRuleContext);
         router.execute(command, listName);
     };
     // Reads the stored items of a list with fresh services: {id -> parent id}

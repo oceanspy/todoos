@@ -16,7 +16,8 @@ class ShowAction
     void execute(std::vector<ListItemEntity>& listItems,
                  ListName& listName,
                  bool showListName = true,
-                 bool showTitle = true);
+                 bool showTitle = true,
+                 const std::string& listSource = "");
     void executeMultipleList(std::vector<ListItemEntity>& listItems, std::vector<ListName>& listNames);
 
   private:

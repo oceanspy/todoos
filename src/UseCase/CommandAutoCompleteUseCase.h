@@ -7,6 +7,7 @@
 #include "../IOService/IOService.h"
 #include "../List/ListItemService.h"
 #include "../List/ListService.h"
+#include "../List/Rules/ListRuleService.h"
 
 class CommandAutoCompleteUseCase
 {
@@ -14,7 +15,8 @@ class CommandAutoCompleteUseCase
     CommandAutoCompleteUseCase(IOService& ioService,
                                CommandService& commandService,
                                ListService& listService,
-                               ListItemService& listItemService);
+                               ListItemService& listItemService,
+                               ListRuleService& listRuleService);
     bool execute(Command& command, ListName& currentList);
 
   protected:
@@ -23,6 +25,8 @@ class CommandAutoCompleteUseCase
     void autocompletePriority(const Command& firstSubCommand, std::vector<ListName>& listNames);
     void autocompleteStatus(const Command& firstSubCommand, std::vector<ListName>& listNames);
     void autocompleteListActions(const Command& firstSubCommand, Command& command);
+    // list rules [remove|pause|resume {id}]
+    void autocompleteListRules(Command rulesCommand);
     void autocompleteListIndefinitely(const Command& firstSubCommand);
     void autocompleteUseList(const Command& firstSubCommand);
     void autocompleteMoveList(const Command& firstSubCommand, std::vector<ListName>& listNames);
@@ -43,6 +47,7 @@ class CommandAutoCompleteUseCase
     CommandService& commandService;
     ListService& listService;
     ListItemService& listItemService;
+    ListRuleService& listRuleService;
     bool isStartOfCommand(std::string listOfCommandNames, std::string partialCommandName);
 };
 
