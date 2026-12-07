@@ -106,6 +106,7 @@ TEST_CASE("CurrentList with list rules", "[CurrentList][ListRule]")
         REQUIRE(currentList.determine(show).getName() == "tempList2Name");
         REQUIRE(currentList.determine(show).getVariant() == "default");
         REQUIRE(currentList.getAppliedRule(show)->getId() == rule.getId());
+        REQUIRE(currentList.determine(show).getSource() == rule.describeAsSource());
     }
 
     SECTION("without a matching rule, the list in use")
@@ -113,6 +114,7 @@ TEST_CASE("CurrentList with list rules", "[CurrentList][ListRule]")
         CurrentList currentList(configService, listRuleService, elsewhere);
         REQUIRE(currentList.determine(show).getName() == "tempListName");
         REQUIRE_FALSE(currentList.getAppliedRule(show).has_value());
+        REQUIRE(currentList.determine(show).getSource().empty());
     }
 
     SECTION("--list wins over the rule, and ignores its variant")
@@ -126,6 +128,7 @@ TEST_CASE("CurrentList with list rules", "[CurrentList][ListRule]")
         REQUIRE(currentList.determine(command).getName() == "tempListName");
         REQUIRE(currentList.determine(command).getVariant() == "default");
         REQUIRE_FALSE(currentList.getAppliedRule(command).has_value());
+        REQUIRE(currentList.determine(command).getSource().empty());
     }
 
     SECTION("the variant of the rule applies, --archived / --deleted win over it")

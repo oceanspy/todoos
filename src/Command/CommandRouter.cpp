@@ -65,13 +65,11 @@ void
 CommandRouter::execute(Command& command, ListName& currentList)
 {
     Command subCommand = commandService.getSubCommand(command);
-    std::optional<ListRuleEntity> appliedRule =
-        CurrentList(configService, listRuleService, listRuleContext).getAppliedRule(command);
 
     switch (commandService.list().getCommandId(CommandService::getCommandName(command.getName()))) {
         case CommandRegistry::SHOW:
             ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
-                .execute(command, currentList, appliedRule);
+                .execute(command, currentList);
             return;
         case CommandRegistry::ADD: {
             DescribeItemUseCase describeItemUseCase(ioService,
@@ -247,7 +245,9 @@ CommandRouter::execute(Command& command, ListName& currentList)
                               fileStorageService,
                               configService,
                               themeService)
-                .execute(command, currentList, appliedRule);
+                .execute(command,
+                         currentList,
+                         CurrentList(configService, listRuleService, listRuleContext).getAppliedRule(command));
             return;
         case CommandRegistry::STATS:
             StatsUseCase(ioService, configService, listItemService, themeService, listService)

@@ -231,18 +231,15 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildListSource — empty without a source, grayed \"List chosen by\" with one")
     {
-        REQUIRE(theme.buildListSource().empty());
-        theme.setListSource("rule \xC2\xB7 dir: ~/work");
-        REQUIRE(theme.buildListSource() == StringHelpers::colorize("List chosen by rule \xC2\xB7 dir: ~/work", GRAY));
-        theme.setListSource("");
-        REQUIRE(theme.buildListSource().empty());
+        REQUIRE(Theme::buildListSource(ListName("work", "default")).empty());
+        REQUIRE(Theme::buildListSource(ListName("work", "default", "rule \xC2\xB7 dir: ~/work")) ==
+                StringHelpers::colorize("List chosen by rule \xC2\xB7 dir: ~/work", GRAY));
     }
 
     SECTION("buildListSourceSuffix — empty without a source, grayed \"· {source}\" after the name with one")
     {
-        REQUIRE(theme.buildListSourceSuffix().empty());
-        theme.setListSource("rule \xC2\xB7 dir: ~/work");
-        REQUIRE(theme.buildListSourceSuffix() ==
+        REQUIRE(Theme::buildListSourceSuffix(ListName("work", "default")).empty());
+        REQUIRE(Theme::buildListSourceSuffix(ListName("work", "default", "rule \xC2\xB7 dir: ~/work")) ==
                 "  " + StringHelpers::colorize("\xC2\xB7 rule \xC2\xB7 dir: ~/work", GRAY));
     }
 

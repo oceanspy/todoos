@@ -16,7 +16,9 @@ ListName
 CurrentList::determine(Command& command)
 {
     std::optional<ListRuleEntity> appliedRule = getAppliedRule(command);
-    return ListName(determineName(command, appliedRule), determineVariant(command, appliedRule));
+    return ListName(determineName(command, appliedRule),
+                    determineVariant(command, appliedRule),
+                    appliedRule.has_value() ? appliedRule->describeAsSource() : "");
 }
 
 std::optional<ListRuleEntity>

@@ -19,7 +19,9 @@ FindUseCase::FindUseCase(IOService& ioService,
 void
 FindUseCase::execute(Command& command, ListName& currentList)
 {
-    ListName listName = listService.createListName(currentList.getName(), currentList.getVariant());
+    // Throws when the list does not exist; currentList is kept for its source
+    listService.createListName(currentList.getName(), currentList.getVariant());
+    ListName listName = currentList;
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     ListName listNameDelete = ListName::createVariant(listName, "delete");
     ShowAction show(ioService, listService, listItemService, themeService);

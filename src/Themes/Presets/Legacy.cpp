@@ -189,8 +189,8 @@ void
 Legacy::printListTitle(ListName& listName)
 {
     ListCountSummary summary = listItemService.getCountSummary({ listName });
-    if (!buildListSource().empty()) {
-        ioService.print(" " + buildListSource());
+    if (!buildListSource(listName).empty()) {
+        ioService.print(" " + buildListSource(listName));
     }
     renderTitleBox(listName, summary);
 }

@@ -136,10 +136,10 @@ TEST_CASE("List rules use cases", "[UseCase][ListRule]")
     {
         ListRuleEntity rule = listRuleService.add("dir", ".", "tempList2Name", inWork);
         Command command("show", {}, {}, "show");
-        ListName currentList("tempList2Name", "default");
+        ListName currentList("tempList2Name", "default", rule.describeAsSource());
         REQUIRE_NOTHROW(
             ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
-                .execute(command, currentList, rule));
+                .execute(command, currentList));
     }
 
     installation.wipe();

@@ -31,28 +31,22 @@ Theme::print(ListName& listName, std::vector<ListItemEntity> listItems, bool sho
     childConnector = "";
 }
 
-void
-Theme::setListSource(std::string source)
+std::string
+Theme::buildListSource(const ListName& listName)
 {
-    listSource = std::move(source);
+    if (listName.getSource().empty()) {
+        return "";
+    }
+    return StringHelpers::colorize("List chosen by " + listName.getSource(), GRAY);
 }
 
 std::string
-Theme::buildListSource() const
+Theme::buildListSourceSuffix(const ListName& listName)
 {
-    if (listSource.empty()) {
+    if (listName.getSource().empty()) {
         return "";
     }
-    return StringHelpers::colorize("List chosen by " + listSource, GRAY);
-}
-
-std::string
-Theme::buildListSourceSuffix() const
-{
-    if (listSource.empty()) {
-        return "";
-    }
-    return "  " + StringHelpers::colorize("\xC2\xB7 " + listSource, GRAY);
+    return "  " + StringHelpers::colorize("\xC2\xB7 " + listName.getSource(), GRAY);
 }
 
 void

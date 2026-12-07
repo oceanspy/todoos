@@ -67,7 +67,7 @@ ShowUseCase::filterListItemsWithOptions(Command& command, std::vector<ListItemEn
 }
 
 void
-ShowUseCase::execute(Command& command, ListName& currentList, const std::optional<ListRuleEntity>& appliedRule)
+ShowUseCase::execute(Command& command, ListName& currentList)
 {
     if (commandService.hasSubCommand(command) && commandService.getSubCommand(command).getName() == "all") {
         std::vector<ListName> listNames = {};
@@ -163,14 +163,16 @@ ShowUseCase::execute(Command& command, ListName& currentList, const std::optiona
         return;
     }
 
-    ListName listName = listService.createListName(currentList.getName(), currentList.getVariant());
+    // Throws when the list does not exist; currentList is kept for its source
+    listService.createListName(currentList.getName(), currentList.getVariant());
+    ListName listName = currentList;
     ShowAction show(ioService, listService, listItemService, themeService);
 
     std::vector<ListItemEntity> listItems = listItemService.get(listName);
     filterListItemsWithOptions(command, listItems);
 
     try {
-        show.execute(listItems, listName, true, true, appliedRule ? appliedRule->describeAsSource() : "");
+        show.execute(listItems, listName);
     } catch (std::exception& e) {
         ioService.br();
         ioService.error(e.what());

@@ -2,9 +2,10 @@
 #include <stdexcept>
 
 // IMPORTANT: Do not instanciate this class directly. Use ListService.
-ListName::ListName(std::string name, std::string variant)
+ListName::ListName(std::string name, std::string variant, std::string source)
   : name(std::move(name))
   , variant(std::move(variant))
+  , source(std::move(source))
 {
 }
 
@@ -28,6 +29,12 @@ std::string
 ListName::getVariant() const
 {
     return variant;
+}
+
+std::string
+ListName::getSource() const
+{
+    return source;
 }
 
 bool
