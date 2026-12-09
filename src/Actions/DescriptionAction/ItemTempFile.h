@@ -5,6 +5,7 @@
 #include "../../IOService/IOService.h"
 #include <filesystem>
 #include <string>
+#include <vector>
 
 class ItemTempFile
 {
@@ -14,6 +15,7 @@ class ItemTempFile
 
     static void reopen(const std::string& filePath);
     static void repair(const std::string& filePath, const DescribeItem& describeItem);
+    static std::vector<std::string> buildEditorArguments(const std::string& editor, const std::string& filePath);
 
   private:
     IOService& ioService;

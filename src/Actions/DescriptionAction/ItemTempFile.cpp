@@ -1,4 +1,5 @@
 #include "ItemTempFile.h"
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -6,6 +7,7 @@
 #include <stdexcept>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <vector>
 
 ItemTempFile::ItemTempFile(IOService& ioService,
                            const DescribeItem& describeItem,
@@ -95,9 +97,16 @@ ItemTempFile::openInEditor(const std::string& filePath)
 {
     std::string editor = resolveEditor();
 
+    std::vector<std::string> arguments = buildEditorArguments(editor, filePath);
+    std::vector<char*> argv;
+    for (std::string& argument : arguments) {
+        argv.push_back(argument.data());
+    }
+    argv.push_back(nullptr);
+
     pid_t pid = fork();
     if (pid == 0) {
-        execlp(editor.c_str(), editor.c_str(), filePath.c_str(), nullptr);
+        execvp(argv[0], argv.data());
         _exit(1);
     }
     if (pid == -1) {
@@ -109,6 +118,23 @@ ItemTempFile::openInEditor(const std::string& filePath)
     if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
         throw std::runtime_error("Editor exited with error.");
     }
+}
+
+std::vector<std::string>
+ItemTempFile::buildEditorArguments(const std::string& editor, const std::string& filePath)
+{
+    // Vim and Neovim parse "vi:", "vim:" and "ex:" in the first/last lines as modelines,
+    // so a title such as "ex: ebox -> print" would be read as editor options.
+    static const std::vector<std::string> vimFamily = { "vim", "nvim", "gvim", "view", "vimdiff", "nvim-qt" };
+    std::string name = std::filesystem::path(editor).filename().string();
+
+    std::vector<std::string> arguments = { editor };
+    if (std::find(vimFamily.begin(), vimFamily.end(), name) != vimFamily.end()) {
+        arguments.push_back("--cmd");
+        arguments.push_back("set nomodeline");
+    }
+    arguments.push_back(filePath);
+    return arguments;
 }
 
 std::string

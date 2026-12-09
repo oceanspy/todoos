@@ -193,6 +193,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         Describe/DescribeItemEditedTest.cpp
         Describe/DescriptionRepositoryTest.cpp
         Describe/DescriptionServiceTest.cpp
+        Actions/ItemTempFileTest.cpp
         TestMain.cpp
 )
 
