@@ -104,26 +104,29 @@ Legacy::renderTitleBox(ListName& displayName, ListCountSummary& summary)
     int criticalCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::CRITICAL)).length()) + 1;
 
-    std::string urgentStr =
-        StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::URGENT)) + " ";
-    int urgentCharLength =
-        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::URGENT)).length()) + 1;
+    std::string majorStr =
+        StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::MAJOR)) + " ";
+    int majorCharLength =
+        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::MAJOR)).length()) + 1;
 
-    std::string highStr =
-        StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::HIGH)) + " ";
-    int highCharLength = 2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::HIGH)).length()) + 1;
+    std::string normalStr =
+        StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::NORMAL)) + " ";
+    int normalCharLength =
+        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::NORMAL)).length()) + 1;
 
-    std::string mediumStr =
-        StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MEDIUM)) + " ";
-    int mediumCharLength =
-        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::MEDIUM)).length()) + 1;
+    std::string minorStr =
+        StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MINOR)) + " ";
+    int minorCharLength =
+        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::MINOR)).length()) + 1;
 
-    std::string lowStr =
-        StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::LOW)) + " ";
-    int lowCharLength = 2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::LOW)).length()) + 1;
+    std::string optionalStr =
+        StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::OPTIONAL)) + " ";
+    int optionalCharLength =
+        2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::OPTIONAL)).length()) + 1;
 
-    std::string priorityPrintCount = criticalStr + urgentStr + highStr + mediumStr + lowStr;
-    int priorityCountLength = criticalCharLength + urgentCharLength + highCharLength + mediumCharLength + lowCharLength;
+    std::string priorityPrintCount = criticalStr + majorStr + normalStr + minorStr + optionalStr;
+    int priorityCountLength =
+        criticalCharLength + majorCharLength + normalCharLength + minorCharLength + optionalCharLength;
 
     int listTitleLength = consoleRowLength;
     int separator = listTitleLength - (statusCountLength + priorityCountLength);
@@ -150,8 +153,8 @@ Legacy::renderTitleBox(ListName& displayName, ListCountSummary& summary)
         separator = listTitleLength - (statusCountLength + priorityCountLength);
     }
     if (separator <= 10) {
-        priorityPrintCount = criticalStr + urgentStr;
-        priorityCountLength = criticalCharLength + urgentCharLength;
+        priorityPrintCount = criticalStr + majorStr;
+        priorityCountLength = criticalCharLength + majorCharLength;
         separator = listTitleLength - (statusCountLength + priorityCountLength);
     }
     if (separator <= 10) {
@@ -326,17 +329,18 @@ Legacy::printStats(ListName& listName)
         cancelCount += listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED });
         std::string cancelCountStr = " 🚫 Cancelled: " + std::to_string(cancelCount);
 
-        std::string urgentCount =
+        std::string majorCount =
             StringHelpers::colorize(" ● ", RED) +
-            "Urgent: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::URGENT })) + " ";
-        std::string highCount =
+            "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
+        std::string normalCount =
             StringHelpers::colorize(" ● ", ORANGE) +
-            "High: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::HIGH })) + " ";
-        std::string mediumCount =
+            "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
+        std::string minorCount =
             StringHelpers::colorize(" ● ", LIGHT_GREEN) +
-            "Medium: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MEDIUM })) + " ";
-        std::string lowCount = StringHelpers::colorize(" ◌ ", GREEN) + "Low: " +
-                               std::to_string(listItemService.countWithPriority(listName, { PriorityService::LOW }));
+            "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
+        std::string optionalCount =
+            StringHelpers::colorize(" ◌ ", GREEN) +
+            "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);
         ioService.printWithoutLineBreak(todoCount);
@@ -349,10 +353,10 @@ Legacy::printStats(ListName& listName)
         ioService.printWithoutLineBreak(deletedCount);
         ioService.br();
         ioService.printWithoutLineBreak(criticalCount);
-        ioService.printWithoutLineBreak(urgentCount);
-        ioService.printWithoutLineBreak(highCount);
-        ioService.printWithoutLineBreak(mediumCount);
-        ioService.printWithoutLineBreak(lowCount);
+        ioService.printWithoutLineBreak(majorCount);
+        ioService.printWithoutLineBreak(normalCount);
+        ioService.printWithoutLineBreak(minorCount);
+        ioService.printWithoutLineBreak(optionalCount);
         ioService.br();
     } else {
         std::string total = " 📈 Total: " + std::to_string(listItemService.count(listName));
@@ -372,17 +376,18 @@ Legacy::printStats(ListName& listName)
             "  🧱 Cancelled: " +
             std::to_string(listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED }));
 
-        std::string urgentCount =
+        std::string majorCount =
             StringHelpers::colorize(" ● ", RED) +
-            "Urgent: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::URGENT })) + " ";
-        std::string highCount =
+            "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
+        std::string normalCount =
             StringHelpers::colorize(" ● ", ORANGE) +
-            "High: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::HIGH })) + " ";
-        std::string mediumCount =
+            "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
+        std::string minorCount =
             StringHelpers::colorize(" ● ", LIGHT_GREEN) +
-            "Medium: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MEDIUM })) + " ";
-        std::string lowCount = StringHelpers::colorize(" ◌ ", GREEN) + "Low: " +
-                               std::to_string(listItemService.countWithPriority(listName, { PriorityService::LOW }));
+            "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
+        std::string optionalCount =
+            StringHelpers::colorize(" ◌ ", GREEN) +
+            "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);
         ioService.printWithoutLineBreak(todoCount);
@@ -399,10 +404,10 @@ Legacy::printStats(ListName& listName)
         ioService.br();
         ioService.br();
         ioService.printWithoutLineBreak(criticalCount);
-        ioService.printWithoutLineBreak(urgentCount);
-        ioService.printWithoutLineBreak(highCount);
-        ioService.printWithoutLineBreak(mediumCount);
-        ioService.printWithoutLineBreak(lowCount);
+        ioService.printWithoutLineBreak(majorCount);
+        ioService.printWithoutLineBreak(normalCount);
+        ioService.printWithoutLineBreak(minorCount);
+        ioService.printWithoutLineBreak(optionalCount);
         ioService.br();
         ioService.br();
         ioService.br();

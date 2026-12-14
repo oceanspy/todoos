@@ -94,7 +94,7 @@ ListItemService::add(ListName& listName,
         PriorityEntity priorityEntity = priorityService.getPriorityFromName(*priority);
         listItemEntity.setPriority(priorityEntity);
     } else {
-        PriorityEntity priorityEntity = priorityService.getPriorityFromName("urgent");
+        PriorityEntity priorityEntity = priorityService.getPriorityFromName(PriorityService::DEFAULT_NAME);
         listItemEntity.setPriority(priorityEntity);
     }
     if (status != nullptr) {

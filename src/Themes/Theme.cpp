@@ -353,10 +353,10 @@ std::string
 Theme::buildPriorityCounts(const ListCountSummary& summary)
 {
     return StringHelpers::colorize("■ ", WHITE) + std::to_string(summary.getPriority(PriorityService::CRITICAL)) + " " +
-           StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::URGENT)) + " " +
-           StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::HIGH)) + " " +
-           StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MEDIUM)) +
-           " " + StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::LOW));
+           StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::MAJOR)) + " " +
+           StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::NORMAL)) + " " +
+           StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MINOR)) +
+           " " + StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::OPTIONAL));
 }
 
 std::string

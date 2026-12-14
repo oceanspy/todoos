@@ -362,8 +362,8 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
 
     SECTION("edit with priority option changes priority")
     {
-        std::map<std::string, std::string> options = { { "priority", "low" } };
-        Command command("edit", { "aaaa" }, options, "edit aaaa -p low");
+        std::map<std::string, std::string> options = { { "priority", "optional" } };
+        Command command("edit", { "aaaa" }, options, "edit aaaa -p optional");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
@@ -382,7 +382,7 @@ TEST_CASE("EditItemUseCase", "[UseCase][EditItem]")
                 .execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "low");
+        REQUIRE(*(*item.priority()).getName() == "optional");
 
         installation.wipe();
         installation.make();
@@ -997,7 +997,7 @@ TEST_CASE("Integration: duplicate preserves value and priority", "[Integration][
             if (*item.getValue() == "test 1") {
                 matchingValueCount++;
             }
-            if (*(*item.priority()).getName() == "high") {
+            if (*(*item.priority()).getName() == "normal") {
                 highPriorityCount++;
             }
         }
@@ -1078,7 +1078,7 @@ TEST_CASE("Integration: boundary cases on empty-ish operations", "[Integration][
 
     SECTION("decrease priority at minimum throws")
     {
-        listItemService.setPriority("aaaa", listName, new std::string("low"));
+        listItemService.setPriority("aaaa", listName, new std::string("optional"));
         REQUIRE_THROWS(listItemService.decreasePriority("aaaa", listName));
     }
 }

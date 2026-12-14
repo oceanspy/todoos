@@ -12,14 +12,18 @@ class PriorityService
     PriorityService();
     enum Priority
     {
-        LOW = 0,
-        MEDIUM = 1,
-        HIGH = 2,
-        URGENT = 3,
+        OPTIONAL = 0,
+        MINOR = 1,
+        NORMAL = 2,
+        MAJOR = 3,
         CRITICAL = 4
     };
 
+    static constexpr const char* DEFAULT_NAME = "major";
+
     PriorityEntity find(int priorityId);
+    // Current name for a legacy one (low, medium, high, urgent), any other name as is
+    std::string canonicalName(const std::string& name);
     PriorityEntity getPriorityFromName(const std::string& name);
     std::vector<std::string> getPrioritiesNames();
     std::string getNamesAsString();

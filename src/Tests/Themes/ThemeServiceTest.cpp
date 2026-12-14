@@ -24,7 +24,7 @@ buildItem(const std::string& value, ListName& listName)
 {
     PriorityService priorityService;
     StatusService statusService;
-    PriorityEntity priorityEntity = priorityService.getPriorityFromName("high");
+    PriorityEntity priorityEntity = priorityService.getPriorityFromName("normal");
     StatusEntity statusEntity = statusService.getStatusFromName("queued");
     return ListItemEntity::set("aaaa", value, priorityEntity, statusEntity, 0, 0, 0, 0, listName);
 }

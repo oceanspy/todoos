@@ -1,5 +1,6 @@
 #include "PriorityService.h"
 #include <algorithm>
+#include <map>
 
 PriorityService::PriorityService()
 {
@@ -11,10 +12,10 @@ PriorityService::make()
 {
     // Note: Everything is string because we suppose that we are getting the data from storage
     // ID, position, name, icon, color
-    priorities = { PriorityEntity::setFromVector({ std::to_string(LOW), "0", "low", "◌", "GREEN" }),
-                   PriorityEntity::setFromVector({ std::to_string(MEDIUM), "1", "medium", "●", "LIGHT_GREEN" }),
-                   PriorityEntity::setFromVector({ std::to_string(HIGH), "2", "high", "●", "ORANGE" }),
-                   PriorityEntity::setFromVector({ std::to_string(URGENT), "3", "urgent", "●", "RED" }),
+    priorities = { PriorityEntity::setFromVector({ std::to_string(OPTIONAL), "0", "optional", "◌", "GREEN" }),
+                   PriorityEntity::setFromVector({ std::to_string(MINOR), "1", "minor", "●", "LIGHT_GREEN" }),
+                   PriorityEntity::setFromVector({ std::to_string(NORMAL), "2", "normal", "●", "ORANGE" }),
+                   PriorityEntity::setFromVector({ std::to_string(MAJOR), "3", "major", "●", "RED" }),
                    PriorityEntity::setFromVector({ std::to_string(CRITICAL), "4", "critical", "■", "WHITE" }) };
 }
 
@@ -30,11 +31,27 @@ PriorityService::find(int priorityId)
     throw std::invalid_argument("Priority ID: " + std::to_string(priorityId) + " is not valid.");
 }
 
+std::string
+PriorityService::canonicalName(const std::string& name)
+{
+    // Backward compatibility: priorities were renamed, same order and ids
+    static const std::map<std::string, std::string> legacyAliases = {
+        { "low", "optional" },
+        { "medium", "minor" },
+        { "high", "normal" },
+        { "urgent", "major" },
+    };
+
+    auto it = legacyAliases.find(name);
+    return it != legacyAliases.end() ? it->second : name;
+}
+
 PriorityEntity
 PriorityService::getPriorityFromName(const std::string& name)
 {
+    const std::string currentName = canonicalName(name);
     for (const PriorityEntity& priority : priorities) {
-        if (*priority.getName() == name) {
+        if (*priority.getName() == currentName) {
             return priority;
         }
     }
@@ -78,16 +95,18 @@ PriorityService::isIdValid(int priorityId)
 bool
 PriorityService::isNameValid(const std::string& priorityName)
 {
-    return std::any_of(priorities.begin(), priorities.end(), [priorityName](const PriorityEntity& priorityEntity) {
-        return *priorityEntity.getName() == priorityName;
+    const std::string currentName = canonicalName(priorityName);
+    return std::any_of(priorities.begin(), priorities.end(), [&currentName](const PriorityEntity& priorityEntity) {
+        return *priorityEntity.getName() == currentName;
     });
 }
 
 int
 PriorityService::getIdFromName(const std::string& priority)
 {
+    const std::string currentName = canonicalName(priority);
     for (const PriorityEntity& priorityEntity : priorities) {
-        if (*priorityEntity.getName() == priority) {
+        if (*priorityEntity.getName() == currentName) {
             return *priorityEntity.getId();
         }
     }

@@ -223,9 +223,9 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         REQUIRE(printedString == expectedString);
     }
 
-    SECTION("Autocomplete commands: commands add -p urgent")
+    SECTION("Autocomplete commands: commands add -p major")
     {
-        Command command = Command("commands", { "add" }, { { "priority", "urgent" } }, "commands add -p urgent");
+        Command command = Command("commands", { "add" }, { { "priority", "major" } }, "commands add -p major");
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
@@ -433,8 +433,8 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
     {
         Command command = Command("commands",
                                   { "add" },
-                                  { { "list", "tempListName" }, { "priority", "high" } },
-                                  "commands -l tempListName -p high add");
+                                  { { "list", "tempListName" }, { "priority", "normal" } },
+                                  "commands -l tempListName -p normal add");
 
         ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
         ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());

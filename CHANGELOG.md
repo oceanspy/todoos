@@ -1,5 +1,11 @@
 # ToDoOs
 ## Unreleased
+- **Breaking:** priorities are renamed, same levels and order: `low` → `optional`, `medium` → `minor`,
+  `high` → `normal`, `urgent` → `major`, `critical` unchanged. New items are `major` (as `urgent` before).
+  The former names are still accepted (`-p urgent`, stored data). Zsh aliases follow the new names:
+  `taj` / `tan` / `tam` / `tao` / `tac` (and `tda…`), replacing `tau` / `tah` / `tal`. Reload them after upgrading.
+  To rewrite stored data (and the former `to-do` / `reviewing` statuses): `scripts/migrate-names.py --dry-run`,
+  then `scripts/migrate-names.py`.
 - `add {value} -C/--create-attached-from-list {list}`: also attach to the new item one child per open
   (not completed / cancelled) top-level item of `{list}`, with the same text and priority, status queued.
   An unknown list adds nothing; cannot be combined with `--to`.

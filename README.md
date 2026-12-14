@@ -69,7 +69,7 @@ todoos
 todoos add "My new task"
 
 # Add with priority
-todoos add -p high "Urgent refactor"
+todoos add -p critical "Urgent refactor"
 
 # Add with a chosen id (used when free, a generated one otherwise)
 todoos add -i SRV1 "Server inventory"
@@ -236,7 +236,9 @@ Children are shown right under their parent:
 | `increase (inc) [1-4] {ids}`    | Raise priority |
 | `decrease (dec) [1-4] {ids}`    | Lower priority |
 
-Priority levels: `low` · `medium` · `high` · `urgent` · `critical`
+Priority levels, lowest to highest: `optional` · `minor` · `normal` · `major` · `critical`.
+New items are `major`, so most work sits at the top; `critical` is kept to pin items above it.
+The former names (`low` · `medium` · `high` · `urgent`) are still accepted.
 
 ## Deadline
 
@@ -297,16 +299,16 @@ After installing `zsh_todoos_aliases`:
 | `t`    | `todoos`                            |
 | `tu`   | `todoos use`                        |
 | `ta`   | `todoos add`                        |
-| `tau`  | `todoos add -p urgent`              |
-| `tah`  | `todoos add -p high`                |
-| `tam`  | `todoos add -p medium`              |
-| `tal`  | `todoos add -p low`                 |
+| `taj`  | `todoos add -p major`               |
+| `tan`  | `todoos add -p normal`              |
+| `tam`  | `todoos add -p minor`               |
+| `tao`  | `todoos add -p optional`            |
 | `tac`  | `todoos add -p critical`            |
 | `td`   | `todoos -l default`                 |
-| `tdau` | `todoos -l default add -p urgent`   |
-| `tdah` | `todoos -l default add -p high`     |
-| `tdam` | `todoos -l default add -p medium`   |
-| `tdal` | `todoos -l default add -p low`      |
+| `tdaj` | `todoos -l default add -p major`    |
+| `tdan` | `todoos -l default add -p normal`   |
+| `tdam` | `todoos -l default add -p minor`    |
+| `tdao` | `todoos -l default add -p optional` |
 | `tdac` | `todoos -l default add -p critical` |
 
 ---

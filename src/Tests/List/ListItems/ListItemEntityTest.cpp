@@ -45,7 +45,7 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         std::string id = "aaaa";
         int position = 1;
         std::string value = "test_value";
-        std::string priority = "high";
+        std::string priority = "normal";
         std::string status = "started";
         time_t dueAt = 0;
         time_t closedAt = 0;
@@ -80,7 +80,7 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         // Set properties using set method
         std::string id = "aaaa";
         std::string value = "test_value";
-        std::string priority = "high";
+        std::string priority = "normal";
         int priorityId = priorityService.getIdFromName(priority);
         std::string status = "started";
         int statusId = statusService.getIdFromName(status);
@@ -157,7 +157,7 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         entity.setParentId("");
         REQUIRE_FALSE(entity.hasParent());
 
-        std::vector<std::string> row = { "efgh", "abcd", "child", "high", "queued", "0", "0", "10", "20" };
+        std::vector<std::string> row = { "efgh", "abcd", "child", "normal", "queued", "0", "0", "10", "20" };
         ListItemEntity fromRow = ListItemEntity::setFromVector(priorityService, statusService, row, listName);
         REQUIRE(*fromRow.getId() == "efgh");
         REQUIRE(*fromRow.getParentId() == "abcd");
@@ -168,7 +168,7 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
 
     SECTION("setFromVector refuses rows that do not have the 9-column layout")
     {
-        std::vector<std::string> legacyRow = { "efgh", "child", "high", "queued", "0", "0", "10", "20" };
+        std::vector<std::string> legacyRow = { "efgh", "child", "normal", "queued", "0", "0", "10", "20" };
         REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, legacyRow, listName),
                           std::invalid_argument);
     }

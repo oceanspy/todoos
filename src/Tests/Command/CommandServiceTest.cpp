@@ -23,9 +23,9 @@ TEST_CASE("CommandService Tests", "[CommandService]")
         auto commandService = CommandService(commandList, commandOption);
         Command command1("commands", {}, {});
         Command command2("commands", { "add", "test" }, {});
-        Command command3("commands", { "priority", "aaaa", "high" }, {});
+        Command command3("commands", { "priority", "aaaa", "normal" }, {});
         Command command4("commands", { "add", "test" }, { { "list", "test" } });
-        Command command5("commands", { "priority", "aaaa", "high" }, { { "list", "test" } });
+        Command command5("commands", { "priority", "aaaa", "normal" }, { { "list", "test" } });
         REQUIRE(commandService.hasSubCommand(command1) == false);
         REQUIRE(commandService.hasSubCommand(command2) == true);
         REQUIRE(commandService.getSubCommand(command1).getName() == "");
@@ -33,14 +33,14 @@ TEST_CASE("CommandService Tests", "[CommandService]")
         REQUIRE(commandService.getSubCommand(command2).getArguments() == std::vector<std::string>{ "test" });
         REQUIRE(commandService.getSubCommand(command2).getOptions().empty() == true);
         REQUIRE(commandService.getSubCommand(command3).getName() == "priority");
-        REQUIRE(commandService.getSubCommand(command3).getArguments() == std::vector<std::string>{ "aaaa", "high" });
+        REQUIRE(commandService.getSubCommand(command3).getArguments() == std::vector<std::string>{ "aaaa", "normal" });
         REQUIRE(commandService.getSubCommand(command3).getOptions().empty() == true);
         REQUIRE(commandService.getSubCommand(command4).getName() == "add");
         REQUIRE(commandService.getSubCommand(command4).getArguments() == std::vector<std::string>{ "test" });
         REQUIRE(commandService.getSubCommand(command4).getOptions() ==
                 std::map<std::string, std::string>{ { "list", "test" } });
         REQUIRE(commandService.getSubCommand(command5).getName() == "priority");
-        REQUIRE(commandService.getSubCommand(command5).getArguments() == std::vector<std::string>{ "aaaa", "high" });
+        REQUIRE(commandService.getSubCommand(command5).getArguments() == std::vector<std::string>{ "aaaa", "normal" });
         REQUIRE(commandService.getSubCommand(command5).getOptions() ==
                 std::map<std::string, std::string>{ { "list", "test" } });
     }

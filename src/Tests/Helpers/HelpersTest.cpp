@@ -7,10 +7,10 @@ TEST_CASE("isNameValid")
     PriorityService priorityService;
     SECTION("Valid priorities")
     {
-        REQUIRE(priorityService.isNameValid("low"));
-        REQUIRE(priorityService.isNameValid("medium"));
-        REQUIRE(priorityService.isNameValid("high"));
-        REQUIRE(priorityService.isNameValid("urgent"));
+        REQUIRE(priorityService.isNameValid("optional"));
+        REQUIRE(priorityService.isNameValid("minor"));
+        REQUIRE(priorityService.isNameValid("normal"));
+        REQUIRE(priorityService.isNameValid("major"));
         REQUIRE(priorityService.isNameValid("critical"));
     }
 
@@ -43,10 +43,10 @@ TEST_CASE("getIdFromName")
     PriorityService priorityService;
     SECTION("Valid priorities")
     {
-        REQUIRE(priorityService.getIdFromName("low") == 0);
-        REQUIRE(priorityService.getIdFromName("medium") == 1);
-        REQUIRE(priorityService.getIdFromName("high") == 2);
-        REQUIRE(priorityService.getIdFromName("urgent") == 3);
+        REQUIRE(priorityService.getIdFromName("optional") == 0);
+        REQUIRE(priorityService.getIdFromName("minor") == 1);
+        REQUIRE(priorityService.getIdFromName("normal") == 2);
+        REQUIRE(priorityService.getIdFromName("major") == 3);
         REQUIRE(priorityService.getIdFromName("critical") == 4);
     }
 
@@ -61,10 +61,10 @@ TEST_CASE("getNameFromId")
     PriorityService priorityService;
     SECTION("Valid priorities")
     {
-        REQUIRE(priorityService.getNameFromId(0) == "low");
-        REQUIRE(priorityService.getNameFromId(1) == "medium");
-        REQUIRE(priorityService.getNameFromId(2) == "high");
-        REQUIRE(priorityService.getNameFromId(3) == "urgent");
+        REQUIRE(priorityService.getNameFromId(0) == "optional");
+        REQUIRE(priorityService.getNameFromId(1) == "minor");
+        REQUIRE(priorityService.getNameFromId(2) == "normal");
+        REQUIRE(priorityService.getNameFromId(3) == "major");
         REQUIRE(priorityService.getNameFromId(4) == "critical");
     }
 
@@ -904,4 +904,36 @@ TEST_CASE("getDayStart handles case sensitivity", "[DateHelpers]")
     REQUIRE(timeinfo->tm_hour == 0);
     REQUIRE(timeinfo->tm_min == 0);
     REQUIRE(timeinfo->tm_sec == 0);
+}
+
+TEST_CASE("legacy priority names")
+{
+    PriorityService priorityService;
+    SECTION("canonicalName maps each former name to the current one, same level")
+    {
+        REQUIRE(priorityService.canonicalName("low") == "optional");
+        REQUIRE(priorityService.canonicalName("medium") == "minor");
+        REQUIRE(priorityService.canonicalName("high") == "normal");
+        REQUIRE(priorityService.canonicalName("urgent") == "major");
+    }
+
+    SECTION("canonicalName keeps current and unknown names as is")
+    {
+        REQUIRE(priorityService.canonicalName("critical") == "critical");
+        REQUIRE(priorityService.canonicalName("major") == "major");
+        REQUIRE(priorityService.canonicalName("invalid_priority") == "invalid_priority");
+    }
+
+    SECTION("former names are still accepted on input and in stored data")
+    {
+        REQUIRE(priorityService.isNameValid("urgent"));
+        REQUIRE(priorityService.getIdFromName("low") == PriorityService::OPTIONAL);
+        REQUIRE(*priorityService.getPriorityFromName("urgent").getName() == "major");
+        REQUIRE(*priorityService.getPriorityFromName("high").getId() == PriorityService::NORMAL);
+    }
+
+    SECTION("only current names are listed")
+    {
+        REQUIRE(priorityService.getNamesAsString() == "optional minor normal major critical");
+    }
 }

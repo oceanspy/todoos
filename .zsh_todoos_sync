@@ -4,8 +4,8 @@ compdef t=todoos
 alias tu="todoos use"
 alias tl="todoos -l"
 
-ZSH_AUTOSUGGEST_HISTORY_IGNORE="todoos *|t *|ta *|tau *|tah *|tac *|tal *|tam *|tu *"
-ZSH_AUTOSUGGEST_COMPLETION_IGNORE="todoos *|t *|ta *|tau *|tah *|tac *|tal *|tam *|tu *"
+ZSH_AUTOSUGGEST_HISTORY_IGNORE="todoos *|t *|ta *|taj *|tan *|tac *|tao *|tam *|tu *"
+ZSH_AUTOSUGGEST_COMPLETION_IGNORE="todoos *|t *|ta *|taj *|tan *|tac *|tao *|tam *|tu *"
 
 todoos() {
     command todoos "$@"
@@ -29,29 +29,29 @@ tac() {
 }
 compdef _ta tac
 
-tau() {
-    command todoos add -p urgent "$@"
+taj() {
+    command todoos add -p major "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tau
+compdef _ta taj
 
-tah() {
-    command todoos add -p high "$@"
+tan() {
+    command todoos add -p normal "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tah
+compdef _ta tan
 
 tam() {
-    command todoos add -p medium "$@"
+    command todoos add -p minor "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
 compdef _ta tam
 
-tal() {
-    command todoos add -p low "$@"
+tao() {
+    command todoos add -p optional "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tal
+compdef _ta tao
 
 td() {
     command todoos -l default "$@"
@@ -70,29 +70,29 @@ tdac() {
 }
 compdef _ta tdac
 
-tdau() {
-    command todoos  -l default add -p urgent "$@"
+tdaj() {
+    command todoos  -l default add -p major "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tdau
+compdef _ta tdaj
 
-tdah() {
-    command todoos -l default add -p high "$@"
+tdan() {
+    command todoos -l default add -p normal "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tdah
+compdef _ta tdan
 
 tdam() {
-    command todoos -l default add -p medium "$@"
+    command todoos -l default add -p minor "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
 compdef _ta tdam
 
-tdal() {
-    command todoos -l default add -p low "$@"
+tdao() {
+    command todoos -l default add -p optional "$@"
     (unison todoos-sync &>/dev/null &) &> /dev/null
 }
-compdef _ta tdal
+compdef _ta tdao
 
 _ta() {
   words=(todoos add "${words[@]:1}")

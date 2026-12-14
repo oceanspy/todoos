@@ -64,10 +64,10 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         REQUIRE(summary.getStatus(StatusService::COMPLETED) == 0);
         REQUIRE(summary.getStatus(StatusService::CANCELLED) == 0);
 
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 1);
-        REQUIRE(summary.getPriority(PriorityService::MEDIUM) == 1);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 1);
+        REQUIRE(summary.getPriority(PriorityService::MINOR) == 1);
         REQUIRE(summary.getPriority(PriorityService::CRITICAL) == 0);
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 0);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 0);
     }
 
     SECTION("archived items are counted in archived, not in total or statusCounts")
@@ -84,8 +84,8 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
 
         REQUIRE(summary.getStatus(StatusService::QUEUED) == 0);
         REQUIRE(summary.getStatus(StatusService::STARTED) == 1);
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 0);
-        REQUIRE(summary.getPriority(PriorityService::MEDIUM) == 1);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 0);
+        REQUIRE(summary.getPriority(PriorityService::MINOR) == 1);
     }
 
     SECTION("COMPLETED active items contribute to delivered and statusCounts")
@@ -163,7 +163,7 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         listService.add("secondList", "default", "default");
         ListName secondListName = listService.createListName("secondList");
 
-        const std::string lowPriority = "low";
+        const std::string lowPriority = "optional";
         const std::string criticalPriority = "critical";
         const std::string todoStatus = "queued";
         listItemService.add(secondListName, "extra item 1", &lowPriority, &todoStatus);
@@ -174,10 +174,10 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         REQUIRE(summary.total == 4);
         REQUIRE(summary.getStatus(StatusService::QUEUED) == 3);  // 1 from list + 2 from secondList
         REQUIRE(summary.getStatus(StatusService::STARTED) == 1); // 1 from list
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 1);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 1);
         REQUIRE(summary.getPriority(PriorityService::CRITICAL) == 1);
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 1);
-        REQUIRE(summary.getPriority(PriorityService::MEDIUM) == 1);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 1);
+        REQUIRE(summary.getPriority(PriorityService::MINOR) == 1);
     }
 
     SECTION("empty list returns all zeros")
@@ -194,6 +194,6 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         REQUIRE(summary.cancelled == 0);
         REQUIRE(summary.deleted == 0);
         REQUIRE(summary.getStatus(StatusService::QUEUED) == 0);
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 0);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 0);
     }
 }

@@ -269,7 +269,7 @@ TEST_CASE("CommandRouter", "[CommandRouter]")
         REQUIRE_NOTHROW(router.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "urgent");
+        REQUIRE(*(*item.priority()).getName() == "major");
 
         installation.wipe();
         installation.make();

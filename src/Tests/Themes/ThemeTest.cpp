@@ -48,7 +48,7 @@ buildClosedItem(const std::string& id,
 {
     PriorityService priorityService;
     StatusService statusService;
-    PriorityEntity priorityEntity = priorityService.getPriorityFromName("high");
+    PriorityEntity priorityEntity = priorityService.getPriorityFromName("normal");
     StatusEntity statusEntity = statusService.getStatusFromName("completed");
     return ListItemEntity::set(id, value, priorityEntity, statusEntity, 0, updatedAt, createdAt, updatedAt, listName);
 }
@@ -156,13 +156,13 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("groupChildren puts children right after their parent; children of a hidden parent stay top-level")
     {
         ListName otherList = listService.createListName("tempList2Name");
-        ListItemEntity parent = buildOpenItem("pppp", "parent", "high", "queued", listName);
-        ListItemEntity child1 = buildOpenItem("c111", "child 1", "high", "queued", listName);
-        ListItemEntity child2 = buildOpenItem("c222", "child 2", "low", "queued", listName);
-        ListItemEntity other = buildOpenItem("oooo", "other", "medium", "queued", listName);
-        ListItemEntity orphan = buildOpenItem("c333", "orphan", "low", "queued", listName);
+        ListItemEntity parent = buildOpenItem("pppp", "parent", "normal", "queued", listName);
+        ListItemEntity child1 = buildOpenItem("c111", "child 1", "normal", "queued", listName);
+        ListItemEntity child2 = buildOpenItem("c222", "child 2", "optional", "queued", listName);
+        ListItemEntity other = buildOpenItem("oooo", "other", "minor", "queued", listName);
+        ListItemEntity orphan = buildOpenItem("c333", "orphan", "optional", "queued", listName);
         // same parent id, but in another list: not a child of pppp here
-        ListItemEntity otherListItem = buildOpenItem("c444", "other list", "low", "queued", otherList);
+        ListItemEntity otherListItem = buildOpenItem("c444", "other list", "optional", "queued", otherList);
         child1.setParentId("pppp");
         child2.setParentId("pppp");
         orphan.setParentId("gone");
@@ -187,9 +187,9 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("a child of a child is shown top-level (one level only)")
     {
-        ListItemEntity parent = buildOpenItem("pppp", "parent", "high", "queued", listName);
-        ListItemEntity child = buildOpenItem("c111", "child", "high", "queued", listName);
-        ListItemEntity grandChild = buildOpenItem("c222", "grand child", "high", "queued", listName);
+        ListItemEntity parent = buildOpenItem("pppp", "parent", "normal", "queued", listName);
+        ListItemEntity child = buildOpenItem("c111", "child", "normal", "queued", listName);
+        ListItemEntity grandChild = buildOpenItem("c222", "grand child", "normal", "queued", listName);
         child.setParentId("pppp");
         grandChild.setParentId("c111");
 
@@ -207,8 +207,8 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("fitIdColumn — 5-char ids widen the ID column, TITLE shrinks so the line keeps its length")
     {
         ListName archiveName = ListName::createVariant(listName, "archive");
-        ListItemEntity activeItem = buildOpenItem("aaaa", "test value", "high", "queued", listName);
-        ListItemEntity archivedItem = buildOpenItem("aaaaq", "test value", "high", "queued", archiveName);
+        ListItemEntity activeItem = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        ListItemEntity archivedItem = buildOpenItem("aaaaq", "test value", "normal", "queued", archiveName);
 
         theme.fitIdColumn({ activeItem });
         std::string activeHeader = theme.printListTitleRow();
@@ -245,7 +245,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildId — open item contains the ID")
     {
-        ListItemEntity item = buildOpenItem("aaaa", "test value", "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
         std::string result = theme.buildId(item);
 
         REQUIRE(result.find("aaaa") != std::string::npos);
@@ -266,7 +266,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildPriority — open item uses priority color, not gray")
     {
-        ListItemEntity item = buildOpenItem("aaaa", "test value", "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
         std::string result = theme.buildPriority(item);
 
         REQUIRE(result.find(GRAY) == std::string::npos);
@@ -286,7 +286,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildStatus — padded to STATUS_LENGTH")
     {
-        ListItemEntity item = buildOpenItem("aaaa", "test value", "high", "started", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "started", listName);
         std::string result = theme.buildStatus(item);
 
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == 20);
@@ -296,7 +296,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildValue — value text present in output")
     {
-        ListItemEntity item = buildOpenItem("aaaa", "my task title", "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "my task title", "normal", "queued", listName);
         std::string result = theme.buildValue(item, 0);
 
         REQUIRE(result.find("my task title") != std::string::npos);
@@ -308,7 +308,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         for (int i = 0; i < 20; i++) {
             longValue += "word" + std::to_string(i) + " ";
         }
-        ListItemEntity item = buildOpenItem("aaaa", longValue, "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", longValue, "normal", "queued", listName);
         std::string result = theme.buildValue(item, 0);
 
         REQUIRE(result.find('\n') != std::string::npos);
@@ -328,7 +328,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item with old created date shows human date")
     {
         // created 2024-01-01 — not today, not yesterday
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Today") == std::string::npos);
@@ -340,7 +340,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item with due date far in future shows deadline")
     {
         time_t futureDue = time(nullptr) + 60 * 60 * 24 * 30; // 30 days from now
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200, futureDue);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200, futureDue);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -349,7 +349,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item with overdue due date shows red background")
     {
         time_t overdue = time(nullptr) - 60 * 60 * 24; // 1 day ago
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200, overdue);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200, overdue);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -359,7 +359,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item due in 2 days shows LIGHT_RED deadline")
     {
         time_t due2Days = time(nullptr) + 60 * 60 * 24 * 2;
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200, due2Days);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200, due2Days);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -369,7 +369,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item due in 5 days shows LIGHT_YELLOW deadline")
     {
         time_t due5Days = time(nullptr) + 60 * 60 * 24 * 5;
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200, due5Days);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200, due5Days);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -379,7 +379,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item due in 11 days shows GREEN deadline")
     {
         time_t due11Days = time(nullptr) + 60 * 60 * 24 * 11;
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, 1704067200, due11Days);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, 1704067200, due11Days);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -389,7 +389,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item created today shows 'Today at'")
     {
         time_t todayTs = time(nullptr) - 1800; // 30 minutes ago
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, todayTs);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, todayTs);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Today") != std::string::npos);
@@ -399,7 +399,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildDate — open item created yesterday shows 'Yesterday at'")
     {
         time_t yesterdayTs = time(nullptr) - 90000; // 25 hours ago
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "queued", listName, yesterdayTs);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "queued", listName, yesterdayTs);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Yesterday") != std::string::npos);
@@ -410,7 +410,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     {
         // "paused" is passive — overrides time-based coloring regardless of urgency
         time_t overdue = time(nullptr) - 60 * 60 * 24;
-        ListItemEntity item = buildOpenItem("aaaa", "test", "high", "paused", listName, 1704067200, overdue);
+        ListItemEntity item = buildOpenItem("aaaa", "test", "normal", "paused", listName, 1704067200, overdue);
         std::string result = theme.buildDate(item);
 
         REQUIRE(result.find("Deadl.:") != std::string::npos);
@@ -419,9 +419,9 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildStatus — different statuses produce different output")
     {
-        ListItemEntity todoItem = buildOpenItem("aaaa", "test", "high", "queued", listName);
-        ListItemEntity startedItem = buildOpenItem("aaaa", "test", "high", "started", listName);
-        ListItemEntity reviewItem = buildOpenItem("aaaa", "test", "high", "triaged", listName);
+        ListItemEntity todoItem = buildOpenItem("aaaa", "test", "normal", "queued", listName);
+        ListItemEntity startedItem = buildOpenItem("aaaa", "test", "normal", "started", listName);
+        ListItemEntity reviewItem = buildOpenItem("aaaa", "test", "normal", "triaged", listName);
 
         REQUIRE(theme.buildStatus(todoItem) != theme.buildStatus(startedItem));
         REQUIRE(theme.buildStatus(todoItem) != theme.buildStatus(reviewItem));
@@ -430,7 +430,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildStatus — closed item has same length as open item")
     {
-        ListItemEntity openItem = buildOpenItem("aaaa", "test", "high", "queued", listName);
+        ListItemEntity openItem = buildOpenItem("aaaa", "test", "normal", "queued", listName);
         ListItemEntity closedItem = buildClosedItem("aaaa", "test", listName);
 
         REQUIRE(StringHelpers::countCharsWithoutBashCodes(theme.buildStatus(openItem)) ==
@@ -441,7 +441,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     SECTION("buildValue — closed item has different styling than open item")
     {
-        ListItemEntity openItem = buildOpenItem("aaaa", "same text", "high", "queued", listName);
+        ListItemEntity openItem = buildOpenItem("aaaa", "same text", "normal", "queued", listName);
         ListItemEntity closedItem = buildClosedItem("aaaa", "same text", listName);
 
         REQUIRE(theme.buildValue(openItem, 0) != theme.buildValue(closedItem, 0));
@@ -452,7 +452,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         std::string longValue;
         for (int i = 0; i < 30; i++)
             longValue += "word" + std::to_string(i) + " ";
-        ListItemEntity item = buildOpenItem("aaaa", longValue, "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", longValue, "normal", "queued", listName);
 
         std::string noOffset = theme.buildValue(item, 0);
         std::string withOffset = theme.buildValue(item, 12);
@@ -465,20 +465,20 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     {
         Default narrowTheme(ioService, listService, listItemService, 80, 80);
         std::string longWord(80, 'x');
-        ListItemEntity item = buildOpenItem("aaaa", longWord, "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", longWord, "normal", "queued", listName);
         std::string result = narrowTheme.buildValue(item, 0);
         REQUIRE(result.find('\n') != std::string::npos);
     }
 
     SECTION("buildValue — building item with empty value throws at construction")
     {
-        REQUIRE_THROWS(buildOpenItem("aaaa", "", "high", "queued", listName));
+        REQUIRE_THROWS(buildOpenItem("aaaa", "", "normal", "queued", listName));
     }
 
     SECTION("buildValue — single short word does not wrap")
     {
         Default narrowTheme(ioService, listService, listItemService, 80, 80);
-        ListItemEntity item = buildOpenItem("aaaa", "hi", "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "hi", "normal", "queued", listName);
         std::string result = narrowTheme.buildValue(item, 0);
         REQUIRE(result.find("hi") != std::string::npos);
     }
@@ -489,7 +489,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         std::string longValue;
         for (int i = 0; i < 15; i++)
             longValue += "word" + std::to_string(i) + " ";
-        ListItemEntity item = buildOpenItem("aaaa", longValue, "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", longValue, "normal", "queued", listName);
         REQUIRE(narrowTheme.buildValue(item, 0) != narrowTheme.buildValue(item, 20));
     }
 
@@ -527,28 +527,28 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("print — with items does not throw")
     {
         std::vector<ListItemEntity> items = {
-            buildOpenItem("aaaa", "first task", "high", "queued", listName),
-            buildOpenItem("bbbb", "second task", "medium", "started", listName),
+            buildOpenItem("aaaa", "first task", "normal", "queued", listName),
+            buildOpenItem("bbbb", "second task", "minor", "started", listName),
         };
         REQUIRE_NOTHROW(theme.print(listName, items, false, true));
     }
 
     SECTION("print — showListName=true does not throw")
     {
-        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task", "high", "queued", listName) };
+        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task", "normal", "queued", listName) };
         REQUIRE_NOTHROW(theme.print(listName, items, true, true));
     }
 
     SECTION("print — showTitle=false does not throw")
     {
-        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task", "high", "queued", listName) };
+        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task", "normal", "queued", listName) };
         REQUIRE_NOTHROW(theme.print(listName, items, false, false));
     }
 
     SECTION("printMultipleList — with items does not throw")
     {
         std::vector<ListName> listNames = { listName };
-        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task one", "high", "queued", listName) };
+        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task one", "normal", "queued", listName) };
         REQUIRE_NOTHROW(theme.printMultipleList(listNames, items));
     }
 
@@ -557,7 +557,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("printMultipleList — two lists with items does not throw")
     {
         ListName listName2 = listService.createListName("tempList2Name");
-        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task one", "high", "queued", listName) };
+        std::vector<ListItemEntity> items = { buildOpenItem("aaaa", "task one", "normal", "queued", listName) };
         std::vector<ListName> listNames = { listName, listName2 };
         REQUIRE_NOTHROW(theme.printMultipleList(listNames, items));
     }
@@ -569,19 +569,19 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         ListCountSummary summary;
         summary.addPriority(PriorityService::CRITICAL);
         summary.addPriority(PriorityService::CRITICAL);
-        summary.addPriority(PriorityService::URGENT);
-        summary.addPriority(PriorityService::HIGH);
-        summary.addPriority(PriorityService::HIGH);
-        summary.addPriority(PriorityService::HIGH);
-        summary.addPriority(PriorityService::MEDIUM);
-        summary.addPriority(PriorityService::LOW);
+        summary.addPriority(PriorityService::MAJOR);
+        summary.addPriority(PriorityService::NORMAL);
+        summary.addPriority(PriorityService::NORMAL);
+        summary.addPriority(PriorityService::NORMAL);
+        summary.addPriority(PriorityService::MINOR);
+        summary.addPriority(PriorityService::OPTIONAL);
 
         std::string result = theme.buildPriorityCounts(summary);
 
         // raw string contains the digit counts (bash codes don't contain digits)
         REQUIRE(result.find("2") != std::string::npos); // critical = 2
-        REQUIRE(result.find("1") != std::string::npos); // urgent = 1
-        REQUIRE(result.find("3") != std::string::npos); // high = 3
+        REQUIRE(result.find("1") != std::string::npos); // major = 1
+        REQUIRE(result.find("3") != std::string::npos); // normal = 3
     }
 
     SECTION("buildPriorityCounts — empty summary shows zeros for all priority levels")
@@ -594,9 +594,9 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         for (std::string::size_type pos = 0; (pos = result.find("0 ", pos)) != std::string::npos; pos++) {
             zeroCount++;
         }
-        // four "0 " separators (critical urgent high medium) + last "0" without trailing space
+        // four "0 " separators (critical major normal minor) + last "0" without trailing space
         REQUIRE(zeroCount == 4);
-        REQUIRE(result.rfind('0') != std::string::npos); // last priority (low) also zero
+        REQUIRE(result.rfind('0') != std::string::npos); // last priority (optional) also zero
     }
 
     SECTION("buildPriorityCounts — output is not empty")
@@ -716,7 +716,7 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
 
     SECTION("a child row has the same visible width as a top-level row; its text starts after the connector")
     {
-        ListItemEntity item = buildOpenItem("aaaa", "short value", "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", "short value", "normal", "queued", listName);
         std::vector<std::string> topLevel = visibleLines(theme.printListRow(item, true));
         std::vector<std::string> child = visibleLines(theme.childRow(item, "└─ "));
 
@@ -735,7 +735,7 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
             longValue += "wrapping words ";
         }
         longValue += "end";
-        ListItemEntity item = buildOpenItem("aaaa", longValue, "high", "queued", listName);
+        ListItemEntity item = buildOpenItem("aaaa", longValue, "normal", "queued", listName);
 
         std::vector<std::string> middle = visibleLines(theme.childRow(item, "├─ "));
         REQUIRE(middle.size() >= 2);

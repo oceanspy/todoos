@@ -100,16 +100,16 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find("aaaa", listName);
         REQUIRE(*listItemEntity.getId() == "aaaa");
         REQUIRE(*listItemEntity.getValue() == "test 1");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
         REQUIRE(*listItemEntity.getUpdatedAt() == 1712487259);
     }
 
     SECTION("add")
     {
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -122,7 +122,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         std::string id2 = listItemService.add(listName, value);
         ListItemEntity listItemEntity2 = listItemService.find(id2, listName);
         REQUIRE(*listItemEntity2.getId() == id2);
-        REQUIRE(*(*listItemEntity2.priority()).getName() == "urgent");
+        REQUIRE(*(*listItemEntity2.priority()).getName() == "major");
         REQUIRE(*(*listItemEntity2.status()).getCommandName() == "queued");
     }
 
@@ -148,7 +148,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("add too long")
     {
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -161,7 +161,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("add with deadline")
     {
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -177,13 +177,13 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("edit")
     {
         std::string id = "aaaa";
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
         std::string value = "test 1";
 
-        std::string priorityNewValue = "low";
+        std::string priorityNewValue = "optional";
         const std::string* newPriority = &priorityNewValue;
         std::string statusNewValue = "started";
         const std::string* newStatus = &statusNewValue;
@@ -193,7 +193,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find(id, listName);
         REQUIRE(*listItemEntity.getId() == "aaaa");
         REQUIRE(*listItemEntity.getValue() == "test 1 update");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "low");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "optional");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "started");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
 
@@ -201,7 +201,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         listItemEntity = listItemService.find(id, listName);
         REQUIRE(*listItemEntity.getId() == "aaaa");
         REQUIRE(*listItemEntity.getValue() == "update only value");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "low");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "optional");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "started");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
 
@@ -209,7 +209,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
         listItemEntity = listItemService.find("aaaa", listName);
         REQUIRE(*listItemEntity.getValue() == "test 1");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
     }
@@ -251,7 +251,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find("aaaa", listName);
         REQUIRE(*listItemEntity.getId() == "aaaa");
         REQUIRE(*listItemEntity.getValue() == "test 1");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "started");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
 
@@ -259,7 +259,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
         listItemEntity = listItemService.find("aaaa", listName);
         REQUIRE(*listItemEntity.getValue() == "test 1");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
     }
@@ -285,7 +285,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("add & remove")
     {
-        std::string priorityValue = "low";
+        std::string priorityValue = "optional";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -295,7 +295,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find(id, tempListName);
         REQUIRE(*listItemEntity.getId() == id);
         REQUIRE(*listItemEntity.getValue() == "test 3");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "low");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "optional");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
 
         std::vector<ListItemEntity> listItems = listItemService.get(tempListName);
@@ -333,7 +333,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE(*listItems[0].getId() == "aaaa");
         REQUIRE(*listItems[1].getId() == "bbbb");
 
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -365,11 +365,11 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find(id, listName);
         REQUIRE(*listItemEntity.getId() == id);
         REQUIRE(*listItemEntity.getValue() == "test 1 append test");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
 
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -385,11 +385,11 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         ListItemEntity listItemEntity = listItemService.find(id, listName);
         REQUIRE(*listItemEntity.getId() == id);
         REQUIRE(*listItemEntity.getValue() == "prepend test 1");
-        REQUIRE(*(*listItemEntity.priority()).getName() == "high");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "normal");
         REQUIRE(*(*listItemEntity.status()).getCommandName() == "queued");
         REQUIRE(*listItemEntity.getCreatedAt() == 1712487259);
 
-        std::string priorityValue = "high";
+        std::string priorityValue = "normal";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -402,7 +402,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
         listItemService.increasePriority(id, listName);
         ListItemEntity listItemEntity = listItemService.find(id, listName);
-        REQUIRE(*(*listItemEntity.priority()).getName() == "urgent");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "major");
 
         REQUIRE_NOTHROW(listItemService.increasePriority(id, listName));
         REQUIRE_THROWS(listItemService.increasePriority(id, listName));
@@ -416,7 +416,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         listItemService.increasePriority(id, listName);
         listItemService.increasePriority(id, listName);
         ListItemEntity listItemEntity3 = listItemService.find(id, listName);
-        REQUIRE(*(*listItemEntity.priority()).getName() == "urgent");
+        REQUIRE(*(*listItemEntity.priority()).getName() == "major");
     }
 
     SECTION("set priority")
@@ -431,11 +431,11 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
         REQUIRE_THROWS(listItemService.setPriority(id, listName, priority));
 
-        std::string priorityValue2 = "low";
+        std::string priorityValue2 = "optional";
         const std::string* priority2 = &priorityValue2;
         listItemService.setPriority(id, listName, priority2);
         ListItemEntity listItemEntity2 = listItemService.find(id, listName);
-        REQUIRE(*(*listItemEntity2.priority()).getName() == "low");
+        REQUIRE(*(*listItemEntity2.priority()).getName() == "optional");
     }
 
     SECTION("set status")
@@ -460,12 +460,12 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("min/max priority")
     {
         REQUIRE(priorityService.isMax("critical"));
-        REQUIRE_FALSE(priorityService.isMax("high"));
-        REQUIRE_FALSE(priorityService.isMax("low"));
+        REQUIRE_FALSE(priorityService.isMax("normal"));
+        REQUIRE_FALSE(priorityService.isMax("optional"));
 
-        REQUIRE(priorityService.isMin("low"));
+        REQUIRE(priorityService.isMin("optional"));
         REQUIRE_FALSE(priorityService.isMin("critical"));
-        REQUIRE_FALSE(priorityService.isMin("medium"));
+        REQUIRE_FALSE(priorityService.isMin("minor"));
     }
 
     SECTION("empty")
@@ -483,7 +483,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("archiveFinishedItems")
     {
-        std::string priorityValue = "low";
+        std::string priorityValue = "optional";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -524,7 +524,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("archiveFinishedItems skips described items unless withDescribedItems is true")
     {
-        std::string priorityValue = "low";
+        std::string priorityValue = "optional";
         const std::string* priority = &priorityValue;
         std::string statusValue = "queued";
         const std::string* status = &statusValue;
@@ -634,7 +634,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("Edit deadline of an item")
     {
         std::string id =
-            listItemService.add(tempListName, "test item", new std::string("high"), new std::string("queued"));
+            listItemService.add(tempListName, "test item", new std::string("normal"), new std::string("queued"));
 
         std::string deadline0 = "2024.12.31";
         time_t dueAt0 = DateHelpers::relativeDateToTimestamp(deadline0);
@@ -1088,7 +1088,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
         jsonService.load(
             configService.getListArchiveFilePathFromFilePath(configService.getListFilePath("tempListName")));
-        jsonService.write({ { "eeeea", "legacy", "high", "queued", "0", "0", "1", "1" } });
+        jsonService.write({ { "eeeea", "legacy", "normal", "queued", "0", "0", "1", "1" } });
         listItemRepository.resetCache("");
         REQUIRE(listItemService.hasLegacyRowLayout(tempListName));
         REQUIRE_FALSE(listItemService.hasLegacyRowLayout(tempListName2));

@@ -4,8 +4,8 @@ compdef t=todoos
 alias tu="todoos use"
 alias tl="todoos -l"
 
-ZSH_AUTOSUGGEST_HISTORY_IGNORE="todoos *|t *|ta *|tau *|tah *|tac *|tal *|tam *|tu *"
-ZSH_AUTOSUGGEST_COMPLETION_IGNORE="todoos *|t *|ta *|tau *|tah *|tac *|tal *|tam *|tu *"
+ZSH_AUTOSUGGEST_HISTORY_IGNORE="todoos *|t *|ta *|taj *|tan *|tac *|tao *|tam *|tu *"
+ZSH_AUTOSUGGEST_COMPLETION_IGNORE="todoos *|t *|ta *|taj *|tan *|tac *|tao *|tam *|tu *"
 
 # Runs todoos, then syncs in the background. Returns todoos' exit code (not unison's),
 # so that `todoos … && …` stops when a command fails.
@@ -34,25 +34,25 @@ tac() {
 }
 compdef _ta tac
 
-tau() {
-    _todoos_sync_run add -p urgent "$@"
+taj() {
+    _todoos_sync_run add -p major "$@"
 }
-compdef _ta tau
+compdef _ta taj
 
-tah() {
-    _todoos_sync_run add -p high "$@"
+tan() {
+    _todoos_sync_run add -p normal "$@"
 }
-compdef _ta tah
+compdef _ta tan
 
 tam() {
-    _todoos_sync_run add -p medium "$@"
+    _todoos_sync_run add -p minor "$@"
 }
 compdef _ta tam
 
-tal() {
-    _todoos_sync_run add -p low "$@"
+tao() {
+    _todoos_sync_run add -p optional "$@"
 }
-compdef _ta tal
+compdef _ta tao
 
 td() {
     _todoos_sync_run -l default "$@"
@@ -68,25 +68,25 @@ tdac() {
 }
 compdef _ta tdac
 
-tdau() {
-    _todoos_sync_run -l default add -p urgent "$@"
+tdaj() {
+    _todoos_sync_run -l default add -p major "$@"
 }
-compdef _ta tdau
+compdef _ta tdaj
 
-tdah() {
-    _todoos_sync_run -l default add -p high "$@"
+tdan() {
+    _todoos_sync_run -l default add -p normal "$@"
 }
-compdef _ta tdah
+compdef _ta tdan
 
 tdam() {
-    _todoos_sync_run -l default add -p medium "$@"
+    _todoos_sync_run -l default add -p minor "$@"
 }
 compdef _ta tdam
 
-tdal() {
-    _todoos_sync_run -l default add -p low "$@"
+tdao() {
+    _todoos_sync_run -l default add -p optional "$@"
 }
-compdef _ta tdal
+compdef _ta tdao
 
 _ta() {
   words=(todoos add "${words[@]:1}")

@@ -12,7 +12,7 @@ makeItem(PriorityService& priorityService,
          ListName& listName,
          const std::string& value = "My task title")
 {
-    PriorityEntity priority = priorityService.find(PriorityService::MEDIUM);
+    PriorityEntity priority = priorityService.find(PriorityService::MINOR);
     StatusEntity status = statusService.find(StatusService::QUEUED);
     return ListItemEntity::set("aaaa", value, priority, status, 0, 0, 1712487259, 1712487259, listName);
 }

@@ -153,8 +153,8 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
 
     SECTION("append with priority option changes item priority")
     {
-        std::map<std::string, std::string> options = { { "priority", "low" } };
-        Command command("append", { "aaaa", "extra" }, options, "append aaaa extra -p low");
+        std::map<std::string, std::string> options = { { "priority", "optional" } };
+        Command command("append", { "aaaa", "extra" }, options, "append aaaa extra -p optional");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -169,7 +169,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
         REQUIRE_NOTHROW(action.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "low");
+        REQUIRE(*(*item.priority()).getName() == "optional");
 
         installation.wipe();
         installation.make();
@@ -217,7 +217,7 @@ TEST_CASE("AppendItemAction", "[Actions][AppendItem]")
         REQUIRE_NOTHROW(action.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "high");
+        REQUIRE(*(*item.priority()).getName() == "normal");
 
         installation.wipe();
         installation.make();
@@ -350,8 +350,8 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
 
     SECTION("prepend with priority option changes item priority")
     {
-        std::map<std::string, std::string> options = { { "priority", "low" } };
-        Command command("prepend", { "aaaa", "note" }, options, "prepend aaaa note -p low");
+        std::map<std::string, std::string> options = { { "priority", "optional" } };
+        Command command("prepend", { "aaaa", "note" }, options, "prepend aaaa note -p optional");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
         DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
@@ -366,7 +366,7 @@ TEST_CASE("PrependItemAction", "[Actions][PrependItem]")
         REQUIRE_NOTHROW(action.execute(command, listName));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "low");
+        REQUIRE(*(*item.priority()).getName() == "optional");
 
         installation.wipe();
         installation.make();

@@ -522,7 +522,7 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
         REQUIRE_NOTHROW(priority.execute(command, listName, "increase"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "urgent");
+        REQUIRE(*(*item.priority()).getName() == "major");
 
         installation.wipe();
         installation.make();
@@ -535,7 +535,7 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
         REQUIRE_NOTHROW(priority.execute(decCommand, listName, "decrease"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "medium");
+        REQUIRE(*(*item.priority()).getName() == "minor");
 
         installation.wipe();
         installation.make();
@@ -556,12 +556,12 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
 
     SECTION("set priority")
     {
-        Command setCommand = Command("priority", { "low", "aaaa" }, {}, "priority low aaaa");
+        Command setCommand = Command("priority", { "optional", "aaaa" }, {}, "priority optional aaaa");
         PriorityAction priority(ioService, listItemService);
         REQUIRE_NOTHROW(priority.execute(setCommand, listName, "set"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "low");
+        REQUIRE(*(*item.priority()).getName() == "optional");
 
         installation.wipe();
         installation.make();
@@ -576,7 +576,7 @@ TEST_CASE("Priority controller", "[CommandRouter][Priority]")
 
     SECTION("set with missing ID does not throw")
     {
-        Command oneArgCommand = Command("priority", { "high" }, {}, "priority high");
+        Command oneArgCommand = Command("priority", { "normal" }, {}, "priority normal");
         PriorityAction priority(ioService, listItemService);
         REQUIRE_NOTHROW(priority.execute(oneArgCommand, listName, "set"));
     }
@@ -678,7 +678,7 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         ListService listService(ioService, configService, listRepository, bus);
         ListName listName = CurrentList(configService).determine(addCommand);
 
-        // Source list: cccc "test 1" (high, queued), dddd "test 2" (medium, started), plus a completed
+        // Source list: cccc "test 1" (normal, queued), dddd "test 2" (minor, started), plus a completed
         // item and a child, which are not attached
         ListName sourceListName = listService.createListName("tempList2Name");
         const std::string completed = "completed";
@@ -697,8 +697,8 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
             priorityByValue[*child.getValue()] = *child.priority()->getName();
             REQUIRE(*child.status()->getName() == "queued");
         }
-        REQUIRE(priorityByValue["test 1"] == "high");
-        REQUIRE(priorityByValue["test 2"] == "medium");
+        REQUIRE(priorityByValue["test 1"] == "normal");
+        REQUIRE(priorityByValue["test 2"] == "minor");
         REQUIRE(listItemService.get(listName).size() == 5);
         // The source list is unchanged
         REQUIRE(listItemService.get(sourceListName).size() == 4);

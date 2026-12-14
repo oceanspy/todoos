@@ -47,7 +47,7 @@ TEST_CASE("ListCountSummary", "[ListCountSummary]")
     SECTION("getPriority returns 0 for unknown key")
     {
         ListCountSummary summary;
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 0);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 0);
         REQUIRE(summary.getPriority(PriorityService::CRITICAL) == 0);
         REQUIRE(summary.getPriority(999) == 0);
     }
@@ -55,22 +55,22 @@ TEST_CASE("ListCountSummary", "[ListCountSummary]")
     SECTION("addPriority increments the right key")
     {
         ListCountSummary summary;
-        summary.addPriority(PriorityService::HIGH);
-        summary.addPriority(PriorityService::HIGH);
+        summary.addPriority(PriorityService::NORMAL);
+        summary.addPriority(PriorityService::NORMAL);
         summary.addPriority(PriorityService::CRITICAL);
 
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 2);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 2);
         REQUIRE(summary.getPriority(PriorityService::CRITICAL) == 1);
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 0);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 0);
     }
 
     SECTION("getPriority returns correct count after multiple adds")
     {
         ListCountSummary summary;
         for (int i = 0; i < 3; i++) {
-            summary.addPriority(PriorityService::URGENT);
+            summary.addPriority(PriorityService::MAJOR);
         }
-        REQUIRE(summary.getPriority(PriorityService::URGENT) == 3);
+        REQUIRE(summary.getPriority(PriorityService::MAJOR) == 3);
     }
 
     SECTION("status and priority maps do not interfere with each other")
@@ -79,11 +79,11 @@ TEST_CASE("ListCountSummary", "[ListCountSummary]")
         // This ensures cross-map lookups always find 0
         ListCountSummary summary;
         summary.addStatus(StatusService::COMPLETED);
-        summary.addPriority(PriorityService::LOW);
+        summary.addPriority(PriorityService::OPTIONAL);
 
         REQUIRE(summary.getStatus(StatusService::COMPLETED) == 1);
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 1);
-        REQUIRE(summary.getStatus(PriorityService::LOW) == 0);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 1);
+        REQUIRE(summary.getStatus(PriorityService::OPTIONAL) == 0);
         REQUIRE(summary.getPriority(StatusService::COMPLETED) == 0);
     }
 
@@ -110,16 +110,16 @@ TEST_CASE("ListCountSummary", "[ListCountSummary]")
     SECTION("all priority keys are independent")
     {
         ListCountSummary summary;
-        summary.addPriority(PriorityService::LOW);
-        summary.addPriority(PriorityService::MEDIUM);
-        summary.addPriority(PriorityService::HIGH);
-        summary.addPriority(PriorityService::URGENT);
+        summary.addPriority(PriorityService::OPTIONAL);
+        summary.addPriority(PriorityService::MINOR);
+        summary.addPriority(PriorityService::NORMAL);
+        summary.addPriority(PriorityService::MAJOR);
         summary.addPriority(PriorityService::CRITICAL);
 
-        REQUIRE(summary.getPriority(PriorityService::LOW) == 1);
-        REQUIRE(summary.getPriority(PriorityService::MEDIUM) == 1);
-        REQUIRE(summary.getPriority(PriorityService::HIGH) == 1);
-        REQUIRE(summary.getPriority(PriorityService::URGENT) == 1);
+        REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 1);
+        REQUIRE(summary.getPriority(PriorityService::MINOR) == 1);
+        REQUIRE(summary.getPriority(PriorityService::NORMAL) == 1);
+        REQUIRE(summary.getPriority(PriorityService::MAJOR) == 1);
         REQUIRE(summary.getPriority(PriorityService::CRITICAL) == 1);
     }
 }

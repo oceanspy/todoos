@@ -56,7 +56,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     ListName tempListName2Archive = ListName::createVariant(tempListName2, "archive");
     ListName tempListName2Delete = ListName::createVariant(tempListName2, "delete");
 
-    // tempListName holds aaaa (high, queued) and bbbb (medium, started); tempList2Name holds cccc and dddd
+    // tempListName holds aaaa (normal, queued) and bbbb (minor, started); tempList2Name holds cccc and dddd
     int completed = StatusService::COMPLETED;
     int queued = StatusService::QUEUED;
     auto parentOf = [&](const std::string& id, ListName& ln) { return *listItemService.find(id, ln).getParentId(); };

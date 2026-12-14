@@ -312,7 +312,7 @@ TEST_CASE("PriorityUseCase", "[UseCase][Priority]")
                             .execute(command, listName, "increase"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "urgent");
+        REQUIRE(*(*item.priority()).getName() == "major");
 
         installation.wipe();
         installation.make();
@@ -338,7 +338,7 @@ TEST_CASE("PriorityUseCase", "[UseCase][Priority]")
                             .execute(command, listName, "decrease"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "medium");
+        REQUIRE(*(*item.priority()).getName() == "minor");
 
         installation.wipe();
         installation.make();
@@ -346,7 +346,7 @@ TEST_CASE("PriorityUseCase", "[UseCase][Priority]")
 
     SECTION("set assigns a specific priority")
     {
-        Command command("priority", { "low", "aaaa" }, {}, "priority low aaaa");
+        Command command("priority", { "optional", "aaaa" }, {}, "priority optional aaaa");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         PriorityService priorityService;
         StatusService statusService;
@@ -364,7 +364,7 @@ TEST_CASE("PriorityUseCase", "[UseCase][Priority]")
                             .execute(command, listName, "set"));
 
         ListItemEntity item = listItemService.find("aaaa", listName);
-        REQUIRE(*(*item.priority()).getName() == "low");
+        REQUIRE(*(*item.priority()).getName() == "optional");
 
         installation.wipe();
         installation.make();

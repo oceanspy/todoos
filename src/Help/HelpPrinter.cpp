@@ -225,7 +225,7 @@ HelpPrinter::helpListForCli()
         "",
         section("PRIORITY"),
         command("priority", "p", "{priority} {ids}", "Set priority"),
-        note("low \xC2\xB7 medium \xC2\xB7 high \xC2\xB7 urgent \xC2\xB7 critical"),
+        note("optional \xC2\xB7 minor \xC2\xB7 normal \xC2\xB7 major (default) \xC2\xB7 critical"),
         command("increase", "inc", "[1-4] {ids}", "Raise priority"),
         command("decrease", "dec", "[1-4] {ids}", "Lower priority"),
         "",
