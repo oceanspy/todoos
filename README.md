@@ -327,7 +327,7 @@ fileDataStorageType: csv
 # Default list name
 defaultList: default
 
-# Theme: default | legacy
+# Theme: default
 theme: default
 
 # Max row width in chars (0 = use terminal width)

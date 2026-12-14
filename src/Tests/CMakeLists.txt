@@ -143,7 +143,6 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../Themes/ThemeService.cpp
         ../Themes/Theme.cpp
         ../Themes/Presets/Default.cpp
-        ../Themes/Presets/Legacy.cpp
         ../FileStorage/FileStorageService.cpp
         ../UseCase/ShowUseCase.cpp
         ../UseCase/AddItemUseCase.cpp

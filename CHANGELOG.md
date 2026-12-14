@@ -1,5 +1,7 @@
 # ToDoOs
 ## Unreleased
+- The `legacy` theme is removed. A config still set to `theme: legacy` falls back to `default` with a notice:
+  set `theme: default` to remove it.
 - **Breaking:** priorities are renamed, same levels and order: `low` → `optional`, `medium` → `minor`,
   `high` → `normal`, `urgent` → `major`, `critical` unchanged. New items are `major` (as `urgent` before).
   The former names are still accepted (`-p urgent`, stored data). Zsh aliases follow the new names:

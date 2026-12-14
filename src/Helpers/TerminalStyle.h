@@ -17,6 +17,7 @@
 #define GRAY "\033[90m"            /* Gray */
 #define LIGHT_GRAY "\033[37m"      /* White */
 #define DARK_GRAY "\033[38;5;242m" /* Dark Gray */
+#define SOFT_GRAY "\033[97m"       /* Bright white: a muted gray in many themes (catppuccin subtext0) */
 #define WHITE "\033[39m"           /* White */
 #define ORANGE "\033[38;5;208m"    /* Orange */
 

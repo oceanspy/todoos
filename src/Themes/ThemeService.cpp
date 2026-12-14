@@ -1,6 +1,5 @@
 #include "ThemeService.h"
 #include "Presets/Default.h"
-#include "Presets/Legacy.h"
 
 ThemeService::ThemeService(IOService& ioService,
                            ConfigService& configService,
@@ -27,8 +26,6 @@ ThemeService::getTheme()
 
     if (themeName == "default") {
         return std::make_unique<Default>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
-    } else if (themeName == "legacy") {
-        return std::make_unique<Legacy>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
     }
 
     // Unable to find the theme defined: a warning, the command still runs with the default theme

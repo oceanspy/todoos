@@ -270,7 +270,19 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         std::string result = theme.buildPriority(item);
 
         REQUIRE(result.find(GRAY) == std::string::npos);
-        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == 4);
+        REQUIRE(result.find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
+    }
+
+    SECTION("buildPriority — described item keeps its priority icon and gets a soft gray description mark")
+    {
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        item.setHasDescription(true);
+        std::string result = theme.buildPriority(item);
+
+        REQUIRE(result.find("◆") != std::string::npos);
+        REQUIRE(result.find(std::string(SOFT_GRAY) + Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
     }
 
     SECTION("buildPriority — closed item is grayed out")
@@ -279,7 +291,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         std::string result = theme.buildPriority(item);
 
         REQUIRE(result.find(GRAY) != std::string::npos);
-        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == 4);
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
     }
 
     // ---- buildStatus ------------------------------------------------------------

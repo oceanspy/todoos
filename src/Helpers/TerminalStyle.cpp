@@ -9,6 +9,8 @@ TerminalStyle::getBashCode(std::string style)
         return LIGHT_GRAY;
     else if (style == "DARK_GRAY")
         return DARK_GRAY;
+    else if (style == "SOFT_GRAY")
+        return SOFT_GRAY;
     else if (style == "WHITE")
         return WHITE;
     else if (style == "RED")

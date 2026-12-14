@@ -195,7 +195,8 @@ Default::printStats(ListName& listName)
     deletedCount = "  🗑️ Deleted: " + deletedCount;
 
     std::string criticalCount =
-        StringHelpers::colorize(" ■ ", priorityColor(PriorityService::CRITICAL)) +
+        StringHelpers::colorize(" " + priorityIcon(PriorityService::CRITICAL) + " ",
+                                priorityColor(PriorityService::CRITICAL)) +
         "Critical: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::CRITICAL })) + " ";
 
     if (consoleRowMaxLength > 120) {
@@ -213,16 +214,20 @@ Default::printStats(ListName& listName)
         std::string cancelCountStr = " 🚫 Cancelled: " + std::to_string(cancelCount);
 
         std::string majorCount =
-            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MAJOR)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::MAJOR) + " ",
+                                    priorityColor(PriorityService::MAJOR)) +
             "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
         std::string normalCount =
-            StringHelpers::colorize(" ● ", priorityColor(PriorityService::NORMAL)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::NORMAL) + " ",
+                                    priorityColor(PriorityService::NORMAL)) +
             "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
         std::string minorCount =
-            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MINOR)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::MINOR) + " ",
+                                    priorityColor(PriorityService::MINOR)) +
             "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
         std::string optionalCount =
-            StringHelpers::colorize(" ◌ ", priorityColor(PriorityService::OPTIONAL)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::OPTIONAL) + " ",
+                                    priorityColor(PriorityService::OPTIONAL)) +
             "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);
@@ -260,16 +265,20 @@ Default::printStats(ListName& listName)
             std::to_string(listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED }));
 
         std::string majorCount =
-            StringHelpers::colorize(" ▲ ", priorityColor(PriorityService::MAJOR)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::MAJOR) + " ",
+                                    priorityColor(PriorityService::MAJOR)) +
             "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
         std::string normalCount =
-            StringHelpers::colorize(" ▶ ", priorityColor(PriorityService::NORMAL)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::NORMAL) + " ",
+                                    priorityColor(PriorityService::NORMAL)) +
             "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
         std::string minorCount =
-            StringHelpers::colorize(" ▼ ", priorityColor(PriorityService::MINOR)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::MINOR) + " ",
+                                    priorityColor(PriorityService::MINOR)) +
             "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
         std::string optionalCount =
-            StringHelpers::colorize(" ▽ ", priorityColor(PriorityService::OPTIONAL)) +
+            StringHelpers::colorize(" " + priorityIcon(PriorityService::OPTIONAL) + " ",
+                                    priorityColor(PriorityService::OPTIONAL)) +
             "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);

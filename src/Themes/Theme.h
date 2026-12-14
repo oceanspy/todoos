@@ -17,6 +17,9 @@
 class Theme
 {
   public:
+    static const int PRIORITY_LENGTH = 5;
+    // Nerd Font "file-document" icon, shown after the priority of an item that has a description
+    static constexpr const char* DESCRIPTION_MARK = "\U000F0219";
     Theme(IOService& ioService,
           ListService& listService,
           ListItemService& listItemService,
@@ -40,7 +43,8 @@ class Theme
     std::string buildValue(const ListItemEntity& listItemEntity, const int leftOffset);
     std::string buildDate(const ListItemEntity& listItemEntity);
     std::string buildPriorityCounts(const ListCountSummary& summary);
-    // Terminal color of a priority, as PriorityService defines it: the stats lines use the same colors as the rows
+    // Icon and terminal color of a priority, as PriorityService defines them: the stats lines match the rows
+    std::string priorityIcon(int priorityId);
     std::string priorityColor(int priorityId);
     std::string buildShortStatsCounts(const ListCountSummary& summary);
     // Widens the ID column for archived / deleted (5-char) ids; the TITLE column shrinks accordingly
@@ -70,7 +74,6 @@ class Theme
     ListItemService& listItemService;
 
     static const int ID_LENGTH = 6;
-    static const int PRIORITY_LENGTH = 4;
     static const int STATUS_LENGTH = 20;
     static const int DATE_LENGTH = 25;
     static const int LISTNAME_LENGTH = 12;
