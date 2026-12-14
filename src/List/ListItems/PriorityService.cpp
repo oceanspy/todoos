@@ -12,11 +12,11 @@ PriorityService::make()
 {
     // Note: Everything is string because we suppose that we are getting the data from storage
     // ID, position, name, icon, color
-    priorities = { PriorityEntity::setFromVector({ std::to_string(OPTIONAL), "0", "optional", "◌", "GREEN" }),
-                   PriorityEntity::setFromVector({ std::to_string(MINOR), "1", "minor", "●", "LIGHT_GREEN" }),
-                   PriorityEntity::setFromVector({ std::to_string(NORMAL), "2", "normal", "●", "ORANGE" }),
-                   PriorityEntity::setFromVector({ std::to_string(MAJOR), "3", "major", "●", "RED" }),
-                   PriorityEntity::setFromVector({ std::to_string(CRITICAL), "4", "critical", "■", "WHITE" }) };
+    priorities = { PriorityEntity::setFromVector({ std::to_string(OPTIONAL), "0", "optional", "◌", "LIGHT_GRAY" }),
+                   PriorityEntity::setFromVector({ std::to_string(MINOR), "1", "minor", "●", "BLUE" }),
+                   PriorityEntity::setFromVector({ std::to_string(NORMAL), "2", "normal", "●", "GREEN" }),
+                   PriorityEntity::setFromVector({ std::to_string(MAJOR), "3", "major", "●", "YELLOW" }),
+                   PriorityEntity::setFromVector({ std::to_string(CRITICAL), "4", "critical", "■", "RED" }) };
 }
 
 PriorityEntity

@@ -353,13 +353,24 @@ Theme::autoLineBreak(const std::string& value, const int& length, const int lead
 }
 
 std::string
+Theme::priorityColor(int priorityId)
+{
+    return listItemService.priority().find(priorityId).getColor();
+}
+
+std::string
 Theme::buildPriorityCounts(const ListCountSummary& summary)
 {
-    return StringHelpers::colorize("■ ", WHITE) + std::to_string(summary.getPriority(PriorityService::CRITICAL)) + " " +
-           StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::MAJOR)) + " " +
-           StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::NORMAL)) + " " +
-           StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MINOR)) +
-           " " + StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::OPTIONAL));
+    return StringHelpers::colorize("■ ", priorityColor(PriorityService::CRITICAL)) +
+           std::to_string(summary.getPriority(PriorityService::CRITICAL)) + " " +
+           StringHelpers::colorize("● ", priorityColor(PriorityService::MAJOR)) +
+           std::to_string(summary.getPriority(PriorityService::MAJOR)) + " " +
+           StringHelpers::colorize("● ", priorityColor(PriorityService::NORMAL)) +
+           std::to_string(summary.getPriority(PriorityService::NORMAL)) + " " +
+           StringHelpers::colorize("● ", priorityColor(PriorityService::MINOR)) +
+           std::to_string(summary.getPriority(PriorityService::MINOR)) + " " +
+           StringHelpers::colorize("◌ ", priorityColor(PriorityService::OPTIONAL)) +
+           std::to_string(summary.getPriority(PriorityService::OPTIONAL));
 }
 
 std::string

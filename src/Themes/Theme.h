@@ -40,6 +40,8 @@ class Theme
     std::string buildValue(const ListItemEntity& listItemEntity, const int leftOffset);
     std::string buildDate(const ListItemEntity& listItemEntity);
     std::string buildPriorityCounts(const ListCountSummary& summary);
+    // Terminal color of a priority, as PriorityService defines it: the stats lines use the same colors as the rows
+    std::string priorityColor(int priorityId);
     std::string buildShortStatsCounts(const ListCountSummary& summary);
     // Widens the ID column for archived / deleted (5-char) ids; the TITLE column shrinks accordingly
     void fitIdColumn(const std::vector<ListItemEntity>& listItems);

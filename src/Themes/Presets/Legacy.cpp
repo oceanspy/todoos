@@ -99,28 +99,28 @@ Legacy::renderTitleBox(ListName& displayName, ListCountSummary& summary)
                             completedCharLength + underReviewCharLength + archivedCharLength + deliveredCharLength +
                             cancelledCharLength + deletedCharLength;
 
-    std::string criticalStr =
-        StringHelpers::colorize("■ ", WHITE) + std::to_string(summary.getPriority(PriorityService::CRITICAL)) + " ";
+    std::string criticalStr = StringHelpers::colorize("■ ", priorityColor(PriorityService::CRITICAL)) +
+                              std::to_string(summary.getPriority(PriorityService::CRITICAL)) + " ";
     int criticalCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::CRITICAL)).length()) + 1;
 
-    std::string majorStr =
-        StringHelpers::colorize("● ", RED) + std::to_string(summary.getPriority(PriorityService::MAJOR)) + " ";
+    std::string majorStr = StringHelpers::colorize("● ", priorityColor(PriorityService::MAJOR)) +
+                           std::to_string(summary.getPriority(PriorityService::MAJOR)) + " ";
     int majorCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::MAJOR)).length()) + 1;
 
-    std::string normalStr =
-        StringHelpers::colorize("● ", ORANGE) + std::to_string(summary.getPriority(PriorityService::NORMAL)) + " ";
+    std::string normalStr = StringHelpers::colorize("● ", priorityColor(PriorityService::NORMAL)) +
+                            std::to_string(summary.getPriority(PriorityService::NORMAL)) + " ";
     int normalCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::NORMAL)).length()) + 1;
 
-    std::string minorStr =
-        StringHelpers::colorize("● ", LIGHT_GREEN) + std::to_string(summary.getPriority(PriorityService::MINOR)) + " ";
+    std::string minorStr = StringHelpers::colorize("● ", priorityColor(PriorityService::MINOR)) +
+                           std::to_string(summary.getPriority(PriorityService::MINOR)) + " ";
     int minorCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::MINOR)).length()) + 1;
 
-    std::string optionalStr =
-        StringHelpers::colorize("◌ ", GREEN) + std::to_string(summary.getPriority(PriorityService::OPTIONAL)) + " ";
+    std::string optionalStr = StringHelpers::colorize("◌ ", priorityColor(PriorityService::OPTIONAL)) +
+                              std::to_string(summary.getPriority(PriorityService::OPTIONAL)) + " ";
     int optionalCharLength =
         2 + static_cast<int>(std::to_string(summary.getPriority(PriorityService::OPTIONAL)).length()) + 1;
 
@@ -312,7 +312,7 @@ Legacy::printStats(ListName& listName)
     std::string deletedCount = "  🗑️ Deleted: " + std::to_string(listItemService.count(listNameDelete));
 
     std::string criticalCount =
-        StringHelpers::colorize(" ■ ", WHITE) +
+        StringHelpers::colorize(" ■ ", priorityColor(PriorityService::CRITICAL)) +
         "Critical: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::CRITICAL })) + " ";
 
     if (consoleRowMaxLength > 100) {
@@ -330,16 +330,16 @@ Legacy::printStats(ListName& listName)
         std::string cancelCountStr = " 🚫 Cancelled: " + std::to_string(cancelCount);
 
         std::string majorCount =
-            StringHelpers::colorize(" ● ", RED) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MAJOR)) +
             "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
         std::string normalCount =
-            StringHelpers::colorize(" ● ", ORANGE) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::NORMAL)) +
             "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
         std::string minorCount =
-            StringHelpers::colorize(" ● ", LIGHT_GREEN) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MINOR)) +
             "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
         std::string optionalCount =
-            StringHelpers::colorize(" ◌ ", GREEN) +
+            StringHelpers::colorize(" ◌ ", priorityColor(PriorityService::OPTIONAL)) +
             "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);
@@ -377,16 +377,16 @@ Legacy::printStats(ListName& listName)
             std::to_string(listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED }));
 
         std::string majorCount =
-            StringHelpers::colorize(" ● ", RED) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MAJOR)) +
             "Major: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MAJOR })) + " ";
         std::string normalCount =
-            StringHelpers::colorize(" ● ", ORANGE) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::NORMAL)) +
             "Normal: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::NORMAL })) + " ";
         std::string minorCount =
-            StringHelpers::colorize(" ● ", LIGHT_GREEN) +
+            StringHelpers::colorize(" ● ", priorityColor(PriorityService::MINOR)) +
             "Minor: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::MINOR })) + " ";
         std::string optionalCount =
-            StringHelpers::colorize(" ◌ ", GREEN) +
+            StringHelpers::colorize(" ◌ ", priorityColor(PriorityService::OPTIONAL)) +
             "Optional: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::OPTIONAL }));
 
         ioService.printWithoutLineBreak(total);
