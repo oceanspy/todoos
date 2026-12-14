@@ -34,6 +34,9 @@
 // italic
 #define ITALIC "\033[3m"
 
+// strikethrough
+#define STRIKETHROUGH "\033[9m"
+
 #include <string>
 
 class TerminalStyle

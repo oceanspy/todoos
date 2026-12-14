@@ -152,30 +152,33 @@ Theme::buildPriority(const ListItemEntity& listItemEntity)
 std::string
 Theme::buildValue(const ListItemEntity& listItemEntity, const int leftOffset)
 {
+    // Trailing spaces (word separator, column padding) stay outside the style: a strikethrough ends with the text
     auto colorizeValue = [&listItemEntity](const std::string& text) {
-        return StringHelpers::colorize(StringHelpers::colorize(text, (*listItemEntity.status()).getColor()),
-                                       (*listItemEntity.status()).getStyle());
+        const size_t textEnd = text.find_last_not_of(' ') + 1;
+        return StringHelpers::colorize(
+                   StringHelpers::colorize(text.substr(0, textEnd), (*listItemEntity.status()).getColor()),
+                   (*listItemEntity.status()).getStyle()) +
+               text.substr(textEnd);
     };
 
-    std::string value = *listItemEntity.getValue();
-    if (childConnector.empty()) {
-        value = autoLineBreak(value,
-                              consoleRowLength - leftOffset - idColumnExtraLength(),
-                              idColumnLength + PRIORITY_LENGTH + leftOffset);
-        return colorizeValue(value);
-    }
-
-    // Child row: the connector takes the first columns of the value, wrapped lines line up under the
-    // child's text and keep the vertical line while more children follow
-    const int leadingSpaces = idColumnLength + PRIORITY_LENGTH + leftOffset + CHILD_CONNECTOR_LENGTH;
-    value = autoLineBreak(
-        value, consoleRowLength - leftOffset - idColumnExtraLength() - CHILD_CONNECTOR_LENGTH, leadingSpaces);
+    // Each wrapped line is styled on its own, so a style like strikethrough does not run over the
+    // indentation of the next line
+    const int connectorLength = childConnector.empty() ? 0 : CHILD_CONNECTOR_LENGTH;
+    const int leadingSpaces = idColumnLength + PRIORITY_LENGTH + leftOffset + connectorLength;
+    std::string value = autoLineBreak(*listItemEntity.getValue(),
+                                      consoleRowLength - leftOffset - idColumnExtraLength() - connectorLength,
+                                      leadingSpaces);
 
     const std::string lineBreak = "\n" + StringHelpers::adjustStringLength("", leadingSpaces);
-    const std::string continuation = "\n" +
-                                     StringHelpers::adjustStringLength("", leadingSpaces - CHILD_CONNECTOR_LENGTH) +
-                                     StringHelpers::colorize(childConnector == "├─ " ? "│  " : "   ", GRAY);
-    std::string render = StringHelpers::colorize(childConnector, GRAY);
+    std::string continuation = lineBreak;
+    std::string render;
+    if (!childConnector.empty()) {
+        // Child row: the connector takes the first columns of the value, wrapped lines line up under the
+        // child's text and keep the vertical line while more children follow
+        continuation = "\n" + StringHelpers::adjustStringLength("", leadingSpaces - CHILD_CONNECTOR_LENGTH) +
+                       StringHelpers::colorize(childConnector == "├─ " ? "│  " : "   ", GRAY);
+        render = StringHelpers::colorize(childConnector, GRAY);
+    }
     size_t start = 0;
     size_t found;
     while ((found = value.find(lineBreak, start)) != std::string::npos) {

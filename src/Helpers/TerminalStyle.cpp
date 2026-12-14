@@ -41,6 +41,8 @@ TerminalStyle::getBashCode(std::string style)
         return BOLD;
     else if (style == "ITALIC")
         return ITALIC;
+    else if (style == "STRIKETHROUGH")
+        return STRIKETHROUGH;
     else if (style == "RESET")
         return RESET_STYLE;
     else
