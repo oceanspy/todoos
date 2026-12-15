@@ -19,6 +19,7 @@
 #include "../../Themes/Presets/Default.h"
 #include "../Mock/MockAppInitialization.h"
 #include "../Mock/MockAppInstallation.h"
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <regex>
 #include <sstream>
@@ -274,24 +275,112 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
     }
 
-    SECTION("buildPriority — described item keeps its priority icon and gets a soft gray description mark")
+    SECTION("buildPriority — described item shows the hollow variant of its priority icon")
     {
         ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
         item.setHasDescription(true);
         std::string result = theme.buildPriority(item);
 
-        REQUIRE(result.find("◆") != std::string::npos);
-        REQUIRE(result.find(std::string(SOFT_GRAY) + Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(result.find("◇") != std::string::npos);
+        REQUIRE(result.find("◆") == std::string::npos);
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
     }
 
-    SECTION("buildPriority — closed item is grayed out")
+    // ---- buildDescriptionMark ---------------------------------------------------
+
+    SECTION("buildDescriptionMark — blank column when the item has no description")
+    {
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        std::string result = theme.buildDescriptionMark(item);
+
+        REQUIRE(result == std::string(Theme::DESCRIPTION_LENGTH, ' '));
+    }
+
+    SECTION("buildDescriptionMark — '<mark> desc.' in the title color (status color) after a gap")
+    {
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        item.setHasDescription(true);
+        std::string result = theme.buildDescriptionMark(item);
+
+        REQUIRE(result.starts_with("   " + (*item.status()).getColor() + Theme::DESCRIPTION_MARK + " desc."));
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::DESCRIPTION_LENGTH);
+    }
+
+    SECTION("buildDescriptionMark — follows the status color, like the title (started: light yellow)")
+    {
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "started", listName);
+        item.setHasDescription(true);
+        std::string result = theme.buildDescriptionMark(item);
+
+        REQUIRE(result.find(std::string(LIGHT_YELLOW) + Theme::DESCRIPTION_MARK + " desc.") != std::string::npos);
+    }
+
+    SECTION("buildDescriptionMark — gray label for a described closed item")
     {
         ListItemEntity item = buildClosedItem("bbbb", "test value", listName);
-        std::string result = theme.buildPriority(item);
+        item.setHasDescription(true);
+        std::string result = theme.buildDescriptionMark(item);
 
-        REQUIRE(result.find(GRAY) != std::string::npos);
-        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
+        REQUIRE(result.find(std::string(GRAY) + Theme::DESCRIPTION_MARK + " desc.") != std::string::npos);
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::DESCRIPTION_LENGTH);
+    }
+
+    SECTION("buildDescriptionMark — narrow terminal: just the icon, nothing without a description")
+    {
+        Default narrowTheme(ioService, listService, listItemService, 80, 80);
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        REQUIRE(narrowTheme.buildDescriptionMark(item).empty());
+
+        item.setHasDescription(true);
+        std::string result = narrowTheme.buildDescriptionMark(item);
+        REQUIRE(result == "  " + (*item.status()).getColor() + Theme::DESCRIPTION_MARK + RESET_STYLE + " ");
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) ==
+                Theme::NARROW_DESCRIPTION_LENGTH);
+        REQUIRE(narrowTheme.buildPriority(item).find("◇") != std::string::npos);
+    }
+
+    // ---- buildValueWithDescription ----------------------------------------------
+
+    SECTION("buildValueWithDescription — narrow, wrapped title: the mark ends the first line, aligned")
+    {
+        Default narrowTheme(ioService, listService, listItemService, 60, 60);
+        ListItemEntity item =
+            buildOpenItem("aaaa",
+                          "a title long enough to wrap over several lines in a narrow terminal for sure",
+                          "normal",
+                          "queued",
+                          listName);
+        item.setHasDescription(true);
+        std::string result = narrowTheme.buildValueWithDescription(item, 0);
+
+        const size_t firstLineEnd = result.find('\n');
+        REQUIRE(firstLineEnd != std::string::npos);
+        const std::string firstLine = result.substr(0, firstLineEnd);
+        REQUIRE(firstLine.find(Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(result.substr(firstLineEnd).find(Theme::DESCRIPTION_MARK) == std::string::npos);
+
+        // Same width as a one-line described title: the marks line up from row to row
+        ListItemEntity shortItem = buildOpenItem("bbbb", "short", "normal", "queued", listName);
+        shortItem.setHasDescription(true);
+        REQUIRE(StringHelpers::countCharsWithoutBashCodes(firstLine) ==
+                StringHelpers::countCharsWithoutBashCodes(narrowTheme.buildValueWithDescription(shortItem, 0)));
+    }
+
+    SECTION("buildValueWithDescription — wide, wrapped title: the label column is on the last line")
+    {
+        ListItemEntity item = buildOpenItem(
+            "aaaa",
+            "a title long enough to wrap over several lines even in a wide terminal, with quite a lot of extra words",
+            "normal",
+            "queued",
+            listName);
+        item.setHasDescription(true);
+        std::string result = theme.buildValueWithDescription(item, 0);
+
+        const size_t lastLineStart = result.rfind('\n');
+        REQUIRE(lastLineStart != std::string::npos);
+        REQUIRE(result.substr(lastLineStart).find(Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(result.substr(0, lastLineStart).find(Theme::DESCRIPTION_MARK) == std::string::npos);
     }
 
     // ---- buildStatus ------------------------------------------------------------
@@ -769,6 +858,143 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
         std::vector<std::string> topLevel = visibleLines(theme.printListRow(item, true));
         REQUIRE(StringHelpers::countCharsWithoutBashCodes(last.back()) ==
                 StringHelpers::countCharsWithoutBashCodes(topLevel.back()));
+    }
+
+    installation.wipe();
+}
+
+TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
+{
+    IOService ioService("cli");
+    ConfSerializer confService(ioService);
+    JsonSerializer jsonService(ioService);
+    std::unique_ptr<DataSerializerInterface> fileDataStorageServicePtr = std::make_unique<JsonSerializer>(ioService);
+    std::unique_ptr<DataSerializerInterface> fileDataConfigStorageServicePtr =
+        std::make_unique<ConfSerializer>(ioService);
+    MockAppInitialization init(ioService, "_todoos_ThemeDescriptionLayoutTest");
+    MockAppInstallation installation(ioService, jsonService, confService, init);
+    installation.wipe();
+    installation.make();
+
+    Command command("", {}, {}, "");
+    ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
+    ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
+    PriorityService priorityService;
+    StatusService statusService;
+    ListItemRepository listItemRepository(
+        configService, fileDataStorageServicePtr.get(), priorityService, statusService);
+    DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+    ListItemService listItemService(
+        ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+    std::unique_ptr<DataSerializerInterface> jsonFileDataStorageServicePtr =
+        std::make_unique<JsonSerializer>(ioService);
+    ListRepository listRepository(configService, jsonFileDataStorageServicePtr.get());
+    EventBus bus;
+    ListService listService(ioService, configService, listRepository, bus);
+    ListName listName = CurrentList(configService).determine(command);
+
+    const int narrowWidth = 80;
+    ChildRowTheme narrow(ioService, listService, listItemService, narrowWidth, narrowWidth);
+    narrow.fitIdColumn({});
+
+    std::string longValue;
+    for (int i = 0; i < 10; i++) {
+        longValue += "wrapping words ";
+    }
+    longValue += "end";
+
+    auto described = [&listName](const std::string& id, const std::string& value) {
+        ListItemEntity item = buildOpenItem(id, value, "major", "queued", listName);
+        item.setHasDescription(true);
+        return item;
+    };
+    auto widestLine = [](const std::vector<std::string>& lines) {
+        size_t widest = 0;
+        for (const std::string& line : lines) {
+            widest = std::max(widest, StringHelpers::countCharsWithoutBashCodes(line));
+        }
+        return static_cast<int>(widest);
+    };
+
+    SECTION("narrow row: the mark ends the first line, at the same column for short and wrapped titles")
+    {
+        std::vector<std::string> shortRow = visibleLines(narrow.printListRow(described("aaaa", "short"), true));
+        std::vector<std::string> longRow = visibleLines(narrow.printListRow(described("bbbb", longValue), true));
+        std::vector<std::string> plainRow =
+            visibleLines(narrow.printListRow(buildOpenItem("cccc", "short", "major", "queued", listName), true));
+
+        REQUIRE(shortRow.size() == 1);
+        REQUIRE(longRow.size() >= 2);
+        REQUIRE(columnOf(longRow[0], Theme::DESCRIPTION_MARK) == columnOf(shortRow[0], Theme::DESCRIPTION_MARK));
+        for (size_t i = 1; i < longRow.size(); i++) {
+            REQUIRE(longRow[i].find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        }
+        // Never wider than the terminal; the mark column is the only extra width over a plain row
+        REQUIRE(widestLine(shortRow) <= narrowWidth);
+        REQUIRE(widestLine(longRow) <= narrowWidth);
+        REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(shortRow[0])) ==
+                static_cast<int>(StringHelpers::countCharsWithoutBashCodes(plainRow[0])) +
+                    Theme::NARROW_DESCRIPTION_LENGTH);
+        // No wide-terminal label
+        REQUIRE(shortRow[0].find("desc.") == std::string::npos);
+    }
+
+    SECTION("narrow child row: the mark lines up with the top-level rows' mark, on the first line only")
+    {
+        std::vector<std::string> topLevel = visibleLines(narrow.printListRow(described("aaaa", "short"), true));
+        for (const std::string connector : { "├─ ", "└─ " }) {
+            std::vector<std::string> child = visibleLines(narrow.childRow(described("bbbb", longValue), connector));
+
+            REQUIRE(child.size() >= 2);
+            REQUIRE(columnOf(child[0], Theme::DESCRIPTION_MARK) == columnOf(topLevel[0], Theme::DESCRIPTION_MARK));
+            for (size_t i = 1; i < child.size(); i++) {
+                REQUIRE(child[i].find(Theme::DESCRIPTION_MARK) == std::string::npos);
+            }
+            REQUIRE(widestLine(child) <= narrowWidth);
+        }
+    }
+
+    SECTION("narrow multi-list view: with the list name column, the marks still line up within the width")
+    {
+        std::vector<std::string> shortRow = visibleLines(narrow.printListRow(described("aaaa", "short"), false));
+        std::vector<std::string> longRow = visibleLines(narrow.printListRow(described("bbbb", longValue), false));
+
+        REQUIRE(longRow.size() >= 2);
+        REQUIRE(columnOf(longRow[0], Theme::DESCRIPTION_MARK) == columnOf(shortRow[0], Theme::DESCRIPTION_MARK));
+        REQUIRE(widestLine(shortRow) <= narrowWidth);
+        REQUIRE(widestLine(longRow) <= narrowWidth);
+    }
+
+    SECTION("narrow closed item: the mark is gray like the title")
+    {
+        ListItemEntity item = buildClosedItem("aaaa", "done", listName);
+        item.setHasDescription(true);
+        std::string row = narrow.printListRow(item, true);
+
+        REQUIRE(row.find(std::string(GRAY) + Theme::DESCRIPTION_MARK) != std::string::npos);
+    }
+
+    SECTION("breakpoint: 120 columns gets the icon on the first line, 121 the label on the status line")
+    {
+        Default atNarrow(ioService, listService, listItemService, 120, 120);
+        Default atWide(ioService, listService, listItemService, 121, 121);
+        atNarrow.fitIdColumn({});
+        atWide.fitIdColumn({});
+        std::string veryLongValue = longValue + " " + longValue;
+
+        std::vector<std::string> narrowRow =
+            visibleLines(atNarrow.printListRow(described("aaaa", veryLongValue), true));
+        REQUIRE(narrowRow.size() >= 2);
+        REQUIRE(narrowRow[0].find(Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(narrowRow[0].find("desc.") == std::string::npos);
+        REQUIRE(widestLine(narrowRow) <= 120);
+
+        std::vector<std::string> wideRow = visibleLines(atWide.printListRow(described("aaaa", veryLongValue), true));
+        REQUIRE(wideRow.size() >= 2);
+        REQUIRE(wideRow.back().find(std::string(Theme::DESCRIPTION_MARK) + " desc.") != std::string::npos);
+        REQUIRE(wideRow[0].find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        REQUIRE(widestLine(wideRow) <= 121);
     }
 
     installation.wipe();

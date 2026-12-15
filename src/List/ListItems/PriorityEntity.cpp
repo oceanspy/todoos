@@ -1,4 +1,5 @@
 #include "PriorityEntity.h"
+#include <utility>
 
 const int*
 PriorityEntity::getId() const
@@ -54,6 +55,18 @@ PriorityEntity::setIcon(std::string icon)
     this->icon = std::move(icon);
 }
 
+const std::string*
+PriorityEntity::getDescribedIcon() const
+{
+    return &describedIcon;
+}
+
+void
+PriorityEntity::setDescribedIcon(std::string describedIcon)
+{
+    this->describedIcon = std::move(describedIcon);
+}
+
 void
 PriorityEntity::setColor(std::string color)
 {
@@ -70,6 +83,8 @@ PriorityEntity::setFromVector(std::vector<std::string> item)
     entity.setName(item[2]);
     entity.setIcon(item[3]);
     entity.setColor(item[4]);
+    // Optional 6th field: without it, a described item shows the same icon
+    entity.setDescribedIcon(item.size() > 5 ? item[5] : item[3]);
     return entity;
 }
 
@@ -80,7 +95,8 @@ PriorityEntity::makeVector(const PriorityEntity& priorityEntity)
                                      std::to_string(*priorityEntity.getPosition()),
                                      *priorityEntity.getName(),
                                      *priorityEntity.getIcon(),
-                                     priorityEntity.getColor() };
+                                     priorityEntity.getColor(),
+                                     *priorityEntity.getDescribedIcon() };
 }
 
 PriorityEntity

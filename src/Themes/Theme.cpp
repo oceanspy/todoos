@@ -138,15 +138,51 @@ Theme::buildStatus(const ListItemEntity& listItemEntity)
 std::string
 Theme::buildPriority(const ListItemEntity& listItemEntity)
 {
-    // " <priority icon> <description mark> ": the mark is soft gray, between the text and closed rows, and a
-    // space always separates it from the child connector
-    const std::string icon = " " + *(*listItemEntity.priority()).getIcon() + " ";
-    const bool described = *listItemEntity.hasDescription();
+    // A described item shows the hollow variant of its priority icon
+    const PriorityEntity& priority = *listItemEntity.priority();
+    const std::string icon =
+        " " + (*listItemEntity.hasDescription() ? *priority.getDescribedIcon() : *priority.getIcon()) + "  ";
     if (*(*listItemEntity.status()).isClosed()) {
-        return StringHelpers::colorize(icon + (described ? DESCRIPTION_MARK : " ") + " ", GRAY);
+        return StringHelpers::colorize(icon, GRAY);
     }
-    const std::string descriptionMark = described ? StringHelpers::colorize(DESCRIPTION_MARK, SOFT_GRAY) : " ";
-    return StringHelpers::colorize(icon, (*listItemEntity.priority()).getColor()) + descriptionMark + " ";
+    return StringHelpers::colorize(icon, priority.getColor());
+}
+
+std::string
+Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
+{
+    // Same color as the title text: the status color (gray on closed rows)
+    const std::string color = (*listItemEntity.status()).getColor();
+    if (!wideDescription) {
+        // Narrow: just the icon, nothing for an item without description
+        return *listItemEntity.hasDescription() ? "  " + StringHelpers::colorize(DESCRIPTION_MARK, color) + " " : "";
+    }
+    if (!*listItemEntity.hasDescription()) {
+        return StringHelpers::adjustStringLength("", descriptionColumnLength);
+    }
+    const std::string label = std::string(DESCRIPTION_MARK) + " desc.";
+    return StringHelpers::adjustStringLength("   " + StringHelpers::colorize(label, color), descriptionColumnLength);
+}
+
+std::string
+Theme::buildValueWithDescription(const ListItemEntity& listItemEntity, const int leftOffset)
+{
+    const std::string value = buildValue(listItemEntity, leftOffset);
+    const std::string mark = buildDescriptionMark(listItemEntity);
+    const size_t firstLineEnd = value.find('\n');
+    if (wideDescription || mark.empty() || firstLineEnd == std::string::npos) {
+        // The last line is padded to the title width: the mark lines up after it
+        return value + mark;
+    }
+
+    // Narrow, wrapped title: pad the first line to the title width, then the mark
+    std::string firstLine = value.substr(0, firstLineEnd);
+    const int titleWidth = consoleRowLength - leftOffset - idColumnExtraLength() - descriptionColumnLength;
+    const int padding = titleWidth - static_cast<int>(StringHelpers::countCharsWithoutBashCodes(firstLine));
+    if (padding > 0) {
+        firstLine += std::string(padding, ' ');
+    }
+    return firstLine + mark + value.substr(firstLineEnd);
 }
 
 std::string
@@ -165,9 +201,11 @@ Theme::buildValue(const ListItemEntity& listItemEntity, const int leftOffset)
     // indentation of the next line
     const int connectorLength = childConnector.empty() ? 0 : CHILD_CONNECTOR_LENGTH;
     const int leadingSpaces = idColumnLength + PRIORITY_LENGTH + leftOffset + connectorLength;
-    std::string value = autoLineBreak(*listItemEntity.getValue(),
-                                      consoleRowLength - leftOffset - idColumnExtraLength() - connectorLength,
-                                      leadingSpaces);
+    // The title leaves room for the description mark column that follows it
+    std::string value =
+        autoLineBreak(*listItemEntity.getValue(),
+                      consoleRowLength - leftOffset - idColumnExtraLength() - connectorLength - descriptionColumnLength,
+                      leadingSpaces);
 
     const std::string lineBreak = "\n" + StringHelpers::adjustStringLength("", leadingSpaces);
     std::string continuation = lineBreak;

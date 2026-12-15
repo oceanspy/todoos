@@ -61,6 +61,16 @@ TEST_CASE("PriorityEntityTest", "[PriorityEntity]")
         REQUIRE(vectorResult[3] == "▲");
     }
 
+    SECTION("described icon: 6th field, defaults to the icon when absent")
+    {
+        PriorityEntity withHollow = PriorityEntity::setFromVector({ "3", "3", "major", "▲", "YELLOW", "△" });
+        REQUIRE(*withHollow.getDescribedIcon() == "△");
+        REQUIRE(PriorityEntity::makeVector(withHollow)[5] == "△");
+
+        PriorityEntity withoutHollow = PriorityEntity::setFromVector({ "3", "3", "major", "▲", "YELLOW" });
+        REQUIRE(*withoutHollow.getDescribedIcon() == "▲");
+    }
+
     SECTION("setFromName returns empty entity")
     {
         PriorityEntity entity = PriorityEntity::setFromName("normal");

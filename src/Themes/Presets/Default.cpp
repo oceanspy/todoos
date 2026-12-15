@@ -15,6 +15,8 @@ Default::Default(IOService& ioService,
   , consoleRowMaxLength(consoleRowMaxLength)
 {
     if (consoleRowMaxLength > 120) {
+        wideDescription = true;
+        descriptionColumnLength = DESCRIPTION_LENGTH;
         statsWhenLength = 26;
         statsCreatedCompletedLength = 20;
     } else {
@@ -126,7 +128,7 @@ Default::printListRow(const ListItemEntity& listItemEntity, bool hideListNameInL
         listNameLeftOffset = 12;
         line += StringHelpers::adjustStringLength((*listItemEntity.getListName()).getName() + " ", LISTNAME_LENGTH);
     }
-    line += buildValue(listItemEntity, listNameLeftOffset);
+    line += buildValueWithDescription(listItemEntity, listNameLeftOffset);
     if (consoleRowMaxLength > 120) {
         line += buildStatus(listItemEntity);
         line += buildDate(listItemEntity);

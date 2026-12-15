@@ -17,8 +17,12 @@
 class Theme
 {
   public:
-    static const int PRIORITY_LENGTH = 5;
-    // Nerd Font "file-document" icon, shown after the priority of an item that has a description
+    static const int PRIORITY_LENGTH = 4;
+    // Column before the status: "   <mark> desc.  " for an item that has a description, blank otherwise
+    static const int DESCRIPTION_LENGTH = 12;
+    // Narrow terminals: "  <mark> " at the end of the first line of a described item
+    static const int NARROW_DESCRIPTION_LENGTH = 4;
+    // Nerd Font "file-document" icon
     static constexpr const char* DESCRIPTION_MARK = "\U000F0219";
     Theme(IOService& ioService,
           ListService& listService,
@@ -41,6 +45,10 @@ class Theme
     std::string buildPriority(const ListItemEntity& listItemEntity);
     std::string buildDesc(const ListItemEntity& listItemEntity);
     std::string buildValue(const ListItemEntity& listItemEntity, const int leftOffset);
+    std::string buildDescriptionMark(const ListItemEntity& listItemEntity);
+    // The title with the description mark: wide terminals put the mark column on the status line (last line),
+    // narrow ones at the end of the first line
+    std::string buildValueWithDescription(const ListItemEntity& listItemEntity, const int leftOffset);
     std::string buildDate(const ListItemEntity& listItemEntity);
     std::string buildPriorityCounts(const ListCountSummary& summary);
     // Icon and terminal color of a priority, as PriorityService defines them: the stats lines match the rows
@@ -85,6 +93,9 @@ class Theme
     std::string childConnector;
     static const int CHILD_CONNECTOR_LENGTH = 3;
     int idColumnExtraLength() const { return idColumnLength - ID_LENGTH; }
+    // Width kept for the description mark: DESCRIPTION_LENGTH on wide terminals, NARROW_DESCRIPTION_LENGTH otherwise
+    bool wideDescription = false;
+    int descriptionColumnLength = NARROW_DESCRIPTION_LENGTH;
     int statsWhenLength = 0;
     int statsCreatedCompletedLength = 0;
     int statsPercentageLength = 0;
