@@ -364,19 +364,19 @@ TEST_CASE("CommandValidation Tests", "[CommandValidation]")
     SECTION("Autocompletion: a partial option as last word is kept as an argument")
     {
         for (const char* partial : { "-", "--", "--pri", "-k" }) {
-            const char* argv[] = { "./program", "commands", "add", "foo", partial };
+            const char* argv[] = { "./program", "__complete", "add", "foo", partial };
             int argc = sizeof(argv) / sizeof(argv[0]);
             CommandOption commandOption = CommandOption();
             CommandValidation commandValidation(commandOption, argc, argv);
             REQUIRE_NOTHROW(commandValidation.make());
-            REQUIRE(commandValidation.getCommandName() == "commands");
+            REQUIRE(commandValidation.getCommandName() == "__complete");
             REQUIRE(commandValidation.getCommandArguments() == std::vector<std::string>{ "add", "foo", partial });
         }
     }
 
     SECTION("Autocompletion: an invalid option that is not the last word still throws")
     {
-        const char* argv[] = { "./program", "commands", "add", "-k", "foo" };
+        const char* argv[] = { "./program", "__complete", "add", "-k", "foo" };
         int argc = sizeof(argv) / sizeof(argv[0]);
         CommandOption commandOption = CommandOption();
         CommandValidation commandValidation(commandOption, argc, argv);
@@ -414,7 +414,7 @@ TEST_CASE("CommandValidation Tests", "[CommandValidation]")
     SECTION("Autocompletion: --h / --l are partial long options, not -h / -l")
     {
         for (const char* partial : { "--h", "--l", "-he" }) {
-            const char* argv[] = { "./program", "commands", partial };
+            const char* argv[] = { "./program", "__complete", partial };
             int argc = sizeof(argv) / sizeof(argv[0]);
             CommandOption commandOption = CommandOption();
             CommandValidation commandValidation(commandOption, argc, argv);

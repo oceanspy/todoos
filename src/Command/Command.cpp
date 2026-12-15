@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-const std::string Command::COMMAND_AUTOCOMPLETE = "commands";
+const std::string Command::COMMAND_AUTOCOMPLETE = "__complete";
 
 Command::Command(std::string command,
                  std::vector<std::string> arguments,

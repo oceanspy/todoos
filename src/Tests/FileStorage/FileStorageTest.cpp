@@ -21,7 +21,7 @@ TEST_CASE("FileStorage", "[moveFileTo]")
         std::make_unique<ConfSerializer>(ioService);
     MockAppInitialization init(ioService, "_todoos_FileStorageTest");
     MockAppInstallation installation(ioService, jsonService, confService, init);
-    Command command = Command("commands", {}, {}, "commands");
+    Command command = Command("__complete", {}, {}, "__complete");
     ConfigRepository configRepository(fileDataConfigStorageServicePtr.get(), init.getConfigFilePath());
     ConfigRepository cacheRepository(fileDataConfigStorageServicePtr.get(), init.getCacheFilePath());
     ConfigService configService(ioService, init, configRepository, cacheRepository);

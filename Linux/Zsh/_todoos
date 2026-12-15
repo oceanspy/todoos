@@ -17,7 +17,7 @@ _todoos() {
     [[ -n $current_word ]] && args+=("${(Q)current_word}")
 
     local completion_output
-    completion_output=($(todoos commands "${args[@]}" | sed 's/\\ /--TEMP_SPACE_AUTOCOMPLETE--/g' | tr ' ' '\n'))
+    completion_output=($(todoos __complete "${args[@]}" | sed 's/\\ /--TEMP_SPACE_AUTOCOMPLETE--/g' | tr ' ' '\n'))
 
     # If '_file' is returned, use file completion
     if [[ " ${completion_output[*]} " == *" _file "* ]]; then

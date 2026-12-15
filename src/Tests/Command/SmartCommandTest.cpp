@@ -116,27 +116,27 @@ TEST_CASE("SmartCommand Tests", "[SmartCommand]")
     SECTION("Apply commands with create alias -> add autocomplete")
     {
         SmartCommand smartCommand;
-        Command command("commands", { "create" }, {});
+        Command command("__complete", { "create" }, {});
         Command result = smartCommand.apply(command);
-        REQUIRE(result.getName() == "commands");
+        REQUIRE(result.getName() == "__complete");
         REQUIRE(result.getArguments().at(0) == "add");
     }
 
     SECTION("Apply commands with upper alias -> increase autocomplete")
     {
         SmartCommand smartCommand;
-        Command command("commands", { "upper" }, {});
+        Command command("__complete", { "upper" }, {});
         Command result = smartCommand.apply(command);
-        REQUIRE(result.getName() == "commands");
+        REQUIRE(result.getName() == "__complete");
         REQUIRE(result.getArguments().at(0) == "increase");
     }
 
     SECTION("Apply commands with unknown command -> unchanged")
     {
         SmartCommand smartCommand;
-        Command command("commands", { "use" }, {});
+        Command command("__complete", { "use" }, {});
         Command result = smartCommand.apply(command);
-        REQUIRE(result.getName() == "commands");
+        REQUIRE(result.getName() == "__complete");
         REQUIRE(result.getArguments().at(0) == "use");
     }
 }

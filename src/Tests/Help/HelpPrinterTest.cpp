@@ -49,9 +49,9 @@ TEST_CASE("HelpPrinter tests", "[HelpPrinter]")
         REQUIRE(version == std::string("Version ") + APP_VERSION);
     }
 
-    SECTION("commandNotFoundSkipCommandAutocomplete skips output for 'commands'")
+    SECTION("commandNotFoundSkipCommandAutocomplete skips output for '__complete'")
     {
-        Command command("commands", {}, {});
+        Command command("__complete", {}, {});
         REQUIRE_NOTHROW(help.commandNotFoundSkipCommandAutocomplete(command));
     }
 
@@ -61,9 +61,9 @@ TEST_CASE("HelpPrinter tests", "[HelpPrinter]")
         REQUIRE_NOTHROW(help.commandNotFoundSkipCommandAutocomplete(command));
     }
 
-    SECTION("commandOptionNotSupportedSkipCommandAutocomplete skips output for 'commands'")
+    SECTION("commandOptionNotSupportedSkipCommandAutocomplete skips output for '__complete'")
     {
-        Command command("commands", {}, {});
+        Command command("__complete", {}, {});
         REQUIRE_NOTHROW(help.commandOptionNotSupportedSkipCommandAutocomplete(command));
     }
 

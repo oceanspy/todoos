@@ -23,7 +23,7 @@ expect() {
 
 expect 0 add "a new item"
 expect 0 show
-expect 0 commands ad
+expect 0 __complete ad
 expect 1 add
 expect 1 add -p major
 expect 1 edit zzzz "no such item"

@@ -21,11 +21,11 @@ TEST_CASE("CommandService Tests", "[CommandService]")
         CommandShortcut commandShortcutService = CommandShortcut();
         CommandOption commandOption = CommandOption();
         auto commandService = CommandService(commandList, commandOption);
-        Command command1("commands", {}, {});
-        Command command2("commands", { "add", "test" }, {});
-        Command command3("commands", { "priority", "aaaa", "normal" }, {});
-        Command command4("commands", { "add", "test" }, { { "list", "test" } });
-        Command command5("commands", { "priority", "aaaa", "normal" }, { { "list", "test" } });
+        Command command1("__complete", {}, {});
+        Command command2("__complete", { "add", "test" }, {});
+        Command command3("__complete", { "priority", "aaaa", "normal" }, {});
+        Command command4("__complete", { "add", "test" }, { { "list", "test" } });
+        Command command5("__complete", { "priority", "aaaa", "normal" }, { { "list", "test" } });
         REQUIRE(commandService.hasSubCommand(command1) == false);
         REQUIRE(commandService.hasSubCommand(command2) == true);
         REQUIRE(commandService.getSubCommand(command1).getName() == "");

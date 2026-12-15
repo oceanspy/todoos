@@ -6,7 +6,7 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
     SECTION("Check if command exists")
     {
         CommandRegistry commandList;
-        REQUIRE(commandList.isValid("commands") == true);
+        REQUIRE(commandList.isValid("__complete") == true);
         REQUIRE(commandList.isValid("add") == true);
         REQUIRE(commandList.isValid("truc") == false);
     }
@@ -96,11 +96,11 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
 
     SECTION("Autocompletion accepts any option: it decides itself what to suggest")
     {
-        Command priority("commands", {}, { { "priority", "" } }, "commands --priority");
+        Command priority("__complete", {}, { { "priority", "" } }, "__complete --priority");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(priority) == true);
-        Command status("commands", { "add", "foo" }, { { "status", "" } }, "commands add foo --status");
+        Command status("__complete", { "add", "foo" }, { { "status", "" } }, "__complete add foo --status");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(status) == true);
-        Command deadline("commands", { "show" }, { { "deadline", "" } }, "commands show --deadline");
+        Command deadline("__complete", { "show" }, { { "deadline", "" } }, "__complete show --deadline");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(deadline) == true);
     }
 }

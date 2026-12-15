@@ -1,5 +1,8 @@
 # ToDoOs
 ## Unreleased
+- **Breaking:** the hidden completion command is renamed `commands` → `__complete`, so it no longer takes
+  a name from the user's commands (`todoos commands` is now "command not found"). Reinstall
+  `Linux/Zsh/_todoos` after upgrading, otherwise zsh completion stops working.
 - Priority icons, one shape per level: `optional` `✦`, `minor` `▸`, `normal` `◆`, `major` `▲`, `critical` `▣`,
   in light gray / blue / green / yellow / white (standard terminal colors, they follow the terminal theme).
   The title of an item up to `normal` is soft gray, unless its status gives it a color (started, paused…).
