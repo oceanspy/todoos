@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""One-shot migration: rename legacy statuses and priorities to their current names in every stored item.
+"""One-shot migration: rename legacy statuses and priorities to their current names in every stored item, and
+close the archived items that are still open.
 
 Statuses and priorities are stored by name. These were renamed (same level, same order):
 
@@ -8,11 +9,15 @@ Statuses and priorities are stored by name. These were renamed (same level, same
                                                  high   -> normal
                                                  urgent -> major
 
-todoos still reads the old names (StatusService / PriorityService legacy aliases), this rewrites
-them so the aliases can eventually be dropped.
+todoos still reads the old priority names (PriorityService legacy aliases), this rewrites them so the aliases
+can eventually be dropped.
+
+Only completed or cancelled items belong in the archive (the archive command now completes an item before
+archiving it). Archived items still open (queued, triaged...) are marked completed, as the archive command would
+have done: their closed_at is set to their updated_at when they have none.
 
 Every list file is converted: active `<list>`, `.archive_<list>` and `.del_<list>`, `.csv` and `.json`.
-Only the status and priority fields of a row are changed, every other byte is kept as is. Rows with 9 columns
+Only the status, priority and closed_at fields of a row are changed, every other byte is kept as is. Rows with 9 columns
 (with parent_id) and 8 columns (before the parent_id migration) are both handled.
 It is idempotent: a second run changes nothing. Descriptions are not touched.
 
@@ -34,11 +39,32 @@ DEFAULT_DATA_DIR = Path.home() / ".todoos"
 EXTENSIONS = (".csv", ".json")
 STATUS_RENAMES = {"to-do": "queued", "reviewing": "triaged"}
 PRIORITY_RENAMES = {"low": "optional", "medium": "minor", "high": "normal", "urgent": "major"}
-# Row size -> (column index, renames): with parent_id (9 columns) and before it (8 columns)
+# Row size -> column indexes: with parent_id (9 columns) and before it (8 columns)
 COLUMNS = {
-    9: ((3, PRIORITY_RENAMES), (4, STATUS_RENAMES)),
-    8: ((2, PRIORITY_RENAMES), (3, STATUS_RENAMES)),
+    9: {"priority": 3, "status": 4, "closed_at": 6, "updated_at": 8},
+    8: {"priority": 2, "status": 3, "closed_at": 5, "updated_at": 7},
 }
+CLOSED_STATUSES = ("completed", "cancelled")
+ARCHIVE_PREFIX = ".archive_"
+
+
+def migrate_row(values, is_archive):
+    """{column index: new value} for a row given as its field values (strings, or JSON values)."""
+    columns = COLUMNS.get(len(values))
+    if columns is None:
+        return {}
+    changes = {}
+    priority = values[columns["priority"]]
+    if priority in PRIORITY_RENAMES:
+        changes[columns["priority"]] = PRIORITY_RENAMES[priority]
+    status = STATUS_RENAMES.get(values[columns["status"]], values[columns["status"]])
+    if is_archive and status not in CLOSED_STATUSES:
+        status = "completed"
+        if str(values[columns["closed_at"]]).strip() in ("", "0"):
+            changes[columns["closed_at"]] = values[columns["updated_at"]]
+    if status != values[columns["status"]]:
+        changes[columns["status"]] = status
+    return changes
 
 
 def default_data_dir():
@@ -74,7 +100,8 @@ def csv_field_spans(line):
 
 
 def migrate_csv(path):
-    """Replaces the status and priority fields of each item row; every other byte is kept."""
+    """Replaces the changed fields of each item row; every other byte is kept."""
+    is_archive = path.name.startswith(ARCHIVE_PREFIX)
     changed = 0
     out = []
     for line in path.read_text(encoding="utf-8").splitlines(keepends=True):
@@ -84,13 +111,12 @@ def migrate_csv(path):
             out.append(line)
             continue
         spans = csv_field_spans(body)
+        changes = migrate_row([body[start:end] for start, end in spans], is_archive)
         new_body = body
         # Right to left, so the spans of the fields still to replace stay valid
-        for index, renames in sorted(COLUMNS.get(len(spans), ()), reverse=True):
+        for index in sorted(changes, reverse=True):
             start, end = spans[index]
-            new_value = renames.get(body[start:end])
-            if new_value is not None:
-                new_body = new_body[:start] + new_value + new_body[end:]
+            new_body = new_body[:start] + str(changes[index]) + new_body[end:]
         if new_body != body:
             changed += 1
         out.append(new_body + ending)
@@ -98,6 +124,7 @@ def migrate_csv(path):
 
 
 def migrate_json(path):
+    is_archive = path.name.startswith(ARCHIVE_PREFIX)
     text = path.read_text(encoding="utf-8").strip()
     rows = json.loads(text) if text else []
     if not isinstance(rows, list):
@@ -106,12 +133,10 @@ def migrate_json(path):
     for row in rows:
         if not isinstance(row, list):
             continue
-        row_changed = False
-        for index, renames in COLUMNS.get(len(row), ()):
-            if row[index] in renames:
-                row[index] = renames[row[index]]
-                row_changed = True
-        changed += row_changed
+        changes = migrate_row(row, is_archive)
+        for index, value in changes.items():
+            row[index] = value
+        changed += bool(changes)
     return json.dumps(rows, indent=4, ensure_ascii=False), changed
 
 

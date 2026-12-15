@@ -116,6 +116,8 @@ class ListItemService
     std::vector<std::string> withoutChildrenOfListedParents(const std::vector<std::string>& ids, ListName& listName);
     // Permanently removes an item, its children and their descriptions. Returns the removed child ids.
     std::vector<std::string> removePermanently(const std::string& id, ListName& listName);
+    // Deletes every item of the list for good, with its description (empty -F)
+    void removeAllPermanently(ListName& listName);
     // Puts each child right after its parent (children keep their relative order). Children whose
     // parent is not in the vector stay where they are, as top-level items.
     static void groupChildren(std::vector<ListItemEntity>& listItems);

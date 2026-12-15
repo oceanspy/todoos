@@ -20,16 +20,28 @@ EmptyUseCase::EmptyUseCase(IOService& ioService,
 void
 EmptyUseCase::execute(Command& command, ListName& currentList)
 {
+    const bool forPermanently = command.hasOption("force-permanently");
+    if (!forPermanently && !command.hasOption("force")) {
+        ioService.br();
+        ioService.error("Emptying a list needs -f (to the archive, open items cancelled) or -F (deleted for good).");
+        ioService.br();
+        return;
+    }
+
     ioService.br();
     std::string message = "Are you sure you want to empty ";
     message += StringHelpers::colorize(currentList.getName(), RED);
-    message += " list? (yes/no) ";
+    message += forPermanently ? " list and delete its items for good? (yes/no) " : " list into its archive? (yes/no) ";
     std::string answer = ioService.ask(message);
 
     if (answer == "yes") {
-        listItemService.archiveAll(currentList);
+        if (forPermanently) {
+            listItemService.removeAllPermanently(currentList);
+        } else {
+            listItemService.archiveAll(currentList);
+        }
         ioService.br();
-        ioService.success("List cleared.");
+        ioService.success(forPermanently ? "List cleared, items deleted for good." : "List cleared into the archive.");
         ioService.br();
 
         listService.use(configService.getDefaultList());

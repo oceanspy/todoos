@@ -465,6 +465,21 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         REQUIRE(listItemService.get(tempListNameArchive).size() == 2);
     }
 
+    SECTION("removeAllPermanently deletes every item and its description; the archive is left alone")
+    {
+        listItemService.editStatus("aaaa", tempListName, &completed);
+        listItemService.clean("aaaa", tempListName);
+        listItemService.attach("dddd", "cccc", tempListName2); // a group in another list stays untouched
+        writeDescription("bbbb", tempListName, "description");
+
+        listItemService.removeAllPermanently(tempListName);
+        REQUIRE(listItemService.get(tempListName).empty());
+        REQUIRE_FALSE(descriptionRepository.exists("bbbb", tempListName));
+        REQUIRE(listItemService.get(tempListNameArchive).size() == 1);
+        REQUIRE(listItemService.get(tempListNameDelete).empty());
+        REQUIRE(listItemService.get(tempListName2).size() == 2);
+    }
+
     SECTION("archiveAll cancels the open items, completed ones stay completed")
     {
         listItemService.editStatus("aaaa", tempListName, &completed);

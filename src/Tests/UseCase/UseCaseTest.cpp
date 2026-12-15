@@ -931,11 +931,27 @@ TEST_CASE("EmptyUseCase", "[UseCase][Empty]")
     ListService listService(ioService, configService, listRepository, bus);
     ThemeService themeService(ioService, configService, listService, listItemService);
 
-    SECTION("execute does not throw (cancels when no user input)")
+    SECTION("without -f or -F: refused, nothing changes")
     {
         ListName listName = CurrentList(configService).determine(command);
+        const size_t before = listItemService.get(listName).size();
         REQUIRE_NOTHROW(EmptyUseCase(ioService, listItemService, listService, configService, themeService)
                             .execute(command, listName));
+        REQUIRE(ioService.hasPrintedError());
+        REQUIRE(listItemService.get(listName).size() == before);
+    }
+
+    SECTION("with -f or -F: asks first (cancels when no user input), no error")
+    {
+        ListName listName = CurrentList(configService).determine(command);
+        const size_t before = listItemService.get(listName).size();
+        for (const std::string option : { "force", "force-permanently" }) {
+            Command forced("empty", {}, { { option, "" } }, "empty");
+            REQUIRE_NOTHROW(EmptyUseCase(ioService, listItemService, listService, configService, themeService)
+                                .execute(forced, listName));
+        }
+        REQUIRE_FALSE(ioService.hasPrintedError());
+        REQUIRE(listItemService.get(listName).size() == before);
     }
 }
 

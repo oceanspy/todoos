@@ -118,6 +118,6 @@ TEST_CASE("HelpPrinter tests", "[HelpPrinter]")
         // flags and options share their description and "applies to" columns
         REQUIRE(columnOf("Show app version") == columnOf("Delete for good"));
         REQUIRE(columnOf("Delete for good") == columnOf("Target list "));
-        REQUIRE(columnOf("(remove)") == columnOf("(add, attach)"));
+        REQUIRE(columnOf("(remove, empty)") == columnOf("(add, attach)"));
     }
 }

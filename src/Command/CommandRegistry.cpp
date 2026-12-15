@@ -239,14 +239,16 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
             }
         } else if (option.first == "force") {
             const std::string name = CommandShortcut::getCommandName(command.getName());
-            if (name == "remove" || name == "move" || name == "copy" || name == "attach" || name == "detach") {
+            if (name == "remove" || name == "move" || name == "copy" || name == "attach" || name == "detach" ||
+                name == "empty") {
                 return true;
             } else if (name == "list") {
                 // TODO: implement accept only for "remove"
                 return true;
             }
         } else if (option.first == "force-permanently") {
-            if (CommandShortcut::getCommandName(command.getName()) == "remove") {
+            const std::string name = CommandShortcut::getCommandName(command.getName());
+            if (name == "remove" || name == "empty") {
                 return true;
             }
         } else if (option.first == "to") {

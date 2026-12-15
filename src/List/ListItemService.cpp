@@ -1236,6 +1236,21 @@ ListItemService::withoutChildrenOfListedParents(const std::vector<std::string>& 
     return filteredIds;
 }
 
+void
+ListItemService::removeAllPermanently(ListName& listName)
+{
+    // Items without a parent first: their children go with them. Then whatever is left (children whose
+    // parent is not in the list).
+    for (const ListItemEntity& listItem : listItemRepository.get(listName)) {
+        if (!listItem.hasParent()) {
+            removePermanently(*listItem.getId(), listName);
+        }
+    }
+    for (const ListItemEntity& listItem : listItemRepository.get(listName)) {
+        removePermanently(*listItem.getId(), listName);
+    }
+}
+
 std::vector<std::string>
 ListItemService::removePermanently(const std::string& id, ListName& listName)
 {

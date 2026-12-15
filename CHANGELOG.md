@@ -4,6 +4,7 @@
   it (a cancelled item stays cancelled); a parent needs `-a`, which completes its open children too. `clean {ids}`
   archives the listed completed / cancelled items; without ids, `clean` still cleans the whole list. `empty`
   cancels the open items before archiving them.
+- **Breaking:** `empty` needs `-f` (into the archive) or `-F` (deleted for good); alone it is refused.
 - The list header reads ongoing / ended (shipped + cancelled) / deleted: `📈 ongoing   📦 ended / 🚀 shipped
   ✋ cancelled 🧹 deleted`, and the numbers add up.
 - **Breaking:** the hidden completion command is renamed `commands` → `__complete`, so it no longer takes

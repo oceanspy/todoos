@@ -146,8 +146,8 @@ todoos [flags] [options] <command> [args]
 | `-A/--archived`          | Target archive                         | `show`, `find`                               |
 | `-D/--deleted`           | Target deleted items                   | `show`, `find`                               |
 | `-d/--described`         | Filter/include items with descriptions | `add`, `show`, `find`, `clean`               |
-| `-f/--force`             | Force the action                       | `remove`, `move`, `copy`, `attach`, `detach` |
-| `-F/--force-permanently` | Delete for good (no restore)           | `remove`                                     |
+| `-f/--force`             | Force the action                       | `remove`, `move`, `copy`, `attach`, `detach`, `empty` |
+| `-F/--force-permanently` | Delete for good (no restore)           | `remove`, `empty`                            |
 | `-a/--attached`          | Include child items                    | `archive`, `clean`                           |
 | `-Q/--no-quit`           | Keep app alive after command           |                                              |
 
@@ -287,7 +287,8 @@ Accepted formats:
 |---------------|------------------------------------------------------------------------------------------------|
 | `clean`       | Archive all completed/cancelled items (`-d` include described items, `-a` include child items) |
 | `clean {ids}` | Archive these completed/cancelled items (`-a` for a parent and its closed children)            |
-| `empty`       | Empty the list into the archive (open items are cancelled)                                     |
+| `empty -f`    | Empty the list into the archive (open items are cancelled)                                     |
+| `empty -F`    | Empty the list, items deleted for good (no restore)                                            |
 
 ## Built-in shortcuts
 
