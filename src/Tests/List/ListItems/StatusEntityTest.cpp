@@ -105,20 +105,11 @@ TEST_CASE("StatusEntityTest", "[StatusEntity]")
         REQUIRE(vectorResult[9] == "false");
     }
 
-    SECTION("legacy alias: 'to-do' resolves to 'queued'")
+    SECTION("former status names are no longer accepted (data migrated by scripts/migrate-names.py)")
     {
         StatusService statusService;
-        StatusEntity entity = statusService.getStatusFromName("to-do");
-        REQUIRE(*entity.getCommandName() == "queued");
-        REQUIRE(*entity.getId() == StatusService::QUEUED);
-    }
-
-    SECTION("legacy alias: 'reviewing' resolves to 'triaged'")
-    {
-        StatusService statusService;
-        StatusEntity entity = statusService.getStatusFromName("reviewing");
-        REQUIRE(*entity.getCommandName() == "triaged");
-        REQUIRE(*entity.getId() == StatusService::TRIAGED);
+        REQUIRE(*statusService.getStatusFromName("to-do").getId() == -1);
+        REQUIRE(*statusService.getStatusFromName("reviewing").getId() == -1);
     }
 
     SECTION("setFromVector with false booleans")

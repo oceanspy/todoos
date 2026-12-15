@@ -7,16 +7,12 @@ Default::Default(IOService& ioService,
                  ListItemService& listItemService,
                  int consoleWidth,
                  int consoleRowMaxLength)
-  : Theme(ioService,
-          listService,
-          listItemService,
-          consoleWidth,
-          consoleRowMaxLength > 120 ? consoleRowMaxLength - 56 : consoleRowMaxLength - 10)
+  : Theme(ioService, listService, listItemService, consoleWidth, Theme::titleWidth(consoleRowMaxLength))
   , consoleRowMaxLength(consoleRowMaxLength)
 {
-    if (consoleRowMaxLength > 120) {
-        wideDescription = true;
-        descriptionColumnLength = DESCRIPTION_LENGTH;
+    wideDescription = isWide(consoleRowMaxLength);
+    descriptionColumnLength = shownDescriptionColumnLength();
+    if (isWide(consoleRowMaxLength)) {
         statsWhenLength = 26;
         statsCreatedCompletedLength = 20;
     } else {
@@ -109,7 +105,7 @@ Default::printListTitleRow()
     line += StringHelpers::adjustStringLength(" ID", idColumnLength);
     line += StringHelpers::adjustStringLength("", PRIORITY_LENGTH);
     line += StringHelpers::adjustStringLength("TITLE", consoleRowLength - idColumnExtraLength());
-    if (consoleRowMaxLength > 120) {
+    if (isWide(consoleRowMaxLength)) {
         line += StringHelpers::adjustStringLength("STATUS", STATUS_LENGTH);
         line += StringHelpers::adjustStringLength("DATE", DATE_LENGTH);
     }
@@ -129,7 +125,7 @@ Default::printListRow(const ListItemEntity& listItemEntity, bool hideListNameInL
         line += StringHelpers::adjustStringLength((*listItemEntity.getListName()).getName() + " ", LISTNAME_LENGTH);
     }
     line += buildValueWithDescription(listItemEntity, listNameLeftOffset);
-    if (consoleRowMaxLength > 120) {
+    if (isWide(consoleRowMaxLength)) {
         line += buildStatus(listItemEntity);
         line += buildDate(listItemEntity);
     }
@@ -201,7 +197,7 @@ Default::printStats(ListName& listName)
                                 priorityColor(PriorityService::CRITICAL)) +
         "Critical: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::CRITICAL })) + " ";
 
-    if (consoleRowMaxLength > 120) {
+    if (isWide(consoleRowMaxLength)) {
         std::string total = " 📈 Total: " + std::to_string(listItemService.count(listName));
 
         std::string pauseCount = std::to_string(listItemService.countWithStatus(listName, { StatusService::PAUSED }));

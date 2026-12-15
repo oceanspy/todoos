@@ -107,6 +107,8 @@ ConfigService::getRepository(const std::string& key)
         return configRepository;
     } else if (key == "idRandomGenerationType") {
         return configRepository;
+    } else if (key == "descriptionIcon") {
+        return configRepository;
     }
 
     throw std::invalid_argument("No config were found with the key: " + key);

@@ -1,6 +1,8 @@
 #include "../../Helpers/DateHelpers.h"
+#include "../../Helpers/StringHelpers.h"
 #include "../../List/ListItems/PriorityService.h"
 #include <catch2/catch_test_macros.hpp>
+#include <clocale>
 
 TEST_CASE("isNameValid")
 {
@@ -91,8 +93,8 @@ TEST_CASE("countCharsWithoutBashCodes")
         REQUIRE(StringHelpers::countCharsWithoutBashCodes("\033[3mtest\033[0m") == 4);
         REQUIRE(StringHelpers::countCharsWithoutBashCodes("\033[3mtest with spaces\033[0m") == 16);
         REQUIRE(StringHelpers::countCharsWithoutBashCodes("\033[3mtest with ,.!\033[0m") == 13);
-        REQUIRE(StringHelpers::countCharsWithoutBashCodes("\033[3mtest with \012[m,.!\033[0m") ==
-                16); // code for \n[m (chosen randomly)
+        // "\n[m" is not a color code: "[m" is counted; the newline itself takes no column
+        REQUIRE(StringHelpers::countCharsWithoutBashCodes("\033[3mtest with \012[m,.!\033[0m") == 15);
     }
 
     SECTION("Invalid priorities")
@@ -935,5 +937,91 @@ TEST_CASE("legacy priority names")
     SECTION("only current names are listed")
     {
         REQUIRE(priorityService.getNamesAsString() == "optional minor normal major critical");
+    }
+}
+
+TEST_CASE("displayWidth: terminal columns of UTF-8 text")
+{
+    SECTION("ASCII, accents and color codes")
+    {
+        REQUIRE(StringHelpers::displayWidth("test") == 4);
+        REQUIRE(StringHelpers::displayWidth("Société Générale") == 16);
+        REQUIRE(StringHelpers::displayWidth("é") == 1); // e + combining acute accent
+        REQUIRE(StringHelpers::displayWidth("\033[31mrouge\033[0m") == 5);
+        REQUIRE(StringHelpers::displayWidth("") == 0);
+    }
+
+    SECTION("wide characters and emoji take 2 columns")
+    {
+        REQUIRE(StringHelpers::displayWidth("日本") == 4);
+        REQUIRE(StringHelpers::displayWidth("📥 queued") == 9);
+        REQUIRE(StringHelpers::displayWidth("🔨") == 2);
+        REQUIRE(StringHelpers::displayWidth("✅") == 2);
+    }
+
+    SECTION("emoji sequences count as one 2-column character")
+    {
+        REQUIRE(StringHelpers::displayWidth("⚖️") == 2);                  // text symbol + VS16
+        REQUIRE(StringHelpers::displayWidth("⏸️") == 2);                  // text symbol + VS16
+        REQUIRE(StringHelpers::displayWidth("👍🏽") == 2);               // skin tone
+        REQUIRE(StringHelpers::displayWidth("👨‍👩‍👧") == 2); // ZWJ family
+        REQUIRE(StringHelpers::displayWidth("🇧🇪") == 2);                 // flag: two regional indicators
+        REQUIRE(StringHelpers::displayWidth("🇧🇪🇫🇷") == 4);
+    }
+
+    SECTION("narrow symbols and Nerd Font icons take 1 column")
+    {
+        REQUIRE(StringHelpers::displayWidth("✦ ▸ ◆ ▲ ▣ ▢") == 11);
+        REQUIRE(StringHelpers::displayWidth("✎") == 1);
+        REQUIRE(StringHelpers::displayWidth("\U000F0219") == 1);
+    }
+
+    SECTION("independent of the locale")
+    {
+        std::setlocale(LC_CTYPE, "C");
+        REQUIRE(StringHelpers::displayWidth("Société 📥 日本") == 15);
+        REQUIRE(StringHelpers::adjustStringLength("Société", 10) == "Société   ");
+        std::setlocale(LC_CTYPE, "");
+    }
+
+    SECTION("invalid UTF-8 still has a width")
+    {
+        REQUIRE(StringHelpers::displayWidth(std::string("ab\xFF"
+                                                        "c")) == 4);
+    }
+}
+
+TEST_CASE("graphemes: user-perceived characters")
+{
+    const std::string text = "a👨‍👩‍👧é🇧🇪é⚖️";
+    std::vector<std::string> graphemes = StringHelpers::graphemes(text);
+
+    REQUIRE(graphemes.size() == 6);
+    REQUIRE(graphemes[1] == "👨‍👩‍👧");
+    REQUIRE(graphemes[3] == "🇧🇪");
+    REQUIRE(graphemes[4] == "é");
+    REQUIRE(graphemes[5] == "⚖️");
+    std::string joined;
+    for (const std::string& grapheme : graphemes) {
+        joined += grapheme;
+    }
+    REQUIRE(joined == text);
+}
+
+TEST_CASE("adjustStringLength with wide characters")
+{
+    SECTION("pads to columns, not characters")
+    {
+        REQUIRE(StringHelpers::adjustStringLength("📥", 4) == "📥  ");
+        REQUIRE(StringHelpers::displayWidth(StringHelpers::adjustStringLength("👨‍👩‍👧 ok", 10)) == 10);
+    }
+
+    SECTION("truncates on whole characters and keeps the exact width")
+    {
+        // 7 columns: 4 kept, then the "-  " marker
+        REQUIRE(StringHelpers::adjustStringLength("ab📥cdefgh", 7) == "ab📥-  ");
+        // the emoji does not fit in the 4 kept columns: it is dropped, never cut, and a space fills
+        REQUIRE(StringHelpers::adjustStringLength("abc📥defg", 7) == "abc -  ");
+        REQUIRE(StringHelpers::displayWidth(StringHelpers::adjustStringLength("日本語のテキスト", 9)) == 9);
     }
 }

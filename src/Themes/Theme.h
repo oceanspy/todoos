@@ -22,8 +22,15 @@ class Theme
     static const int DESCRIPTION_LENGTH = 12;
     // Narrow terminals: "  <mark> " at the end of the first line of a described item
     static const int NARROW_DESCRIPTION_LENGTH = 4;
-    // Nerd Font "file-document" icon
-    static constexpr const char* DESCRIPTION_MARK = "\U000F0219";
+    // Default description icon, shown by any font; `descriptionIcon` in the config replaces it (e.g. a Nerd Font icon)
+    static constexpr const char* DESCRIPTION_MARK = "✎";
+    // Above this row length, rows show the status and date columns and the "<mark> desc." column
+    static const int WIDE_BREAKPOINT = 120;
+    // Wide rows keep their last column free
+    static const int WIDE_ROW_MARGIN = 1;
+    static bool isWide(int consoleRowMaxLength) { return consoleRowMaxLength > WIDE_BREAKPOINT; }
+    // Title column width for a row of `consoleRowMaxLength` columns: what the other columns leave
+    static int titleWidth(int consoleRowMaxLength);
     Theme(IOService& ioService,
           ListService& listService,
           ListItemService& listItemService,
@@ -46,6 +53,9 @@ class Theme
     std::string buildDesc(const ListItemEntity& listItemEntity);
     std::string buildValue(const ListItemEntity& listItemEntity, const int leftOffset);
     std::string buildDescriptionMark(const ListItemEntity& listItemEntity);
+    // Color of the title text: the status color, soft gray for a low priority item (up to normal) whose
+    // status has no color of its own
+    std::string titleColor(const ListItemEntity& listItemEntity);
     // The title with the description mark: wide terminals put the mark column on the status line (last line),
     // narrow ones at the end of the first line
     std::string buildValueWithDescription(const ListItemEntity& listItemEntity, const int leftOffset);
@@ -57,6 +67,10 @@ class Theme
     std::string buildShortStatsCounts(const ListCountSummary& summary);
     // Widens the ID column for archived / deleted (5-char) ids; the TITLE column shrinks accordingly
     void fitIdColumn(const std::vector<ListItemEntity>& listItems);
+    // No description column when none of the rows has a description: the title keeps its full width
+    void fitDescriptionColumn(const std::vector<ListItemEntity>& listItems);
+    // Icon of the description mark (any width: its column follows)
+    void setDescriptionMark(const std::string& icon);
     // Connector of the row `index`: "├─ " / "└─ " (last one) for a child shown under its parent, "" otherwise.
     // Expects the rows grouped by ListItemService::groupChildren.
     static std::string childConnectorFor(const std::vector<ListItemEntity>& listItems, size_t index);
@@ -93,9 +107,12 @@ class Theme
     std::string childConnector;
     static const int CHILD_CONNECTOR_LENGTH = 3;
     int idColumnExtraLength() const { return idColumnLength - ID_LENGTH; }
-    // Width kept for the description mark: DESCRIPTION_LENGTH on wide terminals, NARROW_DESCRIPTION_LENGTH otherwise
+    // Description mark: "   <mark> desc.  " column on wide terminals, "  <mark> " at the end of the first line
+    // otherwise. descriptionColumnLength is 0 when no row has a description
     bool wideDescription = false;
+    std::string descriptionMark = DESCRIPTION_MARK;
     int descriptionColumnLength = NARROW_DESCRIPTION_LENGTH;
+    int shownDescriptionColumnLength() const;
     int statsWhenLength = 0;
     int statsCreatedCompletedLength = 0;
     int statsPercentageLength = 0;

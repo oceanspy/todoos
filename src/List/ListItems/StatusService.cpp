@@ -89,17 +89,6 @@ StatusService::getStatusFromName(const std::string& name)
         }
     }
 
-    // Backward compatibility: map old commandNames to current ones
-    static const std::map<std::string, std::string> legacyAliases = {
-        { "to-do", "queued" },
-        { "reviewing", "triaged" },
-    };
-
-    auto it = legacyAliases.find(name);
-    if (it != legacyAliases.end()) {
-        return getStatusFromName(it->second);
-    }
-
     return StatusEntity::setFromVector(
         { std::to_string(-1), "-1", "invalid", "invalid", "❓", "2", "WHITE", "", "false", "false", "false" });
 }

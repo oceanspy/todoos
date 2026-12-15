@@ -72,6 +72,30 @@ TEST_CASE("ThemeService", "[ThemeService]")
         REQUIRE(service.getTheme() != nullptr);
     }
 
+    SECTION("getTheme — description icon: any-font default, replaced by the descriptionIcon config")
+    {
+        ListItemEntity item = ListItemEntity::set("aaaa",
+                                                  "value",
+                                                  priorityService.getPriorityFromName("major"),
+                                                  statusService.getStatusFromName("queued"),
+                                                  0,
+                                                  0,
+                                                  1704067200,
+                                                  1704067200,
+                                                  listName);
+        item.setHasDescription(true);
+
+        ThemeService defaultService(ioService, configService, listService, listItemService);
+        REQUIRE(defaultService.getTheme()->buildDescriptionMark(item).find(Theme::DESCRIPTION_MARK) !=
+                std::string::npos);
+
+        configService.add("descriptionIcon", "\U000F0219");
+        ThemeService configuredService(ioService, configService, listService, listItemService);
+        std::string mark = configuredService.getTheme()->buildDescriptionMark(item);
+        REQUIRE(mark.find("\U000F0219") != std::string::npos);
+        REQUIRE(mark.find(Theme::DESCRIPTION_MARK) == std::string::npos);
+    }
+
     SECTION("getTheme — returned theme is functional")
     {
         ThemeService service(ioService, configService, listService, listItemService);

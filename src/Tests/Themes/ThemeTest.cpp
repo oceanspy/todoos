@@ -286,6 +286,33 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::PRIORITY_LENGTH);
     }
 
+    // ---- titleColor -------------------------------------------------------------
+
+    SECTION("titleColor — soft gray up to normal, the text color above")
+    {
+        for (const std::string priority : { "optional", "minor", "normal" }) {
+            REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", priority, "queued", listName)) == SOFT_GRAY);
+        }
+        for (const std::string priority : { "major", "critical" }) {
+            REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", priority, "queued", listName)) == WHITE);
+        }
+    }
+
+    SECTION("titleColor — a status color wins over the low priority gray; closed rows stay gray")
+    {
+        REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", "minor", "started", listName)) == LIGHT_YELLOW);
+        REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", "optional", "blocked", listName)) == MAGENTA);
+        REQUIRE(theme.titleColor(buildClosedItem("aaaa", "v", listName)) == GRAY);
+    }
+
+    SECTION("buildValue — the title text uses titleColor")
+    {
+        ListItemEntity low = buildOpenItem("aaaa", "low task", "minor", "queued", listName);
+        ListItemEntity high = buildOpenItem("bbbb", "high task", "major", "queued", listName);
+        REQUIRE(theme.buildValue(low, 0).find(std::string(SOFT_GRAY) + "low task") != std::string::npos);
+        REQUIRE(theme.buildValue(high, 0).find(std::string(WHITE) + "high task") != std::string::npos);
+    }
+
     // ---- buildDescriptionMark ---------------------------------------------------
 
     SECTION("buildDescriptionMark — blank column when the item has no description")
@@ -296,13 +323,13 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(result == std::string(Theme::DESCRIPTION_LENGTH, ' '));
     }
 
-    SECTION("buildDescriptionMark — '<mark> desc.' in the title color (status color) after a gap")
+    SECTION("buildDescriptionMark — '<mark> desc.' in the title color after a gap")
     {
         ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
         item.setHasDescription(true);
         std::string result = theme.buildDescriptionMark(item);
 
-        REQUIRE(result.starts_with("   " + (*item.status()).getColor() + Theme::DESCRIPTION_MARK + " desc."));
+        REQUIRE(result.starts_with("   " + theme.titleColor(item) + Theme::DESCRIPTION_MARK + " desc."));
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::DESCRIPTION_LENGTH);
     }
 
@@ -333,7 +360,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
         item.setHasDescription(true);
         std::string result = narrowTheme.buildDescriptionMark(item);
-        REQUIRE(result == "  " + (*item.status()).getColor() + Theme::DESCRIPTION_MARK + RESET_STYLE + " ");
+        REQUIRE(result == "  " + narrowTheme.titleColor(item) + Theme::DESCRIPTION_MARK + RESET_STYLE + " ");
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) ==
                 Theme::NARROW_DESCRIPTION_LENGTH);
         REQUIRE(narrowTheme.buildPriority(item).find("◇") != std::string::npos);
@@ -863,6 +890,14 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
     installation.wipe();
 }
 
+// Column (in terminal columns: an emoji takes 2) where `text` starts in a line
+static long
+displayColumnOf(const std::string& line, const std::string& text)
+{
+    const size_t at = line.find(text);
+    return at == std::string::npos ? -1 : static_cast<long>(StringHelpers::displayWidth(line.substr(0, at)));
+}
+
 TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
 {
     IOService ioService("cli");
@@ -995,6 +1030,118 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
         REQUIRE(wideRow.back().find(std::string(Theme::DESCRIPTION_MARK) + " desc.") != std::string::npos);
         REQUIRE(wideRow[0].find(Theme::DESCRIPTION_MARK) == std::string::npos);
         REQUIRE(widestLine(wideRow) <= 121);
+    }
+
+    SECTION("no described row: no description column, the title keeps its full width")
+    {
+        ListItemEntity plain = buildOpenItem("aaaa", "short", "major", "queued", listName);
+        const size_t withColumn = StringHelpers::displayWidth(narrow.printListRow(plain, true));
+
+        narrow.fitDescriptionColumn({ plain });
+        REQUIRE(narrow.buildDescriptionMark(plain).empty());
+        const size_t withoutColumn = StringHelpers::displayWidth(narrow.printListRow(plain, true));
+        REQUIRE(static_cast<int>(withoutColumn) == static_cast<int>(withColumn) + Theme::NARROW_DESCRIPTION_LENGTH);
+        REQUIRE(static_cast<int>(withoutColumn) == narrowWidth);
+
+        Default wide(ioService, listService, listItemService, 140, 140);
+        wide.fitDescriptionColumn({ plain });
+        REQUIRE(wide.buildDescriptionMark(plain).empty());
+
+        // One described row brings the column back
+        narrow.fitDescriptionColumn({ plain, described("bbbb", "short") });
+        REQUIRE(narrow.buildDescriptionMark(described("bbbb", "short")).find(Theme::DESCRIPTION_MARK) !=
+                std::string::npos);
+    }
+
+    SECTION("title width comes from the columns: a full row fills the row length")
+    {
+        REQUIRE_FALSE(Theme::isWide(120));
+        REQUIRE(Theme::isWide(121));
+        REQUIRE(Theme::titleWidth(80) == 80 - 6 - Theme::PRIORITY_LENGTH);
+        REQUIRE(Theme::titleWidth(140) == 140 - 6 - Theme::PRIORITY_LENGTH - 20 - 25 - Theme::WIDE_ROW_MARGIN);
+
+        ListItemEntity plain = buildOpenItem("aaaa", "short", "major", "queued", listName);
+        for (const int width : { 80, 120, 121, 140, 200 }) {
+            Default theme(ioService, listService, listItemService, width, width);
+            theme.fitIdColumn({ plain });
+            theme.fitDescriptionColumn({ plain, described("bbbb", "short") });
+            const int margin = Theme::isWide(width) ? Theme::WIDE_ROW_MARGIN : 0;
+            // Wide: every row fills it; narrow: a described row fills it, the others leave its icon column free
+            REQUIRE(static_cast<int>(StringHelpers::displayWidth(
+                        theme.printListRow(described("bbbb", "short"), true))) == width - margin);
+            const int plainWidth = Theme::isWide(width) ? width - margin : width - Theme::NARROW_DESCRIPTION_LENGTH;
+            REQUIRE(static_cast<int>(StringHelpers::displayWidth(theme.printListRow(plain, true))) == plainWidth);
+            REQUIRE(widestLine(visibleLines(theme.printListRow(described("bbbb", longValue), true))) <= width - margin);
+        }
+    }
+
+    SECTION("a wider configured icon (emoji) widens its column, the marks still line up")
+    {
+        narrow.setDescriptionMark("📝");
+        std::vector<std::string> shortRow = visibleLines(narrow.printListRow(described("aaaa", "short"), true));
+        std::vector<std::string> longRow = visibleLines(narrow.printListRow(described("bbbb", longValue), true));
+        REQUIRE(displayColumnOf(shortRow[0], "📝") == displayColumnOf(longRow[0], "📝"));
+        REQUIRE(widestLine(shortRow) <= narrowWidth);
+        REQUIRE(widestLine(longRow) <= narrowWidth);
+
+        Default wide(ioService, listService, listItemService, 140, 140);
+        wide.setDescriptionMark("📝");
+        std::string label = wide.buildDescriptionMark(described("aaaa", "short"));
+        REQUIRE(static_cast<int>(StringHelpers::displayWidth(label)) == Theme::DESCRIPTION_LENGTH + 1);
+    }
+
+    SECTION("emoji, accents and CJK in titles keep every column aligned")
+    {
+        const std::string emojiTitle =
+            "📥 Réunion équipe 日本語 👨\u200D👩\u200D👧 avec des émojis ⚖️ partout 🇧🇪 pour tester le rendu 🔨 ✅";
+        for (const int width : { 60, 80, 120, 140 }) {
+            ChildRowTheme theme(ioService, listService, listItemService, width, width);
+            theme.fitIdColumn({});
+            const int margin = Theme::isWide(width) ? Theme::WIDE_ROW_MARGIN : 0;
+
+            std::vector<std::string> asciiRow = visibleLines(theme.printListRow(described("aaaa", "short"), true));
+            std::vector<std::string> emojiRow = visibleLines(theme.printListRow(described("bbbb", emojiTitle), true));
+            std::vector<std::string> childRow = visibleLines(theme.childRow(described("cccc", emojiTitle), "├─ "));
+
+            REQUIRE(widestLine(emojiRow) <= width - margin);
+            REQUIRE(widestLine(childRow) <= width - margin);
+            if (Theme::isWide(width)) {
+                // Status line: the label and the status start at the same column as on a plain row
+                REQUIRE(displayColumnOf(emojiRow.back(), "desc.") == displayColumnOf(asciiRow.back(), "desc."));
+                REQUIRE(displayColumnOf(emojiRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
+                REQUIRE(displayColumnOf(childRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
+            } else {
+                REQUIRE(displayColumnOf(emojiRow[0], Theme::DESCRIPTION_MARK) ==
+                        displayColumnOf(asciiRow[0], Theme::DESCRIPTION_MARK));
+                REQUIRE(displayColumnOf(childRow[0], Theme::DESCRIPTION_MARK) ==
+                        displayColumnOf(asciiRow[0], Theme::DESCRIPTION_MARK));
+            }
+        }
+    }
+
+    SECTION("a long word of emoji is cut between emoji, never inside one, within the width")
+    {
+        std::string emojiWord;
+        for (int i = 0; i < 60; i++) {
+            emojiWord += "📥";
+        }
+        std::string row =
+            narrow.printListRow(buildOpenItem("aaaa", emojiWord + " next", "major", "queued", listName), true);
+        std::vector<std::string> lines = visibleLines(row);
+
+        REQUIRE(lines.size() >= 2);
+        REQUIRE(widestLine(lines) <= narrowWidth);
+        size_t emojiCount = 0;
+        for (const std::string& line : lines) {
+            for (const std::string& grapheme : StringHelpers::graphemes(line)) {
+                REQUIRE((grapheme == "📥" || StringHelpers::displayWidth(grapheme) == 1));
+                emojiCount += grapheme == "📥" ? 1 : 0;
+            }
+        }
+        REQUIRE(emojiCount == 60);
+        // The word after it is not glued to it
+        REQUIRE(row.find("📥next") == std::string::npos);
+        REQUIRE(row.find("next") != std::string::npos);
     }
 
     installation.wipe();

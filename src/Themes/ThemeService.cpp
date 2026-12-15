@@ -20,19 +20,21 @@ ThemeService::getTheme()
 {
     std::string themeName = configService.getValue("theme");
 
-    if (themeName.length() <= 0) {
-        return std::make_unique<Default>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
-    }
-
-    if (themeName == "default") {
-        return std::make_unique<Default>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
-    }
-
     // Unable to find the theme defined: a warning, the command still runs with the default theme
-    ioService.br();
-    ioService.info("Theme " + themeName + " not found. Using default.");
-    ioService.br();
-    return std::make_unique<Default>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
+    if (!themeName.empty() && themeName != "default") {
+        ioService.br();
+        ioService.info("Theme " + themeName + " not found. Using default.");
+        ioService.br();
+    }
+    std::unique_ptr<Theme> theme =
+        std::make_unique<Default>(ioService, listService, listItemService, consoleWidth, consoleRowLength);
+
+    // Icon of the description mark: the default works with any font, a Nerd Font icon can be configured
+    const std::string descriptionIcon = configService.getValue("descriptionIcon");
+    if (!descriptionIcon.empty()) {
+        theme->setDescriptionMark(descriptionIcon);
+    }
+    return theme;
 }
 
 void

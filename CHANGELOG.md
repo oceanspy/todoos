@@ -1,5 +1,20 @@
 # ToDoOs
 ## Unreleased
+- Priority icons, one shape per level: `optional` `✦`, `minor` `▸`, `normal` `◆`, `major` `▲`, `critical` `▣`,
+  in light gray / blue / green / yellow / white (standard terminal colors, they follow the terminal theme).
+  The title of an item up to `normal` is soft gray, unless its status gives it a color (started, paused…).
+  The stats lines use the same icons and colors as the rows.
+- Items with a description show the hollow icon (`✧ ▹ ◇ △ ▢`) and a mark in the color of their title:
+  `✎ desc.` before the status on wide terminals, `✎` at the end of the first line on narrow ones. The mark
+  takes no room when no item of the list has a description. New config key `descriptionIcon` for its icon
+  (default `✎`, shown by any font; e.g. `󰈙` with a Nerd Font). Replaces the former `⇱` icon.
+- Completed items are shown in italic, cancelled items struck through.
+- Fix: titles with emoji, accents or CJK characters no longer break the columns: widths are counted in
+  terminal columns (an emoji takes 2, joined emoji, flags and skin tones count as one), the same whatever
+  the locale. A long word is cut between whole characters (never inside an emoji), and the next word is no
+  longer glued to it.
+- **Breaking:** the former status names `to-do` / `reviewing` are no longer read: run `scripts/migrate-names.py`
+  on older data first. The former priority names are still read.
 - The `legacy` theme is removed. A config still set to `theme: legacy` falls back to `default` with a notice:
   set `theme: default` to remove it.
 - **Breaking:** priorities are renamed, same levels and order: `low` → `optional`, `medium` → `minor`,

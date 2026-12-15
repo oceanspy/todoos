@@ -1,10 +1,12 @@
 #include "Theme.h"
+#include <algorithm>
 #include <cmath>
 
 void
 Theme::print(ListName& listName, std::vector<ListItemEntity> listItems, bool showListName, bool showTitle)
 {
     fitIdColumn(listItems);
+    fitDescriptionColumn(listItems);
 
     bool hideListNameInLine = false;
     if (showListName) {
@@ -54,6 +56,7 @@ Theme::printMultipleList(std::vector<ListName>& listNames, std::vector<ListItemE
 {
     printMultipleListTitles(listNames);
     fitIdColumn(listItems);
+    fitDescriptionColumn(listItems);
 
     std::string title = printListTitleRow();
     ioService.print(title);
@@ -110,6 +113,40 @@ Theme::fitIdColumn(const std::vector<ListItemEntity>& listItems)
     }
 }
 
+void
+Theme::fitDescriptionColumn(const std::vector<ListItemEntity>& listItems)
+{
+    const bool anyDescribed = std::ranges::any_of(
+        listItems, [](const ListItemEntity& listItemEntity) { return *listItemEntity.hasDescription(); });
+    descriptionColumnLength = anyDescribed ? shownDescriptionColumnLength() : 0;
+}
+
+void
+Theme::setDescriptionMark(const std::string& icon)
+{
+    descriptionMark = icon;
+    if (descriptionColumnLength > 0) {
+        descriptionColumnLength = shownDescriptionColumnLength();
+    }
+}
+
+int
+Theme::shownDescriptionColumnLength() const
+{
+    // The lengths are given for a one-column icon; a wider one (an emoji) widens the column
+    const int extraIconWidth = std::max(0, static_cast<int>(StringHelpers::displayWidth(descriptionMark)) - 1);
+    return (wideDescription ? DESCRIPTION_LENGTH : NARROW_DESCRIPTION_LENGTH) + extraIconWidth;
+}
+
+int
+Theme::titleWidth(int consoleRowMaxLength)
+{
+    if (isWide(consoleRowMaxLength)) {
+        return consoleRowMaxLength - ID_LENGTH - PRIORITY_LENGTH - STATUS_LENGTH - DATE_LENGTH - WIDE_ROW_MARGIN;
+    }
+    return consoleRowMaxLength - ID_LENGTH - PRIORITY_LENGTH;
+}
+
 std::string
 Theme::buildId(const ListItemEntity& listItemEntity)
 {
@@ -149,18 +186,33 @@ Theme::buildPriority(const ListItemEntity& listItemEntity)
 }
 
 std::string
+Theme::titleColor(const ListItemEntity& listItemEntity)
+{
+    const std::string statusColor = (*listItemEntity.status()).getColor();
+    const bool lowPriority = *(*listItemEntity.priority()).getId() <= PriorityService::NORMAL;
+    if (lowPriority && statusColor == WHITE) {
+        return SOFT_GRAY;
+    }
+    return statusColor;
+}
+
+std::string
 Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
 {
-    // Same color as the title text: the status color (gray on closed rows)
-    const std::string color = (*listItemEntity.status()).getColor();
+    // No row of the list has a description: no column at all
+    if (descriptionColumnLength == 0) {
+        return "";
+    }
+    // Same color as the title text
+    const std::string color = titleColor(listItemEntity);
     if (!wideDescription) {
         // Narrow: just the icon, nothing for an item without description
-        return *listItemEntity.hasDescription() ? "  " + StringHelpers::colorize(DESCRIPTION_MARK, color) + " " : "";
+        return *listItemEntity.hasDescription() ? "  " + StringHelpers::colorize(descriptionMark, color) + " " : "";
     }
     if (!*listItemEntity.hasDescription()) {
         return StringHelpers::adjustStringLength("", descriptionColumnLength);
     }
-    const std::string label = std::string(DESCRIPTION_MARK) + " desc.";
+    const std::string label = descriptionMark + " desc.";
     return StringHelpers::adjustStringLength("   " + StringHelpers::colorize(label, color), descriptionColumnLength);
 }
 
@@ -189,11 +241,11 @@ std::string
 Theme::buildValue(const ListItemEntity& listItemEntity, const int leftOffset)
 {
     // Trailing spaces (word separator, column padding) stay outside the style: a strikethrough ends with the text
-    auto colorizeValue = [&listItemEntity](const std::string& text) {
+    const std::string color = titleColor(listItemEntity);
+    auto colorizeValue = [&listItemEntity, &color](const std::string& text) {
         const size_t textEnd = text.find_last_not_of(' ') + 1;
-        return StringHelpers::colorize(
-                   StringHelpers::colorize(text.substr(0, textEnd), (*listItemEntity.status()).getColor()),
-                   (*listItemEntity.status()).getStyle()) +
+        return StringHelpers::colorize(StringHelpers::colorize(text.substr(0, textEnd), color),
+                                       (*listItemEntity.status()).getStyle()) +
                text.substr(textEnd);
     };
 
@@ -344,50 +396,50 @@ Theme::renderListStatLine(ListName& listName, time_t from, time_t to, std::strin
 std::string
 Theme::autoLineBreak(const std::string& value, const int& length, const int leadingSpaces)
 {
-    std::string br = "\n";
-    br += StringHelpers::adjustStringLength("", leadingSpaces);
+    // Widths are terminal columns (an emoji or a CJK character takes 2), never bytes
+    const std::string br = "\n" + StringHelpers::adjustStringLength("", leadingSpaces);
+    std::string result;
     std::string currentLine;
-    std::vector<std::string> lines;
+    int currentWidth = 0;
+    const auto breakLine = [&]() {
+        result += currentLine + br;
+        currentLine = "";
+        currentWidth = 0;
+    };
 
-    std::vector<std::string> words = splitString(value);
-
-    for (int i = 0; i < words.size(); i++) {
-        if (currentLine.length() + words[i].length() >= length) {
-            if (words[i].length() > length) {
-                int j = 0;
-                while (j < words[i].length()) {
-                    if (currentLine.length() >= length) {
-                        currentLine += br;
-                        lines.push_back(currentLine);
-                        currentLine = "";
+    for (const std::string& word : splitString(value)) {
+        const int wordWidth = static_cast<int>(StringHelpers::displayWidth(word));
+        if (currentWidth + wordWidth >= length) {
+            if (wordWidth >= length) {
+                // A word longer than the line is cut between whole characters, an emoji is never split
+                for (const std::string& grapheme : StringHelpers::graphemes(word)) {
+                    const int graphemeWidth = StringHelpers::graphemeWidth(grapheme);
+                    if (currentWidth > 0 && currentWidth + graphemeWidth > length) {
+                        breakLine();
                     }
-
-                    currentLine += words[i][j];
-
-                    if (currentLine.length() >= length) {
-                        currentLine += br;
-                        lines.push_back(currentLine);
-                        currentLine = "";
-                    }
-                    j++;
+                    currentLine += grapheme;
+                    currentWidth += graphemeWidth;
+                }
+                // The next word is separated by a space, or starts a new line when this one is full
+                if (currentWidth >= length) {
+                    breakLine();
+                } else {
+                    currentLine += " ";
+                    currentWidth++;
                 }
                 continue;
             }
-
-            currentLine += br;
-            lines.push_back(currentLine);
-            currentLine = "";
+            breakLine();
         }
-        currentLine += words[i] + " ";
+        currentLine += word + " ";
+        currentWidth += wordWidth + 1;
     }
 
-    lines.push_back(StringHelpers::adjustStringLength(currentLine, length));
-
-    std::string result;
-    for (int i = 0; i < lines.size(); i++) {
-        result += lines[i];
+    // A cut word that filled the last line exactly: no empty line after it
+    if (currentLine.empty() && !result.empty()) {
+        return result.substr(0, result.size() - br.size());
     }
-    return result;
+    return result + StringHelpers::adjustStringLength(currentLine, length);
 }
 
 std::string

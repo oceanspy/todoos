@@ -44,7 +44,8 @@ AppInstallation::populate()
                                                                 { "theme", "default" },
                                                                 { "consoleRowMaxLength", "0" },
                                                                 { "archiveWhenCompleted", "false" },
-                                                                { "idRandomGenerationType", "letters" } };
+                                                                { "idRandomGenerationType", "letters" },
+                                                                { "descriptionIcon", "✎" } };
     configStorageService.load(init.getConfigFilePath());
     configStorageService.write(defaultConfigData);
 

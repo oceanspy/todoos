@@ -203,9 +203,9 @@ Items can be grouped under a parent item (one level: a child cannot have childre
 Children are shown right under their parent:
 
 ```
- bofp  ●  List of tasks per service                  📥 queued   Mon 29 Jun at 13:21
- ehtu  ●  ├─ system to follow the computers updates  📥 queued   Yesterday at 16:40
- kpzr  ●  └─ inventory script                        📥 queued   Yesterday at 16:41
+ bofp  ▲  List of tasks per service                  📥 queued   Mon 29 Jun at 13:21
+ ehtu  ▲  ├─ system to follow the computers updates  📥 queued   Yesterday at 16:40
+ kpzr  ▲  └─ inventory script                        📥 queued   Yesterday at 16:41
 ```
 
 | Command                     | Description                                                                |
@@ -239,6 +239,18 @@ Children are shown right under their parent:
 Priority levels, lowest to highest: `optional` · `minor` · `normal` · `major` · `critical`.
 New items are `major`, so most work sits at the top; `critical` is kept to pin items above it.
 The former names (`low` · `medium` · `high` · `urgent`) are still accepted.
+
+| Priority   | Icon | With a description | Color              |
+|------------|------|--------------------|--------------------|
+| `optional` | `✦`  | `✧`                | light gray         |
+| `minor`    | `▸`  | `▹`                | blue               |
+| `normal`   | `◆`  | `◇`                | green              |
+| `major`    | `▲`  | `△`                | yellow             |
+| `critical` | `▣`  | `▢`                | white (text color) |
+
+An item with a description shows the hollow icon, and a mark in the color of its title: `✎ desc.` before
+the status on wide terminals (more than 120 columns), `✎` at the end of the first line otherwise. The mark
+takes no room in a list without described items. Its icon is set by `descriptionIcon` in the config.
 
 ## Deadline
 
@@ -338,6 +350,9 @@ archiveWhenCompleted: false
 
 # ID generation style: letters-lowercase | letters | random
 idRandomGenerationType: letters-lowercase
+
+# Icon marking an item with a description (default ✎, any font). With a Nerd Font, e.g. 󰈙
+descriptionIcon: ✎
 ```
 
 ---
