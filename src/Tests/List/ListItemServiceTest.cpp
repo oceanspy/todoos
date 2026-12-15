@@ -568,7 +568,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE(*listItems[0].getId() == "aaaa");
         REQUIRE(*listItems[1].getId() == "bbbb");
 
-        std::string archivedId = listItemService.archive(id, listName);
+        std::string archivedId = listItemService.completeAndArchive(id, listName, true);
 
         std::vector<ListItemEntity> listItems2 = listItemService.get(listName);
         REQUIRE(listItems2.size() == 1);
@@ -954,7 +954,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("archive, softDelete, archiveAll and auto-archive all produce 5-char ids")
     {
-        REQUIRE(listItemService.archive("aaaa", tempListName).length() == 5);
+        REQUIRE(listItemService.completeAndArchive("aaaa", tempListName, true).length() == 5);
         REQUIRE(listItemService.softDelete("bbbb", tempListName).length() == 5);
 
         listItemService.archiveAll(listName);
@@ -976,10 +976,10 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("auto-archive does not fire when editing an archived item")
     {
         configService.edit("archiveWhenCompleted", "true");
-        std::string archivedId = listItemService.archive("aaaa", tempListName);
-        const int completed = StatusService::COMPLETED;
+        std::string archivedId = listItemService.completeAndArchive("aaaa", tempListName, true);
+        const int cancelled = StatusService::CANCELLED;
 
-        REQUIRE_NOTHROW(listItemService.editStatus(archivedId, tempListNameArchive, &completed));
+        REQUIRE_NOTHROW(listItemService.editStatus(archivedId, tempListNameArchive, &cancelled));
         REQUIRE(listItemService.get(tempListNameArchive).size() == 1);
         configService.edit("archiveWhenCompleted", "false");
     }
@@ -1013,7 +1013,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("isIdAvailable only looks at the active list")
     {
-        listItemService.archive("aaaa", tempListName);
+        listItemService.completeAndArchive("aaaa", tempListName, true);
         listItemService.softDelete("bbbb", tempListName);
 
         REQUIRE(listItemService.isIdAvailable("aaaa", tempListName));
@@ -1023,7 +1023,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("restore: original 4-char id is given back when free, with its description")
     {
         writeDescription("aaaa", tempListName, "restored desc");
-        std::string archivedId = listItemService.archive("aaaa", tempListName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", tempListName, true);
 
         REQUIRE(listItemService.restore(archivedId, tempListName) == "aaaa");
         REQUIRE_NOTHROW(listItemService.find("aaaa", tempListName));
@@ -1035,7 +1035,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     SECTION("restore: a new id is generated when the base is taken, description follows")
     {
         writeDescription("aaaa", tempListName, "old item desc");
-        std::string archivedId = listItemService.archive("aaaa", tempListName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", tempListName, true);
         seedVariantItem(tempListName, "aaaa"); // a new active item now owns "aaaa"
         std::string archivedText = *listItemService.find(archivedId, tempListNameArchive).getValue();
 
@@ -1058,7 +1058,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("restore: the 4-char base alone is not an id")
     {
-        listItemService.archive("aaaa", tempListName);
+        listItemService.completeAndArchive("aaaa", tempListName, true);
         REQUIRE_THROWS_AS(listItemService.restore("aaaa", tempListName), std::invalid_argument);
         REQUIRE(listItemService.get(tempListNameArchive).size() == 1);
     }
@@ -1067,7 +1067,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     {
         REQUIRE_FALSE(listItemService.hasLegacyVariantIds(tempListName));
 
-        listItemService.archive("aaaa", tempListName);
+        listItemService.completeAndArchive("aaaa", tempListName, true);
         listItemService.softDelete(listItemService.add(tempListName, "to delete"), tempListName);
         REQUIRE_FALSE(listItemService.hasLegacyVariantIds(tempListName));
 
@@ -1101,7 +1101,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
 
     SECTION("move / copy / duplicate are rejected from archive and delete lists")
     {
-        std::string archivedId = listItemService.archive("aaaa", tempListName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", tempListName, true);
         std::string deletedId = listItemService.softDelete("bbbb", tempListName);
 
         REQUIRE_THROWS_AS(listItemService.move(archivedId, tempListNameArchive, tempListName2), std::invalid_argument);
@@ -1139,7 +1139,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE_THROWS_AS(listItemService.reassign("aaaa", "aaaa", tempListName), std::invalid_argument);
         REQUIRE_THROWS(listItemService.reassign("zzzz", "SRV1", tempListName));
 
-        std::string archivedId = listItemService.archive("bbbb", tempListName);
+        std::string archivedId = listItemService.completeAndArchive("bbbb", tempListName, true);
         REQUIRE_THROWS_AS(listItemService.reassign(archivedId, "SRV1", tempListNameArchive), std::invalid_argument);
 
         // nothing changed
@@ -1164,7 +1164,7 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
     {
         std::string child = listItemService.add(tempListName, "child", nullptr, nullptr, 0, "aaaa");
         listItemService.attach("bbbb", "aaaa", tempListName);
-        std::string archivedChild = listItemService.archive("bbbb", tempListName);
+        std::string archivedChild = listItemService.completeAndArchive("bbbb", tempListName, true);
 
         listItemService.reassign("aaaa", "SRV1", tempListName);
         REQUIRE(*listItemService.find(child, tempListName).getParentId() == "SRV1");

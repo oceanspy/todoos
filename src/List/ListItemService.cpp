@@ -312,6 +312,9 @@ ListItemService::decreasePriority(const std::string& id, ListName& listName)
 void
 ListItemService::archiveAll(ListName& listName)
 {
+    for (ListItemEntity& listItem : listItemRepository.get(listName)) {
+        closeIfOpen(listItem, listName, StatusService::CANCELLED);
+    }
     // Items without a parent first: their children follow them. Then whatever is left (children
     // whose parent is not in the list).
     for (ListItemEntity& listItem : listItemRepository.get(listName)) {
@@ -392,6 +395,7 @@ ListItemService::autoArchive(const std::string& id, ListName& listName)
 void
 ListItemService::archiveItem(ListItemEntity& listItem, ListName& listName)
 {
+    ensureArchivable(listItem, listName);
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     moveToVariant(*listItem.getId(), listName, listNameArchive);
 }
@@ -791,8 +795,66 @@ ListItemService::restore(const std::string& id, ListName& listName)
 std::string
 ListItemService::archive(const std::string& id, ListName& listName)
 {
+    ensureArchivable(listItemRepository.find(id, listName), listName);
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     return moveToVariant(id, listName, listNameArchive);
+}
+
+std::string
+ListItemService::completeAndArchive(const std::string& id, ListName& listName, bool withAttachedItems)
+{
+    ensureChildrenAllowed(id, listName, withAttachedItems, "archive");
+    ListItemEntity listItem = listItemRepository.find(id, listName);
+    closeIfOpen(listItem, listName, StatusService::COMPLETED);
+    for (ListItemEntity& child : getChildren(id, listName)) {
+        closeIfOpen(child, listName, StatusService::COMPLETED);
+    }
+    return archive(id, listName);
+}
+
+std::string
+ListItemService::clean(const std::string& id, ListName& listName, bool withAttachedItems)
+{
+    ensureChildrenAllowed(id, listName, withAttachedItems, "clean");
+    return archive(id, listName);
+}
+
+void
+ListItemService::closeIfOpen(ListItemEntity& listItem, ListName& listName, int statusId)
+{
+    if (*(*listItem.status()).isClosed()) {
+        return;
+    }
+    listItem.setStatus(statusService.find(statusId));
+    listItem.setUpdatedAt(time(nullptr));
+    listItem.setClosedAt(time(nullptr));
+    listItemRepository.update(*listItem.getId(), listName, listItem);
+}
+
+void
+ListItemService::ensureArchivable(const ListItemEntity& listItem, ListName& listName)
+{
+    const std::string id = *listItem.getId();
+    if (!*(*listItem.status()).isClosed()) {
+        throw std::invalid_argument("Item " + id +
+                                    " is still open: only completed or cancelled items go to the archive.");
+    }
+    if (hasOpenChild(id, listName)) {
+        throw std::invalid_argument("Item " + id + " still has open child items.");
+    }
+}
+
+void
+ListItemService::ensureChildrenAllowed(const std::string& id,
+                                       ListName& listName,
+                                       bool withAttachedItems,
+                                       const std::string& command)
+{
+    const size_t childCount = getChildren(id, listName).size();
+    if (childCount > 0 && !withAttachedItems) {
+        throw std::invalid_argument("Item " + id + " has " + std::to_string(childCount) + " child item(s): use " +
+                                    command + " -a to take them along.");
+    }
 }
 
 void
@@ -933,6 +995,8 @@ ListItemService::getCountSummary(const std::vector<ListName>& listNames)
                 summary.delivered++;
             if (statusId == StatusService::CANCELLED)
                 summary.cancelled++;
+            if (statusId != StatusService::COMPLETED && statusId != StatusService::CANCELLED)
+                summary.ongoing++;
             if (*item.getUpdatedAt() > summary.lastUpdate)
                 summary.lastUpdate = *item.getUpdatedAt();
         }

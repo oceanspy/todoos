@@ -5,6 +5,7 @@
 struct ListCountSummary
 {
     long total = 0;     // total active items
+    long ongoing = 0;   // active items still open (neither completed nor cancelled)
     long archived = 0;  // ALL items in archive list
     long delivered = 0; // COMPLETED in active + COMPLETED in archive
     long cancelled = 0; // CANCELLED in active + CANCELLED in archive
@@ -28,6 +29,9 @@ struct ListCountSummary
     }
 
     time_t getLastUpdate() const { return lastUpdate; }
+
+    // Items brought to an end: everything archived (closed or not) + closed items still in the active list
+    long ended() const { return archived + total - ongoing; }
 
   private:
     std::map<int, long> statusCounts;

@@ -487,11 +487,12 @@ Theme::buildPriorityCounts(const ListCountSummary& summary)
 std::string
 Theme::buildShortStatsCounts(const ListCountSummary& summary)
 {
-    std::string totalStr = std::to_string(summary.total);
+    // ongoing / ended (archived or closed) = shipped + cancelled (+ archived while open) / deleted
+    std::string totalStr = std::to_string(summary.ongoing);
     int totalCharLength = 3 + static_cast<int>(totalStr.length());
     totalStr = "📈 " + totalStr;
 
-    std::string archivedStr = std::to_string(summary.archived);
+    std::string archivedStr = std::to_string(summary.ended());
     int archivedCharLength = 6 + static_cast<int>(archivedStr.length());
     archivedStr = "   📦 " + archivedStr;
 

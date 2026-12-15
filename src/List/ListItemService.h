@@ -63,7 +63,15 @@ class ListItemService
     // Gives an active item a chosen id (4 alphanumeric chars, free in the list). Its children, its
     // archived / deleted children and its description follow.
     void reassign(const std::string& id, const std::string& newId, ListName& listName);
+    // Only completed / cancelled items go to the archive: throws when the item or one of its children is
+    // still open. Its children follow it. Returns the archived id.
     std::string archive(const std::string& id, ListName& listName);
+    // The archive command: completes the item (a cancelled item stays cancelled) and archives it. A parent
+    // needs withAttachedItems: its open children are completed too and follow it.
+    std::string completeAndArchive(const std::string& id, ListName& listName, bool withAttachedItems = false);
+    // The clean command for one item: archives it when it is completed / cancelled. A parent needs
+    // withAttachedItems, and all its children closed.
+    std::string clean(const std::string& id, ListName& listName, bool withAttachedItems = false);
     // Moves an item to the archive or delete variant of the same list (same name required). An active
     // (4-char) id gets a random [a-z] suffix, unique across archive + delete; archive <-> delete keeps
     // the 5-char id. Its children follow it, attached to its new id. Returns the new id.
@@ -72,6 +80,7 @@ class ListItemService
     bool hasLegacyVariantIds(ListName& listName);
     // TEMPORARY: true when the list (or its archive / delete) still holds rows without parent_id
     bool hasLegacyRowLayout(ListName& listName);
+    // Empties the list into the archive: items still open are cancelled first
     void archiveAll(ListName& listName);
     // Archives completed / cancelled items. Children and parents that still have children are kept,
     // unless withAttachedItems: then finished children are archived too, and a finished parent goes
@@ -138,6 +147,15 @@ class ListItemService
                      ListItemEntity& listItemToUpdate,
                      ListName& listName,
                      const StatusEntity& statusEntity);
+    // Gives an open item a closing status (closedAt now), without auto-archive. A closed item is left as is.
+    void closeIfOpen(ListItemEntity& listItem, ListName& listName, int statusId);
+    // Throws when the item or one of its children is still open
+    void ensureArchivable(const ListItemEntity& listItem, ListName& listName);
+    // Throws when the item has children and withAttachedItems is not set
+    void ensureChildrenAllowed(const std::string& id,
+                               ListName& listName,
+                               bool withAttachedItems,
+                               const std::string& command);
     // Archived / deleted rows always point to their parent's current id: re-points the archive and
     // delete rows of the list whose parent_id is oldParentId (an empty newParentId clears the link)
     void relinkVariantChildren(const std::string& oldParentId, const std::string& newParentId, ListName& listName);

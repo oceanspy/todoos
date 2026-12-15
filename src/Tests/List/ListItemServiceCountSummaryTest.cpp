@@ -54,6 +54,7 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         ListCountSummary summary = listItemService.getCountSummary({ listName });
 
         REQUIRE(summary.total == 2);
+        REQUIRE(summary.ongoing == 2);
         REQUIRE(summary.archived == 0);
         REQUIRE(summary.delivered == 0);
         REQUIRE(summary.cancelled == 0);
@@ -70,15 +71,16 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         REQUIRE(summary.getPriority(PriorityService::OPTIONAL) == 0);
     }
 
-    SECTION("archived items are counted in archived, not in total or statusCounts")
+    SECTION("archived items (completed on the way) are counted in archived, not in total or statusCounts")
     {
-        listItemService.archive("aaaa", listName);
+        listItemService.completeAndArchive("aaaa", listName, true);
 
         ListCountSummary summary = listItemService.getCountSummary({ listName });
 
         REQUIRE(summary.total == 1);
         REQUIRE(summary.archived == 1);
-        REQUIRE(summary.delivered == 0);
+        REQUIRE(summary.ended() == 1);
+        REQUIRE(summary.delivered == 1); // the archive command completes the item
         REQUIRE(summary.cancelled == 0);
         REQUIRE(summary.deleted == 0);
 
@@ -96,18 +98,17 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
         ListCountSummary summary = listItemService.getCountSummary({ listName });
 
         REQUIRE(summary.total == 2);
+        REQUIRE(summary.ongoing == 1);
         REQUIRE(summary.delivered == 1);
         REQUIRE(summary.cancelled == 0);
+        REQUIRE(summary.ended() == 1);
         REQUIRE(summary.getStatus(StatusService::COMPLETED) == 1);
         REQUIRE(summary.getStatus(StatusService::QUEUED) == 0);
     }
 
     SECTION("COMPLETED archived items contribute to delivered but not to statusCounts")
     {
-        std::string archivedId = listItemService.archive("aaaa", listName);
-
-        const int completedStatus = StatusService::COMPLETED;
-        listItemService.editStatus(archivedId, listNameArchive, &completedStatus);
+        listItemService.completeAndArchive("aaaa", listName, true);
 
         ListCountSummary summary = listItemService.getCountSummary({ listName });
 
@@ -132,7 +133,7 @@ TEST_CASE("ListItemService::getCountSummary", "[ListItemService]")
 
     SECTION("CANCELLED archived items contribute to cancelled but not to statusCounts")
     {
-        std::string archivedId = listItemService.archive("aaaa", listName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", listName, true);
 
         const int cancelledStatus = StatusService::CANCELLED;
         listItemService.editStatus(archivedId, listNameArchive, &cancelledStatus);

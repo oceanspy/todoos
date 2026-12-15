@@ -26,7 +26,7 @@ ArchiveItemAction::execute(Command& command, ListName& listName)
     for (const auto& id : ids) {
         try {
             const size_t childCount = listItemService.getChildren(id, listName).size();
-            std::string archivedId = listItemService.archive(id, listName);
+            std::string archivedId = listItemService.completeAndArchive(id, listName, command.hasOption("attached"));
             ioService.success("Item with id: " + id + " correctly archived as " + archivedId +
                               (childCount == 0 ? "" : ", with its " + std::to_string(childCount) + " child item(s)") +
                               ".");

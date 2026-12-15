@@ -1,5 +1,11 @@
 # ToDoOs
 ## Unreleased
+- Only completed or cancelled items go to the archive. `archive {ids}` now completes the item before archiving
+  it (a cancelled item stays cancelled); a parent needs `-a`, which completes its open children too. `clean {ids}`
+  archives the listed completed / cancelled items; without ids, `clean` still cleans the whole list. `empty`
+  cancels the open items before archiving them.
+- The list header reads ongoing / ended (shipped + cancelled) / deleted: `📈 ongoing   📦 ended / 🚀 shipped
+  ✋ cancelled 🧹 deleted`, and the numbers add up.
 - **Breaking:** the hidden completion command is renamed `commands` → `__complete`, so it no longer takes
   a name from the user's commands (`todoos commands` is now "command not found"). Reinstall
   `Linux/Zsh/_todoos` after upgrading, otherwise zsh completion stops working.

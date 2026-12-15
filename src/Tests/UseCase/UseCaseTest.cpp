@@ -684,7 +684,7 @@ TEST_CASE("RestoreUseCase", "[UseCase][Restore]")
 
     SECTION("restore brings archived item back to main list")
     {
-        std::string archivedId = listItemService.archive("aaaa", listName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", listName, true);
         Command restoreCommand("restore", { archivedId }, {}, "restore " + archivedId);
 
         REQUIRE_NOTHROW(RestoreUseCase(ioService, listItemService, listService, configService, themeService)

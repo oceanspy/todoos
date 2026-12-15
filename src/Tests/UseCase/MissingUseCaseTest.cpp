@@ -919,7 +919,7 @@ TEST_CASE("Integration: archive then restore sequence", "[Integration][ArchiveRe
 
     SECTION("archive then restore returns item to main list")
     {
-        std::string archivedId = listItemService.archive("aaaa", listName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", listName, true);
         std::vector<ListItemEntity> afterArchive = listItemService.get(listName);
         REQUIRE(afterArchive.size() == 1);
 
@@ -940,9 +940,9 @@ TEST_CASE("Integration: archive then restore sequence", "[Integration][ArchiveRe
 
     SECTION("archive then restore then archive again works")
     {
-        std::string archivedId = listItemService.archive("aaaa", listName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", listName, true);
         REQUIRE(listItemService.restore(archivedId, listName) == "aaaa");
-        listItemService.archive("aaaa", listName);
+        listItemService.completeAndArchive("aaaa", listName, true);
 
         std::vector<ListItemEntity> mainItems = listItemService.get(listName);
         REQUIRE(mainItems.size() == 1);

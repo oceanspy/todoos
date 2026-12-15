@@ -224,6 +224,7 @@ CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
         return true;
     } else if (CommandService::isCommand(firstSubCommand, "remove") ||
                CommandService::isCommand(firstSubCommand, "archive") ||
+               CommandService::isCommand(firstSubCommand, "clean") ||
                CommandService::isCommand(firstSubCommand, "attach") ||
                CommandService::isCommand(firstSubCommand, "detach") ||
                CommandService::isCommand(firstSubCommand, "queue") ||

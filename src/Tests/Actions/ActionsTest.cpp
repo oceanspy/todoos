@@ -138,7 +138,7 @@ TEST_CASE("Remove controller", "[CommandRouter][Remove]")
     SECTION("restore with valid ID restores item")
     {
         // First archive an item
-        std::string archivedId = listItemService.archive("aaaa", listName);
+        std::string archivedId = listItemService.completeAndArchive("aaaa", listName, true);
 
         Command restoreCommand = Command("restore", { archivedId }, {}, "restore " + archivedId);
         RestoreItemAction restore(ioService, listItemService);

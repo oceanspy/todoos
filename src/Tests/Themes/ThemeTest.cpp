@@ -774,18 +774,23 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE_NOTHROW(theme.buildShortStatsCounts(summary));
     }
 
-    SECTION("buildShortStatsCounts — total count appears in result")
+    SECTION("buildShortStatsCounts — ongoing count appears in result")
     {
         ListCountSummary summary;
-        summary.total = 42;
+        summary.ongoing = 42;
         REQUIRE(theme.buildShortStatsCounts(summary).find("42") != std::string::npos);
     }
 
-    SECTION("buildShortStatsCounts — archived count appears in result")
+    SECTION("buildShortStatsCounts — ended counts everything archived plus the closed active items")
     {
         ListCountSummary summary;
-        summary.archived = 17;
-        REQUIRE(theme.buildShortStatsCounts(summary).find("17") != std::string::npos);
+        summary.total = 36; // active list: 35 open + 1 cancelled
+        summary.ongoing = 35;
+        summary.archived = 275; // 199 completed + 71 cancelled + 5 archived while triaged
+        summary.delivered = 199;
+        summary.cancelled = 72;
+        const std::string result = StringHelpers::stripBashCodes(theme.buildShortStatsCounts(summary));
+        REQUIRE(result.find("📈 35   📦 276 / 🚀 199 ✋ 72") != std::string::npos);
     }
 
     SECTION("buildShortStatsCounts — delivered count appears in result")
@@ -813,6 +818,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     {
         ListCountSummary summary;
         summary.total = 100;
+        summary.ongoing = 100;
         summary.archived = 200;
         summary.delivered = 300;
         summary.cancelled = 400;
@@ -828,9 +834,9 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     SECTION("buildShortStatsCounts — two different summaries produce different results")
     {
         ListCountSummary summaryA;
-        summaryA.total = 5;
+        summaryA.ongoing = 5;
         ListCountSummary summaryB;
-        summaryB.total = 10;
+        summaryB.ongoing = 10;
         REQUIRE(theme.buildShortStatsCounts(summaryA) != theme.buildShortStatsCounts(summaryB));
     }
 }

@@ -120,7 +120,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         REQUIRE(parentOf(third, tempListName).empty());
         REQUIRE(parentOf("aaaa", tempListName).empty());
 
-        std::string archivedId = listItemService.archive(third, tempListName);
+        std::string archivedId = listItemService.completeAndArchive(third, tempListName, true);
         REQUIRE_THROWS_AS(listItemService.attach(archivedId, "aaaa", tempListNameArchive), std::invalid_argument);
     }
 
@@ -149,7 +149,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         listItemService.attach("bbbb", "aaaa", tempListName);
         writeDescription("bbbb", tempListName, "child description");
 
-        std::string archivedParent = listItemService.archive("aaaa", tempListName);
+        std::string archivedParent = listItemService.completeAndArchive("aaaa", tempListName, true);
         REQUIRE(listItemService.get(tempListName).empty());
 
         std::vector<ListItemEntity> archived = listItemService.getChildren(archivedParent, tempListNameArchive);
@@ -167,7 +167,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("soft delete a parent: children follow; archive <-> delete keeps the links")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        std::string archivedParent = listItemService.archive("aaaa", tempListName);
+        std::string archivedParent = listItemService.completeAndArchive("aaaa", tempListName, true);
         std::string deletedParent =
             listItemService.moveToVariant(archivedParent, tempListNameArchive, tempListNameDelete);
         REQUIRE(deletedParent == archivedParent);
@@ -182,12 +182,12 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("a child archived on its own is restored under its parent, or top-level when the parent is gone")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        std::string archivedChild = listItemService.archive("bbbb", tempListName);
+        std::string archivedChild = listItemService.completeAndArchive("bbbb", tempListName, true);
         REQUIRE(parentOf("aaaa", tempListName).empty());
         REQUIRE(listItemService.restore(archivedChild, tempListName) == "bbbb");
         REQUIRE(parentOf("bbbb", tempListName) == "aaaa");
 
-        archivedChild = listItemService.archive("bbbb", tempListName);
+        archivedChild = listItemService.completeAndArchive("bbbb", tempListName, true);
         listItemService.removePermanently("aaaa", tempListName);
         listItemService.restore(archivedChild, tempListName);
         REQUIRE(parentOf("bbbb", tempListName).empty());
@@ -208,8 +208,8 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("a lone archived child follows its parent into the archive, and comes back with it")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        listItemService.archive("bbbb", tempListName);
-        std::string archivedParent = listItemService.archive("aaaa", tempListName);
+        listItemService.completeAndArchive("bbbb", tempListName, true);
+        std::string archivedParent = listItemService.completeAndArchive("aaaa", tempListName, true);
 
         REQUIRE(variantParentOf("bbbb", tempListNameArchive) == archivedParent);
         REQUIRE(listItemService.getChildren(archivedParent, tempListNameArchive).size() == 1);
@@ -223,7 +223,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
         std::string deletedChild = listItemService.softDelete("bbbb", tempListName);
-        std::string archivedParent = listItemService.archive("aaaa", tempListName);
+        std::string archivedParent = listItemService.completeAndArchive("aaaa", tempListName, true);
         REQUIRE(variantParentOf("bbbb", tempListNameDelete) == archivedParent);
 
         // restored alone: the deleted child stays in the delete list but points to the active parent
@@ -237,7 +237,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("a parent deleted for good clears the link: a new item with its id does not adopt the child")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        std::string archivedChild = listItemService.archive("bbbb", tempListName);
+        std::string archivedChild = listItemService.completeAndArchive("bbbb", tempListName, true);
         listItemService.removePermanently("aaaa", tempListName);
         REQUIRE(variantParentOf("bbbb", tempListNameArchive).empty());
 
@@ -253,7 +253,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("a parent moved to another list clears the link of its archived children")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        listItemService.archive("bbbb", tempListName);
+        listItemService.completeAndArchive("bbbb", tempListName, true);
         listItemService.move("aaaa", tempListName, tempListName2);
         REQUIRE(variantParentOf("bbbb", tempListNameArchive).empty());
     }
@@ -262,7 +262,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     {
         std::string child = listItemService.add(tempListName, "child", nullptr, nullptr, 0, "aaaa");
         listItemService.attach("bbbb", "aaaa", tempListName);
-        listItemService.archive("bbbb", tempListName);
+        listItemService.completeAndArchive("bbbb", tempListName, true);
         listItemService.softDelete(child, tempListName);
 
         REQUIRE(listItemService.detachChildren("aaaa", tempListName) == 0);
@@ -402,6 +402,81 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         REQUIRE(idsOf(tempListName) == std::vector<std::string>{ "bbbb" });
     }
 
+    // ---- only completed / cancelled items in the archive -------------------------
+
+    SECTION("archive refuses an open item, or a closed parent with an open child")
+    {
+        REQUIRE_THROWS_WITH(listItemService.archive("aaaa", tempListName),
+                            Catch::Matchers::ContainsSubstring("still open"));
+
+        listItemService.attach("bbbb", "aaaa", tempListName);
+        listItemService.editStatus("aaaa", tempListName, &completed);
+        REQUIRE_THROWS_WITH(listItemService.archive("aaaa", tempListName),
+                            Catch::Matchers::ContainsSubstring("open child"));
+        REQUIRE(listItemService.get(tempListNameArchive).empty());
+    }
+
+    SECTION("completeAndArchive completes the item; a cancelled item stays cancelled")
+    {
+        int cancelled = StatusService::CANCELLED;
+        listItemService.editStatus("bbbb", tempListName, &cancelled);
+
+        std::string archivedA = listItemService.completeAndArchive("aaaa", tempListName);
+        std::string archivedB = listItemService.completeAndArchive("bbbb", tempListName);
+
+        ListItemEntity a = listItemService.find(archivedA, tempListNameArchive);
+        REQUIRE(*(*a.status()).getId() == StatusService::COMPLETED);
+        REQUIRE(*a.getClosedAt() > 0);
+        REQUIRE(*(*listItemService.find(archivedB, tempListNameArchive).status()).getId() == StatusService::CANCELLED);
+    }
+
+    SECTION("completeAndArchive: a parent needs --attached, then its open children are completed with it")
+    {
+        listItemService.attach("bbbb", "aaaa", tempListName);
+        REQUIRE_THROWS_WITH(listItemService.completeAndArchive("aaaa", tempListName),
+                            Catch::Matchers::ContainsSubstring("archive -a"));
+        REQUIRE(listItemService.get(tempListName).size() == 2);
+        REQUIRE(*(*listItemService.find("aaaa", tempListName).status()).getId() == StatusService::QUEUED);
+
+        std::string archivedParent = listItemService.completeAndArchive("aaaa", tempListName, true);
+        std::vector<ListItemEntity> children = listItemService.getChildren(archivedParent, tempListNameArchive);
+        REQUIRE(children.size() == 1);
+        REQUIRE(*(*children[0].status()).getId() == StatusService::COMPLETED);
+        REQUIRE(listItemService.get(tempListName).empty());
+    }
+
+    SECTION("clean an item: only when closed; a parent needs --attached and closed children")
+    {
+        REQUIRE_THROWS_WITH(listItemService.clean("aaaa", tempListName),
+                            Catch::Matchers::ContainsSubstring("still open"));
+
+        listItemService.attach("bbbb", "aaaa", tempListName);
+        listItemService.editStatus("aaaa", tempListName, &completed);
+        REQUIRE_THROWS_WITH(listItemService.clean("aaaa", tempListName),
+                            Catch::Matchers::ContainsSubstring("clean -a"));
+        REQUIRE_THROWS_WITH(listItemService.clean("aaaa", tempListName, true),
+                            Catch::Matchers::ContainsSubstring("open child"));
+        // Nothing was closed by clean
+        REQUIRE(*(*listItemService.find("bbbb", tempListName).status()).getId() == StatusService::STARTED);
+
+        listItemService.editStatus("bbbb", tempListName, &completed);
+        listItemService.clean("aaaa", tempListName, true);
+        REQUIRE(listItemService.get(tempListName).empty());
+        REQUIRE(listItemService.get(tempListNameArchive).size() == 2);
+    }
+
+    SECTION("archiveAll cancels the open items, completed ones stay completed")
+    {
+        listItemService.editStatus("aaaa", tempListName, &completed);
+        listItemService.archiveAll(tempListName);
+        for (const ListItemEntity& item : listItemService.get(tempListNameArchive)) {
+            const int expected =
+                ListItemId::baseOf(*item.getId()) == "aaaa" ? StatusService::COMPLETED : StatusService::CANCELLED;
+            REQUIRE(*(*item.status()).getId() == expected);
+            REQUIRE(*item.getClosedAt() > 0);
+        }
+    }
+
     SECTION("archiveAll archives parents with their children")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
@@ -482,7 +557,7 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
     SECTION("a lone child restored after its old parent became a child itself comes back top-level")
     {
         listItemService.attach("bbbb", "aaaa", tempListName);
-        std::string archivedChild = listItemService.archive("bbbb", tempListName);
+        std::string archivedChild = listItemService.completeAndArchive("bbbb", tempListName, true);
         std::string newParent = listItemService.add(tempListName, "new parent");
         listItemService.attach("aaaa", newParent, tempListName); // aaaa has no active child anymore
 

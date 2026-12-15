@@ -18,6 +18,11 @@ class CleanUseCase
     void execute(Command& command, ListName& currentList);
 
   private:
+    // clean {ids}: archives the listed items, when completed / cancelled
+    void cleanItems(Command& command, ListName& currentList);
+    void show(ListName& currentList);
+
+  private:
     IOService& ioService;
     ListItemService& listItemService;
     ListService& listService;

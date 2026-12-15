@@ -117,6 +117,8 @@ todoos copy ab12 -t "work"          # Copy items across lists
 
 ```bash
 todoos clean          # Archive all completed/cancelled items
+todoos clean ab12     # Archive this completed/cancelled item
+todoos archive ab12   # Complete and archive an item (-a for a parent and its children)
 todoos --archived     # View the archive
 todoos restore ab12x  # Restore an archived/deleted item
 ```
@@ -146,7 +148,7 @@ todoos [flags] [options] <command> [args]
 | `-d/--described`         | Filter/include items with descriptions | `add`, `show`, `find`, `clean`               |
 | `-f/--force`             | Force the action                       | `remove`, `move`, `copy`, `attach`, `detach` |
 | `-F/--force-permanently` | Delete for good (no restore)           | `remove`                                     |
-| `-a/--attached`          | Include child items                    | `clean`                                      |
+| `-a/--attached`          | Include child items                    | `archive`, `clean`                           |
 | `-Q/--no-quit`           | Keep app alive after command           |                                              |
 
 ## Options
@@ -193,7 +195,7 @@ todoos [flags] [options] <command> [args]
 |-------------------------------|---------------------------------------------------------------|
 | `remove (rm) [-f] [-F] {ids}` | Remove items (soft delete, restorable; `-F` deletes for good) |
 | `duplicate {ids}`             | Duplicate items                                               |
-| `archive {ids}`               | Send to archive                                               |
+| `archive [-a] {ids}`          | Complete and archive (a parent needs `-a`: children too)      |
 | `restore {ids}`               | Restore archived or deleted items                             |
 | `reassign {id} --to {newId}`  | Choose an item's id (4 letters/digits, free in the list)      |
 
@@ -217,6 +219,8 @@ Children are shown right under their parent:
 
 - Children follow their parent: `remove -f`, `archive`, `restore`, `move` and `copy` act on the whole group.
 - Removing a parent needs `-f` (soft delete with its children) or `-F` (deleted for good with its children).
+- Only completed or cancelled items go to the archive. `archive` completes the item first (a cancelled one
+  stays cancelled); on a parent it needs `-a`, and completes the open children too.
 - `clean` keeps children and parents that still have children. With `-a`, finished children are archived
   too, and a finished parent goes with its children once none of them is open.
 - A child moved or copied on its own becomes a top-level item in the target list.
@@ -279,10 +283,11 @@ Accepted formats:
 
 ## Bulk
 
-| Command | Description                                                                                    |
-|---------|------------------------------------------------------------------------------------------------|
-| `clean` | Archive all completed/cancelled items (`-d` include described items, `-a` include child items) |
-| `empty` | Empty the list                                                                                 |
+| Command       | Description                                                                                    |
+|---------------|------------------------------------------------------------------------------------------------|
+| `clean`       | Archive all completed/cancelled items (`-d` include described items, `-a` include child items) |
+| `clean {ids}` | Archive these completed/cancelled items (`-a` for a parent and its closed children)            |
+| `empty`       | Empty the list into the archive (open items are cancelled)                                     |
 
 ## Built-in shortcuts
 

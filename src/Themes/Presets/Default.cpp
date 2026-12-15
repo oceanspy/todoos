@@ -94,7 +94,7 @@ std::string
 Default::buildListLastUpdate(const time_t& time)
 {
     std::string updatedAt = StringHelpers::colorize(
-        StringHelpers::colorize("Updated at:" + DateHelpers::formatTimestampToHumanDate(time), GRAY), ITALIC);
+        StringHelpers::colorize("Updated at: " + DateHelpers::formatTimestampToHumanDate(time), GRAY), ITALIC);
     return updatedAt;
 }
 
