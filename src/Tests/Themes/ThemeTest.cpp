@@ -342,6 +342,23 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(result.find(std::string(LIGHT_YELLOW) + Theme::DESCRIPTION_MARK + " desc.") != std::string::npos);
     }
 
+    SECTION("buildDescriptionMark — takes the title style: italic when triaged, struck through when cancelled")
+    {
+        ListItemEntity triaged = buildOpenItem("aaaa", "test value", "major", "triaged", listName);
+        triaged.setHasDescription(true);
+        std::string triagedMark = theme.buildDescriptionMark(triaged);
+        REQUIRE(triagedMark.find(std::string(ITALIC) + theme.titleColor(triaged) + Theme::DESCRIPTION_MARK +
+                                 " desc.") != std::string::npos);
+        REQUIRE(static_cast<int>(StringHelpers::displayWidth(triagedMark)) == Theme::DESCRIPTION_LENGTH);
+
+        ListItemEntity cancelled = buildOpenItem("bbbb", "test value", "major", "cancelled", listName);
+        cancelled.setHasDescription(true);
+        REQUIRE(theme.buildDescriptionMark(cancelled).find(std::string(STRIKETHROUGH)) != std::string::npos);
+
+        Default narrowTheme(ioService, listService, listItemService, 80, 80);
+        REQUIRE(narrowTheme.buildDescriptionMark(triaged).find(std::string(ITALIC)) != std::string::npos);
+    }
+
     SECTION("buildDescriptionMark — gray label for a described closed item")
     {
         ListItemEntity item = buildClosedItem("bbbb", "test value", listName);
@@ -731,6 +748,16 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     {
         ListCountSummary summary;
         REQUIRE_FALSE(theme.buildPriorityCounts(summary).empty());
+    }
+
+    // ---- buildStatusCount -------------------------------------------------------
+
+    SECTION("buildStatusCount — the row status icon in the status color, then the label and count")
+    {
+        const StatusEntity started = listItemService.status().find(StatusService::STARTED);
+        const std::string result = theme.buildStatusCount(StatusService::STARTED, "Started", 3);
+        REQUIRE(result == StringHelpers::colorize(" " + *started.getIcon() + " ", started.getColor()) + "Started: 3 ");
+        REQUIRE(StringHelpers::displayWidth(result) == 14);
     }
 
     // ---- buildShortStatsCounts --------------------------------------------------

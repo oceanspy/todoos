@@ -203,17 +203,21 @@ Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
     if (descriptionColumnLength == 0) {
         return "";
     }
-    // Same color as the title text
+    // Same color and style as the title text (italic, struck through...)
     const std::string color = titleColor(listItemEntity);
+    const std::string style = (*listItemEntity.status()).getStyle();
+    const auto styled = [&color, &style](const std::string& text) {
+        const std::string colored = StringHelpers::colorize(text, color);
+        return style.empty() ? colored : StringHelpers::colorize(colored, style);
+    };
     if (!wideDescription) {
         // Narrow: just the icon, nothing for an item without description
-        return *listItemEntity.hasDescription() ? "  " + StringHelpers::colorize(descriptionMark, color) + " " : "";
+        return *listItemEntity.hasDescription() ? "  " + styled(descriptionMark) + " " : "";
     }
     if (!*listItemEntity.hasDescription()) {
         return StringHelpers::adjustStringLength("", descriptionColumnLength);
     }
-    const std::string label = descriptionMark + " desc.";
-    return StringHelpers::adjustStringLength("   " + StringHelpers::colorize(label, color), descriptionColumnLength);
+    return StringHelpers::adjustStringLength("   " + styled(descriptionMark + " desc."), descriptionColumnLength);
 }
 
 std::string
@@ -443,6 +447,14 @@ Theme::autoLineBreak(const std::string& value, const int& length, const int lead
 }
 
 std::string
+Theme::buildStatusCount(int statusId, const std::string& label, int count)
+{
+    const StatusEntity status = listItemService.status().find(statusId);
+    return StringHelpers::colorize(" " + *status.getIcon() + " ", status.getColor()) + label + ": " +
+           std::to_string(count) + " ";
+}
+
+std::string
 Theme::priorityIcon(int priorityId)
 {
     return *listItemService.priority().find(priorityId).getIcon();
@@ -481,7 +493,7 @@ Theme::buildShortStatsCounts(const ListCountSummary& summary)
 
     std::string archivedStr = std::to_string(summary.archived);
     int archivedCharLength = 6 + static_cast<int>(archivedStr.length());
-    archivedStr = "   ⚡ " + archivedStr;
+    archivedStr = "   📦 " + archivedStr;
 
     std::string deliveredStr = std::to_string(summary.delivered);
     int deliveredCharLength = 6 + static_cast<int>(deliveredStr.length());
@@ -489,11 +501,11 @@ Theme::buildShortStatsCounts(const ListCountSummary& summary)
 
     std::string cancelledStr = std::to_string(summary.cancelled);
     int cancelledCharLength = 4 + static_cast<int>(cancelledStr.length());
-    cancelledStr = " 🚫 " + cancelledStr;
+    cancelledStr = " ✋ " + cancelledStr;
 
     std::string deletedStr = std::to_string(summary.deleted);
     int deletedCharLength = 4 + static_cast<int>(deletedStr.length());
-    deletedStr = " 🗑️ " + deletedStr;
+    deletedStr = " 🧹 " + deletedStr;
 
     std::string statusPrintCount = totalStr + archivedStr + deliveredStr + cancelledStr + deletedStr;
 

@@ -12,6 +12,8 @@
   takes no room when no item of the list has a description. New config key `descriptionIcon` for its icon
   (default `✎`, shown by any font; e.g. `󰈙` with a Nerd Font). Replaces the former `⇱` icon.
 - Completed items are shown in italic, cancelled items struck through.
+- Status icons are single-column symbols in the status color, one family of circles: queued `○`, started `◐`,
+  triaged `⊙`, paused `◌`, blocked `⊘`, completed `●`, cancelled `⊗` (were emoji).
 - Fix: titles with emoji, accents or CJK characters no longer break the columns: widths are counted in
   terminal columns (an emoji takes 2, joined emoji, flags and skin tones count as one), the same whatever
   the locale. A long word is cut between whole characters (never inside an emoji), and the next word is no

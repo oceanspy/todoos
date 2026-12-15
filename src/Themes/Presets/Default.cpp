@@ -179,18 +179,17 @@ Default::printStats(ListName& listName)
     ListName listNameArchive = ListName::createVariant(listName, "archive");
     ListName listNameDelete = ListName::createVariant(listName, "delete");
 
-    std::string todoCount = std::to_string(listItemService.countWithStatus(listName, { StatusService::QUEUED }));
-    todoCount = " 📥 Queued: " + todoCount;
+    std::string todoCount = buildStatusCount(
+        StatusService::QUEUED, "Queued", listItemService.countWithStatus(listName, { StatusService::QUEUED }));
 
-    std::string startedCount = std::to_string(listItemService.countWithStatus(listName, { StatusService::STARTED }));
-    startedCount = " 🔨 Started: " + startedCount;
+    std::string startedCount = buildStatusCount(
+        StatusService::STARTED, "Started", listItemService.countWithStatus(listName, { StatusService::STARTED }));
 
-    std::string underReviewCount =
-        std::to_string(listItemService.countWithStatus(listName, { StatusService::TRIAGED }));
-    underReviewCount = " ⚖️ Triaged: " + underReviewCount;
+    std::string underReviewCount = buildStatusCount(
+        StatusService::TRIAGED, "Triaged", listItemService.countWithStatus(listName, { StatusService::TRIAGED }));
 
     std::string deletedCount = std::to_string(listItemService.count(listNameDelete));
-    deletedCount = "  🗑️ Deleted: " + deletedCount;
+    deletedCount = " 🗑️ Deleted: " + deletedCount;
 
     std::string criticalCount =
         StringHelpers::colorize(" " + priorityIcon(PriorityService::CRITICAL) + " ",
@@ -198,18 +197,18 @@ Default::printStats(ListName& listName)
         "Critical: " + std::to_string(listItemService.countWithPriority(listName, { PriorityService::CRITICAL })) + " ";
 
     if (isWide(consoleRowMaxLength)) {
-        std::string total = " 📈 Total: " + std::to_string(listItemService.count(listName));
+        std::string total = " 📈 Total: " + std::to_string(listItemService.count(listName)) + " ";
 
-        std::string pauseCount = std::to_string(listItemService.countWithStatus(listName, { StatusService::PAUSED }));
-        pauseCount = " ⏸️ Paused: " + pauseCount;
+        std::string pauseCount = buildStatusCount(
+            StatusService::PAUSED, "Paused", listItemService.countWithStatus(listName, { StatusService::PAUSED }));
 
         int archivedCount = listItemService.countWithStatus(listName, { StatusService::COMPLETED });
         archivedCount += listItemService.countWithStatus(listNameArchive, { StatusService::COMPLETED });
-        std::string archivedCountStr = " 🚀 Delivered: " + std::to_string(archivedCount);
+        std::string archivedCountStr = " 🚀 Delivered: " + std::to_string(archivedCount) + " ";
 
         int cancelCount = listItemService.countWithStatus(listName, { StatusService::CANCELLED });
         cancelCount += listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED });
-        std::string cancelCountStr = " 🚫 Cancelled: " + std::to_string(cancelCount);
+        std::string cancelCountStr = buildStatusCount(StatusService::CANCELLED, "Cancelled", cancelCount);
 
         std::string majorCount =
             StringHelpers::colorize(" " + priorityIcon(PriorityService::MAJOR) + " ",
@@ -245,22 +244,27 @@ Default::printStats(ListName& listName)
         ioService.printWithoutLineBreak(optionalCount);
         ioService.br();
     } else {
-        std::string total = " 📄 Total: " + std::to_string(listItemService.count(listName));
+        std::string total = " 📄 Total: " + std::to_string(listItemService.count(listName)) + " ";
 
-        std::string pauseCount = std::to_string(listItemService.countWithStatus(listName, { StatusService::PAUSED }));
-        pauseCount = " 🚧 Paused: " + pauseCount;
+        std::string pauseCount = buildStatusCount(
+            StatusService::PAUSED, "Paused", listItemService.countWithStatus(listName, { StatusService::PAUSED }));
 
         std::string completedCount =
-            " ✅ Completed: " + std::to_string(listItemService.countWithStatus(listName, { StatusService::COMPLETED }));
+            buildStatusCount(StatusService::COMPLETED,
+                             "Completed",
+                             listItemService.countWithStatus(listName, { StatusService::COMPLETED }));
 
         std::string cancelCount =
-            " 🪧 Cancelled: " + std::to_string(listItemService.countWithStatus(listName, { StatusService::CANCELLED }));
+            buildStatusCount(StatusService::CANCELLED,
+                             "Cancelled",
+                             listItemService.countWithStatus(listName, { StatusService::CANCELLED }));
 
-        std::string archivedCount = " 🚀 Archived: " + std::to_string(listItemService.count(listNameArchive));
+        std::string archivedCount = " 🚀 Archived: " + std::to_string(listItemService.count(listNameArchive)) + " ";
 
         std::string cancelledArchivedCount =
-            "  🧱 Cancelled: " +
-            std::to_string(listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED }));
+            buildStatusCount(StatusService::CANCELLED,
+                             "Cancelled",
+                             listItemService.countWithStatus(listNameArchive, { StatusService::CANCELLED }));
 
         std::string majorCount =
             StringHelpers::colorize(" " + priorityIcon(PriorityService::MAJOR) + " ",

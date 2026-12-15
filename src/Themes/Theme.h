@@ -64,6 +64,8 @@ class Theme
     // Icon and terminal color of a priority, as PriorityService defines them: the stats lines match the rows
     std::string priorityIcon(int priorityId);
     std::string priorityColor(int priorityId);
+    // " <status icon> Label: count ", the icon in the status color, as in the list rows
+    std::string buildStatusCount(int statusId, const std::string& label, int count);
     std::string buildShortStatsCounts(const ListCountSummary& summary);
     // Widens the ID column for archived / deleted (5-char) ids; the TITLE column shrinks accordingly
     void fitIdColumn(const std::vector<ListItemEntity>& listItems);

@@ -1,4 +1,5 @@
 #include "../../../List/ListItems/StatusEntity.h"
+#include "../../../Helpers/StringHelpers.h"
 #include "../../../List/ListItems/StatusService.h"
 #include <catch2/catch_test_macros.hpp>
 
@@ -103,6 +104,20 @@ TEST_CASE("StatusEntityTest", "[StatusEntity]")
         REQUIRE(vectorResult[7] == "true");
         REQUIRE(vectorResult[8] == "false");
         REQUIRE(vectorResult[9] == "false");
+    }
+
+    SECTION("every status icon is a single-column symbol (no emoji): the status column stays aligned")
+    {
+        StatusService statusService;
+        for (const int id : { StatusService::QUEUED,
+                              StatusService::STARTED,
+                              StatusService::TRIAGED,
+                              StatusService::PAUSED,
+                              StatusService::BLOCKED,
+                              StatusService::COMPLETED,
+                              StatusService::CANCELLED }) {
+            REQUIRE(StringHelpers::displayWidth(*statusService.find(id).getIcon()) == 1);
+        }
     }
 
     SECTION("former status names are no longer accepted (data migrated by scripts/migrate-names.py)")

@@ -203,9 +203,9 @@ Items can be grouped under a parent item (one level: a child cannot have childre
 Children are shown right under their parent:
 
 ```
- bofp  ▲  List of tasks per service                  📥 queued   Mon 29 Jun at 13:21
- ehtu  ▲  ├─ system to follow the computers updates  📥 queued   Yesterday at 16:40
- kpzr  ▲  └─ inventory script                        📥 queued   Yesterday at 16:41
+ bofp  ▲  List of tasks per service                  ○ queued    Mon 29 Jun at 13:21
+ ehtu  ▲  ├─ system to follow the computers updates  ○ queued    Yesterday at 16:40
+ kpzr  ▲  └─ inventory script                        ○ queued    Yesterday at 16:41
 ```
 
 | Command                     | Description                                                                |
