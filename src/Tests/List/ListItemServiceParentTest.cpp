@@ -402,6 +402,16 @@ TEST_CASE("ListItemServiceParentTest", "[ListItemService]")
         REQUIRE(idsOf(tempListName) == std::vector<std::string>{ "bbbb" });
     }
 
+    SECTION("get / find fill in the description line count (0 without description)")
+    {
+        writeDescription("aaaa", tempListName, "one\ntwo\nthree\n");
+        for (const ListItemEntity& item : listItemService.get(tempListName)) {
+            REQUIRE(item.getDescriptionLines() == (*item.getId() == "aaaa" ? 3 : 0));
+        }
+        REQUIRE(listItemService.find("aaaa", tempListName).getDescriptionLines() == 3);
+        REQUIRE(listItemService.find("bbbb", tempListName).getDescriptionLines() == 0);
+    }
+
     // ---- only completed / cancelled items in the archive -------------------------
 
     SECTION("archive refuses an open item, or a closed parent with an open child")

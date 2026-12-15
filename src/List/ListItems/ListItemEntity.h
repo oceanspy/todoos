@@ -21,6 +21,8 @@ class ListItemEntity
     [[nodiscard]] const PriorityEntity* priority() const;
     [[nodiscard]] const StatusEntity* status() const;
     [[nodiscard]] const bool* hasDescription() const;
+    // Number of lines of the description (0 without one)
+    [[nodiscard]] int getDescriptionLines() const;
     [[nodiscard]] const time_t* getDueAt() const;
     [[nodiscard]] const time_t* getClosedAt() const;
     [[nodiscard]] const time_t* getCreatedAt() const;
@@ -32,6 +34,7 @@ class ListItemEntity
     void setPriority(const PriorityEntity& priorityEntity);
     void setStatus(const StatusEntity& statusEntity);
     void setHasDescription(const bool& description);
+    void setDescriptionLines(int lines);
     void setDueAt(time_t dueAtDate);
     void setClosedAt(time_t closedAtDate);
     void setCreatedAt(time_t createdAt);
@@ -59,6 +62,7 @@ class ListItemEntity
     std::string parentId;
     int position = 0;
     bool descriptionExists = false;
+    int descriptionLines = 0;
     ListName listName;
     std::string value;
     PriorityEntity priorityEntity;

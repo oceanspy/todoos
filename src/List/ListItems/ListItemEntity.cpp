@@ -145,6 +145,18 @@ ListItemEntity::setHasDescription(const bool& hasDescription)
     this->descriptionExists = hasDescription;
 }
 
+int
+ListItemEntity::getDescriptionLines() const
+{
+    return descriptionLines;
+}
+
+void
+ListItemEntity::setDescriptionLines(int lines)
+{
+    this->descriptionLines = lines;
+}
+
 void
 ListItemEntity::setDueAt(time_t dueAtDate)
 {

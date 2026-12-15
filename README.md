@@ -252,8 +252,9 @@ The former names (`low` · `medium` · `high` · `urgent`) are still accepted.
 | `major`    | `▲`  | `△`                | yellow             |
 | `critical` | `▣`  | `▢`                | white (text color) |
 
-An item with a description shows the hollow icon, and a mark in the color of its title: `✎ desc.` before
-the status on wide terminals (more than 120 columns), `✎` at the end of the first line otherwise. The mark
+An item with a description shows the hollow icon, and a mark in the color of its title: the icon and the
+description's line count (`12 ln ✎`, then `1k ln`…`99k ln`, `+99k ln`, right-aligned) before the status on wide terminals
+(more than 120 columns), `✎` at the end of the first line otherwise. The mark
 takes no room in a list without described items. Its icon is set by `descriptionIcon` in the config.
 
 ## Deadline

@@ -15,7 +15,7 @@
   The title of an item up to `normal` is soft gray, unless its status gives it a color (started, paused…).
   The stats lines use the same icons and colors as the rows.
 - Items with a description show the hollow icon (`✧ ▹ ◇ △ ▢`) and a mark in the color of their title:
-  `✎ desc.` before the status on wide terminals, `✎` at the end of the first line on narrow ones. The mark
+  `12 ln ✎` (the description's line count, right-aligned before the icon; `1k ln`…`99k ln`, `+99k ln`) before the status on wide terminals, `✎` at the end of the first line on narrow ones. The mark
   takes no room when no item of the list has a description. New config key `descriptionIcon` for its icon
   (default `✎`, shown by any font; e.g. `󰈙` with a Nerd Font). Replaces the former `⇱` icon.
 - Completed items are shown in italic, cancelled items struck through.

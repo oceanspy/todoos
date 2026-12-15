@@ -1,4 +1,5 @@
 #include "DescriptionRepository.h"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -22,6 +23,24 @@ DescriptionRepository::getFilePath(const std::string& itemId, const ListName& li
     std::string safeList = std::filesystem::path(listName.getName()).filename().string();
     std::string safeId = std::filesystem::path(itemId).filename().string();
     return descriptionsDirPath / safeList / (safeId + ".md");
+}
+
+int
+DescriptionRepository::countLines(const std::string& itemId, const ListName& listName)
+{
+    std::ifstream file(getFilePath(itemId, listName), std::ios::binary);
+    if (!file) {
+        return 0;
+    }
+    int lines = 0;
+    char last = '\n';
+    char buffer[8192];
+    while (file.read(buffer, sizeof(buffer)) || file.gcount() > 0) {
+        const std::streamsize count = file.gcount();
+        lines += static_cast<int>(std::count(buffer, buffer + count, '\n'));
+        last = buffer[count - 1];
+    }
+    return last == '\n' ? lines : lines + 1;
 }
 
 bool

@@ -323,13 +323,13 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(result == std::string(Theme::DESCRIPTION_LENGTH, ' '));
     }
 
-    SECTION("buildDescriptionMark — '<mark> desc.' in the title color after a gap")
+    SECTION("buildDescriptionMark — '<n>ln <mark>' in the title color after a gap")
     {
         ListItemEntity item = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
         item.setHasDescription(true);
         std::string result = theme.buildDescriptionMark(item);
 
-        REQUIRE(result.starts_with("   " + theme.titleColor(item) + Theme::DESCRIPTION_MARK + " desc."));
+        REQUIRE(result.starts_with("     " + theme.titleColor(item) + "0 ln " + Theme::DESCRIPTION_MARK));
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::DESCRIPTION_LENGTH);
     }
 
@@ -339,7 +339,38 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         item.setHasDescription(true);
         std::string result = theme.buildDescriptionMark(item);
 
-        REQUIRE(result.find(std::string(LIGHT_YELLOW) + Theme::DESCRIPTION_MARK + " desc.") != std::string::npos);
+        REQUIRE(result.find(std::string(LIGHT_YELLOW) + "0 ln " + Theme::DESCRIPTION_MARK) != std::string::npos);
+    }
+
+    SECTION("formatLineCount — nln, then 1k-9k, 10k-99k, +99k; never wider than 7 cells")
+    {
+        REQUIRE(Theme::formatLineCount(0) == "0 ln");
+        REQUIRE(Theme::formatLineCount(42) == "42 ln");
+        REQUIRE(Theme::formatLineCount(999) == "999 ln");
+        REQUIRE(Theme::formatLineCount(1000) == "1k ln");
+        REQUIRE(Theme::formatLineCount(9999) == "9k ln");
+        REQUIRE(Theme::formatLineCount(10000) == "10k ln");
+        REQUIRE(Theme::formatLineCount(99999) == "99k ln");
+        REQUIRE(Theme::formatLineCount(100000) == "+99k ln");
+        for (const int lines : { 0, 999, 9999, 99999, 100000, 5000000 }) {
+            REQUIRE(StringHelpers::displayWidth(Theme::formatLineCount(lines)) <= 7);
+        }
+    }
+
+    SECTION("buildDescriptionMark — shows the description line count; the column keeps its width")
+    {
+        ListItemEntity item = buildOpenItem("aaaa", "test value", "major", "queued", listName);
+        item.setHasDescription(true);
+        for (const int lines : { 3, 128, 100000 }) {
+            item.setDescriptionLines(lines);
+            const std::string result = theme.buildDescriptionMark(item);
+            // Right-aligned before the icon: "      3 ln <mark>", "    128 ln <mark>", "  +99k ln <mark>"
+            const std::string count = Theme::formatLineCount(lines);
+            const std::string padding(2 + Theme::LINE_COUNT_LENGTH - count.size(), ' ');
+            REQUIRE(StringHelpers::stripBashCodes(result) ==
+                    padding + count + " " + Theme::DESCRIPTION_MARK + "  "); // 2 cells before the status
+            REQUIRE(static_cast<int>(StringHelpers::displayWidth(result)) == Theme::DESCRIPTION_LENGTH);
+        }
     }
 
     SECTION("buildDescriptionMark — takes the title style: italic when triaged, struck through when cancelled")
@@ -347,13 +378,15 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         ListItemEntity triaged = buildOpenItem("aaaa", "test value", "major", "triaged", listName);
         triaged.setHasDescription(true);
         std::string triagedMark = theme.buildDescriptionMark(triaged);
-        REQUIRE(triagedMark.find(std::string(ITALIC) + theme.titleColor(triaged) + Theme::DESCRIPTION_MARK +
-                                 " desc.") != std::string::npos);
+        REQUIRE(triagedMark.find(std::string(ITALIC) + theme.titleColor(triaged) + "0 ln " + Theme::DESCRIPTION_MARK) !=
+                std::string::npos);
         REQUIRE(static_cast<int>(StringHelpers::displayWidth(triagedMark)) == Theme::DESCRIPTION_LENGTH);
 
         ListItemEntity cancelled = buildOpenItem("bbbb", "test value", "major", "cancelled", listName);
         cancelled.setHasDescription(true);
         REQUIRE(theme.buildDescriptionMark(cancelled).find(std::string(STRIKETHROUGH)) != std::string::npos);
+        // The strikethrough starts at the count, not on the padding before it
+        REQUIRE(theme.buildDescriptionMark(cancelled).starts_with("     " + std::string(STRIKETHROUGH)));
 
         Default narrowTheme(ioService, listService, listItemService, 80, 80);
         REQUIRE(narrowTheme.buildDescriptionMark(triaged).find(std::string(ITALIC)) != std::string::npos);
@@ -365,7 +398,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         item.setHasDescription(true);
         std::string result = theme.buildDescriptionMark(item);
 
-        REQUIRE(result.find(std::string(GRAY) + Theme::DESCRIPTION_MARK + " desc.") != std::string::npos);
+        REQUIRE(result.find(std::string(GRAY) + "0 ln " + Theme::DESCRIPTION_MARK) != std::string::npos);
         REQUIRE(static_cast<int>(StringHelpers::countCharsWithoutBashCodes(result)) == Theme::DESCRIPTION_LENGTH);
     }
 
@@ -1005,7 +1038,7 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
                 static_cast<int>(StringHelpers::countCharsWithoutBashCodes(plainRow[0])) +
                     Theme::NARROW_DESCRIPTION_LENGTH);
         // No wide-terminal label
-        REQUIRE(shortRow[0].find("desc.") == std::string::npos);
+        REQUIRE(shortRow[0].find(" ln") == std::string::npos);
     }
 
     SECTION("narrow child row: the mark lines up with the top-level rows' mark, on the first line only")
@@ -1055,12 +1088,12 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
             visibleLines(atNarrow.printListRow(described("aaaa", veryLongValue), true));
         REQUIRE(narrowRow.size() >= 2);
         REQUIRE(narrowRow[0].find(Theme::DESCRIPTION_MARK) != std::string::npos);
-        REQUIRE(narrowRow[0].find("desc.") == std::string::npos);
+        REQUIRE(narrowRow[0].find(" ln") == std::string::npos);
         REQUIRE(widestLine(narrowRow) <= 120);
 
         std::vector<std::string> wideRow = visibleLines(atWide.printListRow(described("aaaa", veryLongValue), true));
         REQUIRE(wideRow.size() >= 2);
-        REQUIRE(wideRow.back().find(std::string(Theme::DESCRIPTION_MARK) + " desc.") != std::string::npos);
+        REQUIRE(wideRow.back().find("0 ln " + std::string(Theme::DESCRIPTION_MARK)) != std::string::npos);
         REQUIRE(wideRow[0].find(Theme::DESCRIPTION_MARK) == std::string::npos);
         REQUIRE(widestLine(wideRow) <= 121);
     }
@@ -1140,7 +1173,7 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
             REQUIRE(widestLine(childRow) <= width - margin);
             if (Theme::isWide(width)) {
                 // Status line: the label and the status start at the same column as on a plain row
-                REQUIRE(displayColumnOf(emojiRow.back(), "desc.") == displayColumnOf(asciiRow.back(), "desc."));
+                REQUIRE(displayColumnOf(emojiRow.back(), "0 ln") == displayColumnOf(asciiRow.back(), "0 ln"));
                 REQUIRE(displayColumnOf(emojiRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
                 REQUIRE(displayColumnOf(childRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
             } else {

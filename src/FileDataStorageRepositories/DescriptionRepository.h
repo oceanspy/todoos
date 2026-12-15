@@ -11,6 +11,8 @@ class DescriptionRepository
     explicit DescriptionRepository(std::filesystem::path descriptionsDirPath);
 
     bool exists(const std::string& itemId, const ListName& listName);
+    // Lines of the description file: a last line without a trailing newline counts too (0 when missing)
+    int countLines(const std::string& itemId, const ListName& listName);
     std::string load(const std::string& itemId, const ListName& listName);
     std::vector<std::string> getIds(const ListName& listName);
     void remove(const std::string& itemId, const ListName& listName);

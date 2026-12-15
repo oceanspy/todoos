@@ -36,6 +36,8 @@ ListItemService::get(ListName& listName)
         }
 
         listItem.setHasDescription(hasDescription);
+        listItem.setDescriptionLines(hasDescription ? descriptionRepository.countLines(*listItem.getId(), listName)
+                                                    : 0);
     }
 
     return sort(listItems);
@@ -46,6 +48,7 @@ ListItemService::find(const std::string& id, ListName& listName)
 {
     ListItemEntity listItem = listItemRepository.find(id, listName);
     listItem.setHasDescription(descriptionRepository.exists(id, listName));
+    listItem.setDescriptionLines(*listItem.hasDescription() ? descriptionRepository.countLines(id, listName) : 0);
 
     return listItem;
 }

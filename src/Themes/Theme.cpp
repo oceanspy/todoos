@@ -197,6 +197,18 @@ Theme::titleColor(const ListItemEntity& listItemEntity)
 }
 
 std::string
+Theme::formatLineCount(int lines)
+{
+    if (lines >= 100000) {
+        return "+99k ln";
+    }
+    if (lines >= 1000) {
+        return std::to_string(lines / 1000) + "k ln";
+    }
+    return std::to_string(lines) + " ln";
+}
+
+std::string
 Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
 {
     // No row of the list has a description: no column at all
@@ -217,7 +229,11 @@ Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
     if (!*listItemEntity.hasDescription()) {
         return StringHelpers::adjustStringLength("", descriptionColumnLength);
     }
-    return StringHelpers::adjustStringLength("   " + styled(descriptionMark + " desc."), descriptionColumnLength);
+    // The count is right-aligned before the icon: "   57 ln <mark>", "  157 ln <mark>", "   1k ln <mark>"
+    const std::string count = formatLineCount(listItemEntity.getDescriptionLines());
+    // The padding stays outside the style, so a strikethrough does not run over it
+    const std::string padding = std::string(2 + LINE_COUNT_LENGTH - count.size(), ' ');
+    return StringHelpers::adjustStringLength(padding + styled(count + " " + descriptionMark), descriptionColumnLength);
 }
 
 std::string

@@ -18,13 +18,15 @@ class Theme
 {
   public:
     static const int PRIORITY_LENGTH = 4;
-    // Column before the status: "   <mark> desc.  " for an item that has a description, blank otherwise
-    static const int DESCRIPTION_LENGTH = 12;
+    // Column before the status: "    12 ln <mark>  " for an item that has a description, blank otherwise
+    static const int DESCRIPTION_LENGTH = 13;
     // Narrow terminals: "  <mark> " at the end of the first line of a described item
     static const int NARROW_DESCRIPTION_LENGTH = 4;
     // Default description icon, shown by any font; `descriptionIcon` in the config replaces it (e.g. a Nerd Font icon)
     static constexpr const char* DESCRIPTION_MARK = "✎";
-    // Above this row length, rows show the status and date columns and the "<mark> desc." column
+    // Cells of the line count, right-aligned before the description icon (the longest, "+99k ln", fills them)
+    static constexpr int LINE_COUNT_LENGTH = 7;
+    // Above this row length, rows show the status and date columns and the "12 ln <mark>" column
     static const int WIDE_BREAKPOINT = 120;
     // Wide rows keep their last column free
     static const int WIDE_ROW_MARGIN = 1;
@@ -53,6 +55,8 @@ class Theme
     std::string buildDesc(const ListItemEntity& listItemEntity);
     std::string buildValue(const ListItemEntity& listItemEntity, const int leftOffset);
     std::string buildDescriptionMark(const ListItemEntity& listItemEntity);
+    // Line count of a description, at most 7 cells: "42 ln", "1k ln" (1,000-9,999), "99k ln", "+99k ln" (100,000+)
+    static std::string formatLineCount(int lines);
     // Color of the title text: the status color, soft gray for a low priority item (up to normal) whose
     // status has no color of its own
     std::string titleColor(const ListItemEntity& listItemEntity);
@@ -109,7 +113,7 @@ class Theme
     std::string childConnector;
     static const int CHILD_CONNECTOR_LENGTH = 3;
     int idColumnExtraLength() const { return idColumnLength - ID_LENGTH; }
-    // Description mark: "   <mark> desc.  " column on wide terminals, "  <mark> " at the end of the first line
+    // Description mark: "    12 ln <mark>  " column on wide terminals, "  <mark> " at the end of the first line
     // otherwise. descriptionColumnLength is 0 when no row has a description
     bool wideDescription = false;
     std::string descriptionMark = DESCRIPTION_MARK;

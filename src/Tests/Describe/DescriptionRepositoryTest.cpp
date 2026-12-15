@@ -33,6 +33,25 @@ TEST_CASE("DescriptionRepository", "[Describe][DescriptionRepository]")
         REQUIRE(path.parent_path().parent_path().filename() == "descriptions");
     }
 
+    SECTION("countLines: lines of the file, a last line without newline counts, 0 when missing")
+    {
+        REQUIRE(descriptionRepository.countLines("aaaa", listName) == 0);
+        std::filesystem::path path = descriptionRepository.getFilePath("aaaa", listName);
+        std::filesystem::create_directories(path.parent_path());
+        std::ofstream(path) << "first\nsecond\n\nfourth\n";
+        REQUIRE(descriptionRepository.countLines("aaaa", listName) == 4);
+        std::ofstream(path) << "one\ntwo";
+        REQUIRE(descriptionRepository.countLines("aaaa", listName) == 2);
+        std::ofstream(path) << "";
+        REQUIRE(descriptionRepository.countLines("aaaa", listName) == 0);
+        std::string big;
+        for (int i = 0; i < 20000; i++) {
+            big += "a line longer than nothing\n";
+        }
+        std::ofstream(path) << big;
+        REQUIRE(descriptionRepository.countLines("aaaa", listName) == 20000);
+    }
+
     SECTION("exists returns false when file does not exist")
     {
         REQUIRE_FALSE(descriptionRepository.exists("aaaa", listName));
