@@ -177,7 +177,6 @@ TEST_CASE("ListAction action", "[ListAction]")
 
     SECTION("remove — without force keeps a backup of the list files")
     {
-        Command command("list", { "remove", "tempList2Name" }, {}, "list remove tempList2Name");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
@@ -202,7 +201,6 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with force deletes the list files without backup")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
-        Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
@@ -227,7 +225,6 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with force removes the list from the list of lists")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
-        Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
@@ -250,7 +247,6 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with force on the used list switches back to the default list")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
-        Command command("list", { "remove", "tempListName" }, forceOpt, "list remove --force tempListName");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
@@ -274,7 +270,6 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with force on another list keeps the used list")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
-        Command command("list", { "remove", "tempList2Name" }, forceOpt, "list remove --force tempList2Name");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
@@ -295,7 +290,6 @@ TEST_CASE("ListAction action", "[ListAction]")
     SECTION("remove — with force on an unknown list changes nothing")
     {
         std::map<std::string, std::string> forceOpt = { { "force", "" } };
-        Command command("list", { "remove", "unknownList" }, forceOpt, "list remove --force unknownList");
         ConfigService configService(ioService, init, configRepository, cacheRepository);
         std::unique_ptr<DataSerializerInterface> listStoragePtr = std::make_unique<JsonSerializer>(ioService);
         ListRepository listRepository(configService, listStoragePtr.get());
