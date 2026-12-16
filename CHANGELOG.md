@@ -1,5 +1,14 @@
 # ToDoOs
 ## Unreleased
+- Item types: `default`, `feature`, `bug`, `quick`, `chore`, `external` (only these). `set {type} --to {ids}` sets the type (`--to` is
+  required), `add … -T/--type {type}` gives it at creation, and `edit`, `append`, `prepend` take `-T` too. A gray line `│` runs down from the
+  separator (`┌───`), in its own column before the ids (titles are one column narrower); a typed item thickens
+  it (`┃`, in the type color, gray once closed) and shows its name in italic right after its title (`· Feature`).
+  A type has a slug (`feature`, used in commands) and a name (`Feature`, shown).
+- **Breaking:** rows have a new `type` column, before the status (`… ,PRIORITY,TYPE,STATUS, …`, 10 columns).
+  todoos refuses to run on lists without it: run `scripts/migrate-type.py` once (`--dry-run` to preview), it
+  sets `default` on every item of every list, archive and delete list (backup kept). With a synced setup, migrate
+  on one machine, let it sync, then upgrade the others: an older todoos can't read the new rows.
 - Only completed or cancelled items go to the archive. `archive {ids}` now completes the item before archiving
   it (a cancelled item stays cancelled); a parent needs `-a`, which completes its open children too. `clean {ids}`
   archives the listed completed / cancelled items; without ids, `clean` still cleans the whole list. `empty`

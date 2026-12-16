@@ -52,6 +52,18 @@ AddItemAction::execute(Command& command, ListName& listName)
         }
     }
 
+    // --type {type}: only a defined type is accepted
+    std::string typeSlug = TypeService::DEFAULT_SLUG;
+    if (command.hasOption("type")) {
+        typeSlug = command.getOption("type");
+        if (!listItemService.type().isSlugValid(typeSlug)) {
+            ioService.br();
+            ioService.error("Invalid type. Available types: " + listItemService.type().getSlugsAsString());
+            ioService.br();
+            return id;
+        }
+    }
+
     // --to {id}: the new item is a child of that item
     const std::string parentId = command.hasOption("to") ? command.getOption("to") : "";
     // --id {id}: used when free, a generated id otherwise
@@ -88,7 +100,8 @@ AddItemAction::execute(Command& command, ListName& listName)
                                  status,
                                  dueAt,
                                  parentId,
-                                 requestedId);
+                                 requestedId,
+                                 typeSlug);
     } catch (std::exception& e) {
         ioService.br();
         ioService.error("Item could not be added.");

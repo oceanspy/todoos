@@ -86,6 +86,18 @@ ListItemEntity::getUpdatedAt() const
     return &updatedAt;
 }
 
+const std::string&
+ListItemEntity::getTypeSlug() const
+{
+    return typeSlug;
+}
+
+void
+ListItemEntity::setTypeSlug(const std::string& slug)
+{
+    typeSlug = slug;
+}
+
 void
 ListItemEntity::setId(std::string idStr)
 {
@@ -239,11 +251,17 @@ ListItemEntity::setFromVector(PriorityService& priorityService,
     listItemEntity.setParentId(item[1]);
     listItemEntity.setValue(item[2]);
     listItemEntity.setPriority(priorityService.getPriorityFromName(item[3]));
-    listItemEntity.setStatus(statusService.getStatusFromName(item[4]));
-    listItemEntity.setDueAt(std::stoi(item[5]));
-    listItemEntity.setClosedAt(std::stoi(item[6]));
-    listItemEntity.setCreatedAt(std::stoi(item[7]));
-    listItemEntity.setUpdatedAt(std::stoi(item[8]));
+    // Only a defined type is read: an unknown one makes the row invalid
+    static const TypeService typeService;
+    if (!typeService.isSlugValid(item[4])) {
+        throw std::invalid_argument("Invalid item: unknown type " + item[4]);
+    }
+    listItemEntity.setTypeSlug(item[4]);
+    listItemEntity.setStatus(statusService.getStatusFromName(item[5]));
+    listItemEntity.setDueAt(std::stoi(item[6]));
+    listItemEntity.setClosedAt(std::stoi(item[7]));
+    listItemEntity.setCreatedAt(std::stoi(item[8]));
+    listItemEntity.setUpdatedAt(std::stoi(item[9]));
     return listItemEntity;
 }
 
@@ -254,6 +272,7 @@ ListItemEntity::makeVector(const ListItemEntity& listItemEntity)
              *listItemEntity.getParentId(),
              *listItemEntity.getValue(),
              *(*listItemEntity.priority()).getName(),
+             listItemEntity.getTypeSlug(),
              *(*listItemEntity.status()).getCommandName(),
              std::to_string(*listItemEntity.getDueAt()),
              std::to_string(*listItemEntity.getClosedAt()),

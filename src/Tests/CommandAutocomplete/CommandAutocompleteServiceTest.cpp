@@ -2190,6 +2190,29 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
         REQUIRE(completionOf(Command("__complete", { "add", "- foo bar" }, {}, "__complete add - foo bar")).empty());
     }
 
+    SECTION("Autocomplete: set suggests the types, then nothing until --to, which suggests the ids")
+    {
+        const std::string types = "default feature bug quick chore external \n";
+        REQUIRE(completionOf(Command("__complete", { "set" }, {}, "__complete set")) == types);
+        REQUIRE(completionOf(Command("__complete", { "set", "fea" }, {}, "__complete set fea")) == types);
+        // after the type: --to is still to type, no id
+        REQUIRE(completionOf(Command("__complete", { "set", "feature" }, {}, "__complete set feature")).empty());
+        REQUIRE(completionOf(Command("__complete", { "set", "feature", "aaaa" }, {}, "__complete set feature aaaa"))
+                    .empty());
+
+        const std::string ids =
+            completionOf(Command("__complete", { "set", "feature" }, { { "to", "" } }, "__complete set feature --to"));
+        REQUIRE_FALSE(ids.empty());
+        REQUIRE(ids.find("feature") == std::string::npos);
+
+        // --to {id} given: the other ids follow
+        const std::string firstId = ids.substr(0, ids.find_first_of(" \n"));
+        REQUIRE(
+            completionOf(Command(
+                "__complete", { "set", "feature" }, { { "to", firstId } }, "__complete set feature --to " + firstId)) ==
+            ids);
+    }
+
     // ---- list rules ------------------------------------------------------------------------
 
     SECTION("Autocomplete: use --when suggests the rule types until one is typed")

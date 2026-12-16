@@ -102,6 +102,7 @@ std::string
 Default::printListTitleRow()
 {
     std::string line = "";
+    line += StringHelpers::adjustStringLength("", TYPE_LINE_LENGTH);
     line += StringHelpers::adjustStringLength(" ID", idColumnLength);
     line += StringHelpers::adjustStringLength("", PRIORITY_LENGTH);
     line += StringHelpers::adjustStringLength("TITLE", consoleRowLength - idColumnExtraLength());
@@ -118,6 +119,7 @@ Default::printListRow(const ListItemEntity& listItemEntity, bool hideListNameInL
     int listNameLeftOffset = 0;
     std::string line = "";
 
+    line += buildTypeLine(listItemEntity);
     line += buildId(listItemEntity);
     line += buildPriority(listItemEntity);
     if (!hideListNameInLine) {

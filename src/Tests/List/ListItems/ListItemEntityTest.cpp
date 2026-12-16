@@ -157,7 +157,7 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         entity.setParentId("");
         REQUIRE_FALSE(entity.hasParent());
 
-        std::vector<std::string> row = { "efgh", "abcd", "child", "normal", "queued", "0", "0", "10", "20" };
+        std::vector<std::string> row = { "efgh", "abcd", "child", "normal", "default", "queued", "0", "0", "10", "20" };
         ListItemEntity fromRow = ListItemEntity::setFromVector(priorityService, statusService, row, listName);
         REQUIRE(*fromRow.getId() == "efgh");
         REQUIRE(*fromRow.getParentId() == "abcd");
@@ -166,10 +166,32 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         REQUIRE(ListItemEntity::makeVector(fromRow) == row);
     }
 
-    SECTION("setFromVector refuses rows that do not have the 9-column layout")
+    SECTION("type: default by default, stored before the status")
     {
-        std::vector<std::string> legacyRow = { "efgh", "child", "normal", "queued", "0", "0", "10", "20" };
-        REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, legacyRow, listName),
+        ListItemEntity listItemEntity(listName);
+        REQUIRE(listItemEntity.getTypeSlug() == TypeService::DEFAULT_SLUG);
+
+        std::vector<std::string> row = { "efgh", "", "typed", "normal", "bug", "queued", "0", "0", "10", "20" };
+        ListItemEntity fromRow = ListItemEntity::setFromVector(priorityService, statusService, row, listName);
+        REQUIRE(fromRow.getTypeSlug() == "bug");
+        REQUIRE(*(*fromRow.status()).getCommandName() == "queued");
+        REQUIRE(ListItemEntity::makeVector(fromRow) == row);
+    }
+
+    SECTION("setFromVector refuses an unknown type")
+    {
+        std::vector<std::string> row = { "efgh", "", "typed", "normal", "Bug", "queued", "0", "0", "10", "20" };
+        REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, row, listName),
+                          std::invalid_argument);
+    }
+
+    SECTION("setFromVector refuses rows that do not have the 10-column layout")
+    {
+        std::vector<std::string> withoutParentId = { "efgh", "child", "normal", "queued", "0", "0", "10", "20" };
+        REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, withoutParentId, listName),
+                          std::invalid_argument);
+        std::vector<std::string> withoutType = { "efgh", "", "child", "normal", "queued", "0", "0", "10", "20" };
+        REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, withoutType, listName),
                           std::invalid_argument);
     }
 }

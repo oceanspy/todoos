@@ -24,6 +24,8 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../List/ListItemId.cpp
         ../List/ListItems/PriorityEntity.cpp
         ../List/ListItems/StatusEntity.cpp
+        ../List/ListItems/TypeEntity.cpp
+        ../List/ListItems/TypeService.cpp
         ../Serializers/ConfSerializer.cpp
         ../Serializers/JsonSerializer.cpp
         ../Serializers/CsvSerializer.cpp
@@ -101,6 +103,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         Events/EventTest.cpp
         List/ListItems/StatusEntityTest.cpp
         List/ListItems/PriorityEntityTest.cpp
+        List/ListItems/TypeServiceTest.cpp
         Helpers/TerminalStyleTest.cpp
         Exception/ListNotFoundExceptionTest.cpp
         Config/ConfigServiceTest.cpp
@@ -117,6 +120,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../Actions/StatusAction/EditStatusAction.cpp
         ../Actions/StatusAction/SetStatusAction.cpp
         ../Actions/PriorityAction/PriorityAction.cpp
+        ../Actions/TypeAction/SetTypeAction.cpp
         ../Actions/ListItemAction/AddItemAction.cpp
         ../Actions/ListItemAction/AppendItemAction.cpp
         ../Actions/ListItemAction/DeadlineItemAction.cpp
@@ -152,6 +156,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../UseCase/DeadlineItemUseCase.cpp
         ../UseCase/FindUseCase.cpp
         ../UseCase/PriorityUseCase.cpp
+        ../UseCase/SetTypeUseCase.cpp
         ../UseCase/ResetUseCase.cpp
         ../UseCase/StatusUseCase.cpp
         ../UseCase/RemoveUseCase.cpp

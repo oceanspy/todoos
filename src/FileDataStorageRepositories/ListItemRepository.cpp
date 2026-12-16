@@ -33,7 +33,8 @@ ListItemRepository::get(ListName& listName)
                 listItems.push_back(ListItemEntity::setFromVector(priorityService, statusService, item, listName));
             } catch (std::exception& e) {
                 std::string invalidValue = StringHelpers::colorize("Invalid item -- please check storage", RED);
-                std::vector<std::string> invalidItem = { "xxxx", "", invalidValue, "0", "0", "0", "0", "0", "0" };
+                std::vector<std::string> invalidItem = { "xxxx", "",  invalidValue, "0", TypeService::DEFAULT_SLUG,
+                                                         "0",    "0", "0",          "0", "0" };
                 listItems.push_back(
                     ListItemEntity::setFromVector(priorityService, statusService, invalidItem, listName));
             }
@@ -57,11 +58,11 @@ ListItemRepository::find(const std::string& id, ListName& listName)
 }
 
 bool
-ListItemRepository::hasLegacyRows(ListName& listName)
+ListItemRepository::hasRowsOfSize(ListName& listName, size_t rowSize)
 {
     fileDataService->load(getFilePath(listName));
     for (const std::vector<std::string>& row : fileDataService->read(0)) {
-        if (row.size() == ListItemEntity::ROW_SIZE - 1) {
+        if (row.size() == rowSize) {
             return true;
         }
     }

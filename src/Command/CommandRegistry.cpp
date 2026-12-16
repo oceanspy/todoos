@@ -21,10 +21,10 @@ CommandRegistry::CommandRegistry()
 void
 CommandRegistry::make()
 {
-    commandIds = { SHOW,   ADD,      EDIT,     APPEND, PREPEND, FIND,    PRIORITY, INCREASE,  DECREASE,
-                   STATUS, QUEUE,    START,    PAUSE,  TRIAGE,  BLOCKED, COMPLETE, CANCEL,    RESET,
-                   REMOVE, ARCHIVE,  RESTORE,  MOVE,   COPY,    EMPTY,   CLEAN,    DUPLICATE, ATTACH,
-                   DETACH, REASSIGN, DEADLINE, LIST,   USE,     STATS,   DESCRIBE, COMMANDS };
+    commandIds = { SHOW,   ADD,    EDIT,     APPEND,   PREPEND, FIND,   PRIORITY, INCREASE, DECREASE,
+                   SET,    STATUS, QUEUE,    START,    PAUSE,   TRIAGE, BLOCKED,  COMPLETE, CANCEL,
+                   RESET,  REMOVE, ARCHIVE,  RESTORE,  MOVE,    COPY,   EMPTY,    CLEAN,    DUPLICATE,
+                   ATTACH, DETACH, REASSIGN, DEADLINE, LIST,    USE,    STATS,    DESCRIBE, COMMANDS };
 
     // loop to commandIds to get the command name
     for (int commandId : commandIds) {
@@ -60,6 +60,9 @@ CommandRegistry::make()
                 break;
             case DECREASE:
                 commands[commandId].name = "decrease";
+                break;
+            case SET:
+                commands[commandId].name = "set";
                 break;
             case STATUS:
                 commands[commandId].name = "status";
@@ -254,7 +257,7 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
         } else if (option.first == "to") {
             const std::string name = CommandShortcut::getCommandName(command.getName());
             if (name == "move" || name == "copy" || name == "add" || name == "attach" || name == "reassign" ||
-                name == Command::COMMAND_AUTOCOMPLETE) {
+                name == "set" || name == Command::COMMAND_AUTOCOMPLETE) {
                 return true;
             }
         } else if (option.first == "id") {
@@ -264,6 +267,12 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
             }
         } else if (option.first == "create-attached-from-list") {
             if (CommandShortcut::getCommandName(command.getName()) == "add" ||
+                command.getName() == Command::COMMAND_AUTOCOMPLETE) {
+                return true;
+            }
+        } else if (option.first == "type") {
+            const std::string name = CommandShortcut::getCommandName(command.getName());
+            if (name == "add" || name == "edit" || name == "append" || name == "prepend" ||
                 command.getName() == Command::COMMAND_AUTOCOMPLETE) {
                 return true;
             }

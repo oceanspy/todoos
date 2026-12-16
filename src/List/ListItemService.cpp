@@ -66,10 +66,15 @@ ListItemService::add(ListName& listName,
                      const std::string* status,
                      time_t dueAt,
                      const std::string& parentId,
-                     const std::string& requestedId)
+                     const std::string& requestedId,
+                     const std::string& typeSlug)
 {
     if (itemValue.length() > 255) {
         throw std::invalid_argument("Item value must not exceed 255 characters.");
+    }
+
+    if (!typeService.isSlugValid(typeSlug)) {
+        throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
     }
 
     if (!parentId.empty()) {
@@ -113,6 +118,7 @@ ListItemService::add(ListName& listName,
     listItemEntity.setUpdatedAt(time(nullptr));
     listItemEntity.setDueAt(dueAt);
     listItemEntity.setParentId(parentId);
+    listItemEntity.setTypeSlug(typeSlug);
     listItemRepository.create(listItemEntity, listName);
 
     return id;
@@ -491,9 +497,22 @@ ListItemService::hasLegacyVariantIds(ListName& listName)
 bool
 ListItemService::hasLegacyRowLayout(ListName& listName)
 {
+    return hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_PARENT_ID);
+}
+
+// TEMPORARY (remove once every install is migrated): rows written before the type column
+bool
+ListItemService::hasRowsWithoutType(ListName& listName)
+{
+    return hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_TYPE);
+}
+
+bool
+ListItemService::hasRowsOfSize(ListName& listName, size_t rowSize)
+{
     for (const std::string variant : { "default", "archive", "delete" }) {
         ListName variantListName = ListName::createVariant(listName, variant);
-        if (listItemRepository.hasLegacyRows(variantListName)) {
+        if (listItemRepository.hasRowsOfSize(variantListName, rowSize)) {
             return true;
         }
     }
@@ -565,6 +584,36 @@ ListItemService::setStatus(const std::string& id, ListName& listName, const std:
     }
 
     applyStatus(id, listItemToUpdate, listName, statusService.getStatusFromName(*statusName));
+}
+
+void
+ListItemService::setType(const std::string& id, ListName& listName, const std::string& typeSlug)
+{
+    if (!typeService.isSlugValid(typeSlug)) {
+        throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
+    }
+
+    if (!updateType(id, listName, typeSlug)) {
+        throw std::invalid_argument("Type of: " + id + " already set to " + typeSlug);
+    }
+}
+
+bool
+ListItemService::updateType(const std::string& id, ListName& listName, const std::string& typeSlug)
+{
+    if (!typeService.isSlugValid(typeSlug)) {
+        throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
+    }
+
+    ListItemEntity listItemToUpdate = find(id, listName);
+    if (listItemToUpdate.getTypeSlug() == typeSlug) {
+        return false;
+    }
+
+    listItemToUpdate.setTypeSlug(typeSlug);
+    listItemToUpdate.setUpdatedAt(time(nullptr));
+    listItemRepository.update(id, listName, listItemToUpdate);
+    return true;
 }
 
 std::vector<ListItemEntity>
@@ -894,6 +943,12 @@ StatusService&
 ListItemService::status()
 {
     return statusService;
+}
+
+TypeService&
+ListItemService::type()
+{
+    return typeService;
 }
 
 long

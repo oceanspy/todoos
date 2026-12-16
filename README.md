@@ -71,6 +71,9 @@ todoos add "My new task"
 # Add with priority
 todoos add -p critical "Urgent refactor"
 
+# Add with a type
+todoos add -T bug "Crash on empty list"
+
 # Add with a chosen id (used when free, a generated one otherwise)
 todoos add -i SRV1 "Server inventory"
 
@@ -163,6 +166,8 @@ todoos [flags] [options] <command> [args]
 | `-t/--to {id}`         | Parent item for `add` and `attach` |
 | `-t/--to {newId}`      | New id for `reassign`              |
 | `-i/--id {id}`         | Id of the new item for `add`       |
+| `-T/--type {type}`     | Type for `add`, `edit`, `append`, `prepend` |
+| `-t/--to {ids}`        | Items whose type `set` changes     |
 | `-C/--create-attached-from-list {list}` | `add`: attach one child per open top-level item of `{list}` |
 
 ## Lists
@@ -182,10 +187,10 @@ todoos [flags] [options] <command> [args]
 | Command                 | Description                                     |
 |-------------------------|-------------------------------------------------|
 | `show`                  | Show items (`-p`, `-s`, `-x`, `-A`, `-d`, `-D`) |
-| `add (a) {value}`       | Add item (`-p`, `-s`, `-x`, `-d`, `-i`)         |
-| `edit (e) {id} {value}` | Edit item (`-p`, `-s`, `-x`)                    |
-| `append {id} {value}`   | Append text to item                             |
-| `prepend {id} {value}`  | Prepend text to item                            |
+| `add (a) {value}`       | Add item (`-p`, `-s`, `-x`, `-d`, `-i`, `-T`)   |
+| `edit (e) {id} {value}` | Edit item (`-p`, `-s`, `-x`, `-T`)              |
+| `append {id} {value}`   | Append text to item (`-T`)                      |
+| `prepend {id} {value}`  | Prepend text to item (`-T`)                     |
 | `find (f) {word}`       | Search items (`-A`, `-d`, `-D`)                 |
 | `describe (d) {id}`     | Edit item description in `$EDITOR`              |
 
@@ -256,6 +261,33 @@ An item with a description shows the hollow icon, and a mark in the color of its
 description's line count (`12 ln ✎`, then `1k ln`…`99k ln`, `+99k ln`, right-aligned) before the status on wide terminals
 (more than 120 columns), `✎` at the end of the first line otherwise. The mark
 takes no room in a list without described items. Its icon is set by `descriptionIcon` in the config.
+
+## Type
+
+| Command                  | Description              |
+|--------------------------|--------------------------|
+| `set {type} --to {ids}`  | Set the type of items    |
+
+Types: `default` · `feature` · `bug` · `quick` · `chore` · `external`, only these. New items are `default`,
+unless given `-T/--type`, which `edit`, `append` and `prepend` also take (`todoos e ab12 -T bug` alone changes
+only the type); `set default --to {ids}` removes a type. `quick` is for small things done in a few
+minutes, `chore` for routine upkeep, `external` for items that wait on something outside the list (gray, like
+closed items).
+
+A gray line `│` runs down from the separator (`┌───`), in its own column before the ids. A typed item thickens
+it (`┃`, in the type color) and shows `· {name}` in italic right after its title (`· Feature`); once the item is
+completed or cancelled, both turn gray.
+
+Each type has a slug, typed in commands and kept on the items, and a name, shown after the title:
+
+| Slug       | Shown as   | Color                         |
+|------------|------------|-------------------------------|
+| `default`  | (nothing)  |                               |
+| `feature`  | `Feature`  | light blue                    |
+| `bug`      | `Bug`      | red                           |
+| `quick`    | `Quick`    | light yellow                  |
+| `chore`    | `Chore`    | yellow (brown in most themes) |
+| `external` | `External` | gray                          |
 
 ## Deadline
 

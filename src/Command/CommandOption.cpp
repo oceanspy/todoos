@@ -28,6 +28,7 @@ CommandOption::populateOptions()
     options["i"] = "id";
     options["C"] = "create-attached-from-list";
     options["w"] = "when";
+    options["T"] = "type";
 }
 
 bool
@@ -65,6 +66,8 @@ CommandOption::isOptionWithValue(const std::string& arg)
     } else if (shortToLongOption(arg) == "create-attached-from-list") {
         return true;
     } else if (shortToLongOption(arg) == "when") {
+        return true;
+    } else if (shortToLongOption(arg) == "type") {
         return true;
     }
 

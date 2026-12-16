@@ -17,7 +17,7 @@ Theme::print(ListName& listName, std::vector<ListItemEntity> listItems, bool sho
     if (showTitle) {
         std::string title = printListTitleRow();
         ioService.print(title);
-        printFullLine(GRAY);
+        printListSeparator();
     }
 
     if (listItems.empty() && showTitle) {
@@ -60,7 +60,7 @@ Theme::printMultipleList(std::vector<ListName>& listNames, std::vector<ListItemE
 
     std::string title = printListTitleRow();
     ioService.print(title);
-    printFullLine(GRAY);
+    printListSeparator();
 
     if (listItems.empty()) {
         ioService.print(" No items found.");
@@ -113,6 +113,40 @@ Theme::fitIdColumn(const std::vector<ListItemEntity>& listItems)
     }
 }
 
+std::string
+Theme::buildTypeLine(const ListItemEntity& listItemEntity) const
+{
+    // Thin and gray like the separator it starts from; a typed item thickens it, in the type color
+    // (gray when the item is closed)
+    const std::string color = listItemService.type().find(listItemEntity.getTypeSlug()).getColor();
+    if (color.empty()) {
+        return StringHelpers::colorize("│", GRAY);
+    }
+    return StringHelpers::colorize("┃", *(*listItemEntity.status()).isClosed() ? std::string(GRAY) : color);
+}
+
+std::string
+Theme::typeTag(const ListItemEntity& listItemEntity) const
+{
+    if (listItemEntity.getTypeSlug() == TypeService::DEFAULT_SLUG) {
+        return "";
+    }
+    return "· " + listItemService.type().find(listItemEntity.getTypeSlug()).getName();
+}
+
+std::string
+Theme::buildTypeTag(const ListItemEntity& listItemEntity) const
+{
+    const std::string tag = typeTag(listItemEntity);
+    if (tag.empty()) {
+        return "";
+    }
+    const std::string color = *(*listItemEntity.status()).isClosed()
+                                  ? std::string(GRAY)
+                                  : listItemService.type().find(listItemEntity.getTypeSlug()).getColor();
+    return StringHelpers::colorize(StringHelpers::colorize(tag, color), ITALIC);
+}
+
 void
 Theme::fitDescriptionColumn(const std::vector<ListItemEntity>& listItems)
 {
@@ -142,9 +176,10 @@ int
 Theme::titleWidth(int consoleRowMaxLength)
 {
     if (isWide(consoleRowMaxLength)) {
-        return consoleRowMaxLength - ID_LENGTH - PRIORITY_LENGTH - STATUS_LENGTH - DATE_LENGTH - WIDE_ROW_MARGIN;
+        return consoleRowMaxLength - TYPE_LINE_LENGTH - ID_LENGTH - PRIORITY_LENGTH - STATUS_LENGTH - DATE_LENGTH -
+               WIDE_ROW_MARGIN;
     }
-    return consoleRowMaxLength - ID_LENGTH - PRIORITY_LENGTH;
+    return consoleRowMaxLength - TYPE_LINE_LENGTH - ID_LENGTH - PRIORITY_LENGTH;
 }
 
 std::string
@@ -276,30 +311,46 @@ Theme::buildValue(const ListItemEntity& listItemEntity, const int leftOffset)
     // Each wrapped line is styled on its own, so a style like strikethrough does not run over the
     // indentation of the next line
     const int connectorLength = childConnector.empty() ? 0 : CHILD_CONNECTOR_LENGTH;
+    // Wrapped lines: the type line, then blanks under the id and priority columns up to the title
     const int leadingSpaces = idColumnLength + PRIORITY_LENGTH + leftOffset + connectorLength;
-    // The title leaves room for the description mark column that follows it
-    std::string value =
-        autoLineBreak(*listItemEntity.getValue(),
-                      consoleRowLength - leftOffset - idColumnExtraLength() - connectorLength - descriptionColumnLength,
-                      leadingSpaces);
+    const int width = consoleRowLength - leftOffset - idColumnExtraLength() - connectorLength - descriptionColumnLength;
 
-    const std::string lineBreak = "\n" + StringHelpers::adjustStringLength("", leadingSpaces);
-    std::string continuation = lineBreak;
+    // The type tag follows the title as its last word: wrapped with it, never split
+    std::vector<std::string> words = splitString(*listItemEntity.getValue());
+    const std::string tag = typeTag(listItemEntity);
+    if (!tag.empty()) {
+        words.push_back(tag);
+    }
+    std::vector<std::string> lines = autoLineBreak(words, width);
+    // The last line is padded to the title width: the columns that follow line up
+    lines.back() = StringHelpers::adjustStringLength(lines.back(), width);
+
+    std::string continuation = "\n" + buildTypeLine(listItemEntity) + std::string(leadingSpaces, ' ');
     std::string render;
     if (!childConnector.empty()) {
         // Child row: the connector takes the first columns of the value, wrapped lines line up under the
         // child's text and keep the vertical line while more children follow
-        continuation = "\n" + StringHelpers::adjustStringLength("", leadingSpaces - CHILD_CONNECTOR_LENGTH) +
+        continuation = "\n" + buildTypeLine(listItemEntity) + std::string(leadingSpaces - CHILD_CONNECTOR_LENGTH, ' ') +
                        StringHelpers::colorize(childConnector == "├─ " ? "│  " : "   ", GRAY);
         render = StringHelpers::colorize(childConnector, GRAY);
     }
-    size_t start = 0;
-    size_t found;
-    while ((found = value.find(lineBreak, start)) != std::string::npos) {
-        render += colorizeValue(value.substr(start, found - start)) + continuation;
-        start = found + lineBreak.size();
+
+    for (size_t i = 0; i < lines.size(); i++) {
+        const std::string& line = lines[i];
+        const size_t textEnd = line.find_last_not_of(' ') + 1;
+        const bool endsWithTag = i + 1 == lines.size() && !tag.empty() && textEnd >= tag.size() &&
+                                 line.compare(textEnd - tag.size(), tag.size(), tag) == 0;
+        if (i > 0) {
+            render += continuation;
+        }
+        if (endsWithTag) {
+            // The tag has its own style (type color, italic): the title is styled up to it
+            render += colorizeValue(line.substr(0, textEnd - tag.size())) + buildTypeTag(listItemEntity) +
+                      line.substr(textEnd);
+        } else {
+            render += colorizeValue(line);
+        }
     }
-    render += colorizeValue(value.substr(start));
     return render;
 }
 
@@ -382,6 +433,14 @@ Theme::printFullLine(std::string color)
 }
 
 void
+Theme::printListSeparator()
+{
+    // The type line starts from the separator: "┌───…"
+    ioService.print(
+        StringHelpers::colorize("┌" + StringHelpers::adjustStringLengthWithString("─", consoleWidth - 1, "─"), GRAY));
+}
+
+void
 Theme::printAList(std::vector<std::string> lines)
 {
     for (const std::string& line : lines) {
@@ -417,21 +476,20 @@ Theme::renderListStatLine(ListName& listName, time_t from, time_t to, std::strin
     ioService.br();
 }
 
-std::string
-Theme::autoLineBreak(const std::string& value, const int& length, const int leadingSpaces)
+std::vector<std::string>
+Theme::autoLineBreak(const std::vector<std::string>& words, const int length)
 {
     // Widths are terminal columns (an emoji or a CJK character takes 2), never bytes
-    const std::string br = "\n" + StringHelpers::adjustStringLength("", leadingSpaces);
-    std::string result;
+    std::vector<std::string> lines;
     std::string currentLine;
     int currentWidth = 0;
     const auto breakLine = [&]() {
-        result += currentLine + br;
+        lines.push_back(currentLine);
         currentLine = "";
         currentWidth = 0;
     };
 
-    for (const std::string& word : splitString(value)) {
+    for (const std::string& word : words) {
         const int wordWidth = static_cast<int>(StringHelpers::displayWidth(word));
         if (currentWidth + wordWidth >= length) {
             if (wordWidth >= length) {
@@ -460,10 +518,10 @@ Theme::autoLineBreak(const std::string& value, const int& length, const int lead
     }
 
     // A cut word that filled the last line exactly: no empty line after it
-    if (currentLine.empty() && !result.empty()) {
-        return result.substr(0, result.size() - br.size());
+    if (!currentLine.empty() || lines.empty()) {
+        lines.push_back(currentLine);
     }
-    return result + StringHelpers::adjustStringLength(currentLine, length);
+    return lines;
 }
 
 std::string

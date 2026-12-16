@@ -167,6 +167,19 @@ main(int argc, const char* argv[])
     }
 
     // ----
+    // TEMPORARY: rows now carry a type column, refuse to run on unmigrated data
+    // (checked before the id check below: rows without the column can't be read)
+    if (listItemService.hasRowsWithoutType(currentList)) {
+        ioService.br();
+        ioService.error("Your lists still use the old row layout (no type column).");
+        ioService.info("Run once, from the todoos repository:  scripts/migrate-type.py");
+        ioService.message("(add --dry-run first to preview; with a synced setup, migrate on one machine and let it "
+                          "sync before upgrading the others)");
+        ioService.br();
+        return 1;
+    }
+
+    // ----
     // TEMPORARY: archived / deleted items now use 5-char ids, refuse to run on unmigrated data
     if (listItemService.hasLegacyVariantIds(currentList)) {
         ioService.br();

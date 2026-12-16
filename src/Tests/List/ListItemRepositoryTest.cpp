@@ -180,14 +180,53 @@ TEST_CASE("ListItemRepositoryTest", "[ListItemRepository]")
         installation.make();
     }
 
-    SECTION("hasLegacyRows: detects rows without the parent_id column")
+    SECTION("hasRowsOfSize: detects rows without the parent_id column, then without the type column")
     {
-        REQUIRE_FALSE(listItemRepository.hasLegacyRows(listName));
+        REQUIRE_FALSE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_PARENT_ID));
+        REQUIRE_FALSE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_TYPE));
+        REQUIRE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE));
 
         jsonService.load(configService.getListFilePath(listName.getName()));
         jsonService.write({ { "eeee", "legacy", "normal", "queued", "0", "0", "1", "1" } });
         listItemRepository.resetCache("");
-        REQUIRE(listItemRepository.hasLegacyRows(listName));
+        REQUIRE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_PARENT_ID));
+
+        jsonService.load(configService.getListFilePath(listName.getName()));
+        jsonService.write({ { "eeee", "", "no type", "normal", "queued", "0", "0", "1", "1" } });
+        listItemRepository.resetCache("");
+        REQUIRE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_TYPE));
+        REQUIRE_FALSE(listItemRepository.hasRowsOfSize(listName, ListItemEntity::ROW_SIZE_WITHOUT_PARENT_ID));
+
+        installation.wipe();
+        installation.make();
+    }
+
+    SECTION("the type is stored before the status, and read back")
+    {
+        ListItemEntity item = listItemRepository.find("aaaa", listName);
+        REQUIRE(item.getTypeSlug() == TypeService::DEFAULT_SLUG);
+        item.setTypeSlug("bug");
+        listItemRepository.update("aaaa", listName, item);
+        listItemRepository.resetCache("");
+        REQUIRE(listItemRepository.find("aaaa", listName).getTypeSlug() == "bug");
+
+        const std::vector<std::string> row = ListItemEntity::makeVector(item);
+        REQUIRE(row.size() == ListItemEntity::ROW_SIZE);
+        REQUIRE(row[4] == "bug");
+        REQUIRE(row[5] == "queued");
+
+        installation.wipe();
+        installation.make();
+    }
+
+    SECTION("a row with an unknown type is shown as an invalid item")
+    {
+        jsonService.load(configService.getListFilePath(listName.getName()));
+        jsonService.write({ { "eeee", "", "typo", "normal", "chores", "queued", "0", "0", "1", "1" } });
+        listItemRepository.resetCache("");
+        std::vector<ListItemEntity> items = listItemRepository.get(listName);
+        REQUIRE(items.size() == 1);
+        REQUIRE(*items[0].getId() == "xxxx");
 
         installation.wipe();
         installation.make();

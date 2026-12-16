@@ -30,6 +30,14 @@ EditItemAction::execute(Command& command, ListName& listName)
         return;
     }
 
+    // --type {type}: only a defined type is accepted, checked before anything is changed
+    if (command.hasOption("type") && !listItemService.type().isSlugValid(command.getOption("type"))) {
+        ioService.br();
+        ioService.error("Invalid type. Available types: " + listItemService.type().getSlugsAsString());
+        ioService.br();
+        return;
+    }
+
     itemValueFromArguments.erase(itemValueFromArguments.begin());
 
     try {
@@ -62,6 +70,15 @@ EditItemAction::execute(Command& command, ListName& listName)
         }
 
         std::string value = StringHelpers::vectorToString(itemValueFromArguments);
+        if (command.hasOption("type")) {
+            listItemService.updateType(id, listName, command.getOption("type"));
+            if (value.empty() && priority == nullptr && status == nullptr) {
+                ioService.br();
+                ioService.success("Type of " + id + " updated.");
+                ioService.br();
+                return;
+            }
+        }
         if (priority != nullptr) {
             listItemService.setPriority(id, listName, priority);
             ioService.br();

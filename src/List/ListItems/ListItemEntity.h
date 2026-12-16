@@ -4,6 +4,7 @@
 #include "../../List/ListName.h"
 #include "PriorityService.h"
 #include "StatusService.h"
+#include "TypeService.h"
 #include <string>
 
 class ListItemEntity
@@ -27,6 +28,9 @@ class ListItemEntity
     [[nodiscard]] const time_t* getClosedAt() const;
     [[nodiscard]] const time_t* getCreatedAt() const;
     [[nodiscard]] const time_t* getUpdatedAt() const;
+    // Slug of the item's type, TypeService::DEFAULT_SLUG when it has none
+    [[nodiscard]] const std::string& getTypeSlug() const;
+    void setTypeSlug(const std::string& slug);
     void setId(std::string idStr);
     void setParentId(const std::string& parentIdStr);
     void setPosition(int positionInt);
@@ -52,9 +56,12 @@ class ListItemEntity
                                         StatusService& statusService,
                                         const std::vector<std::string>& item,
                                         ListName& listName);
-    // Number of columns of a stored row: id, parent_id, value, priority, status, dueAt, closedAt,
+    // Number of columns of a stored row: id, parent_id, value, priority, type, status, dueAt, closedAt,
     // createdAt, updatedAt
-    static constexpr size_t ROW_SIZE = 9;
+    static constexpr size_t ROW_SIZE = 10;
+    // TEMPORARY: rows written before the parent_id column, then before the type column
+    static constexpr size_t ROW_SIZE_WITHOUT_PARENT_ID = 8;
+    static constexpr size_t ROW_SIZE_WITHOUT_TYPE = 9;
     static std::vector<std::string> makeVector(const ListItemEntity& listItemEntity);
 
   private:
@@ -71,6 +78,7 @@ class ListItemEntity
     time_t closedAt = 0;
     time_t createdAt = 0;
     time_t updatedAt = 0;
+    std::string typeSlug = TypeService::DEFAULT_SLUG;
 };
 
 #endif // LISTITEMENTITY_H

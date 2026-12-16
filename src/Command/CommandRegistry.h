@@ -28,6 +28,7 @@ class CommandRegistry
         PRIORITY = 20,
         INCREASE = 21,
         DECREASE = 22,
+        SET = 23,
         STATUS = 30,
         QUEUE = 31,
         START = 32,

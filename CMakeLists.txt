@@ -38,6 +38,10 @@ add_executable(todoos main.cpp
         src/List/ListItems/PriorityService.h
         src/List/ListItems/StatusService.cpp
         src/List/ListItems/StatusService.h
+        src/List/ListItems/TypeEntity.cpp
+        src/List/ListItems/TypeEntity.h
+        src/List/ListItems/TypeService.cpp
+        src/List/ListItems/TypeService.h
         src/List/ListEntity.cpp
         src/List/ListEntity.h
         src/List/ListService.cpp
@@ -118,6 +122,8 @@ add_executable(todoos main.cpp
         src/Actions/StatusAction/SetStatusAction.h
         src/Actions/PriorityAction/PriorityAction.cpp
         src/Actions/PriorityAction/PriorityAction.h
+        src/Actions/TypeAction/SetTypeAction.cpp
+        src/Actions/TypeAction/SetTypeAction.h
         src/Serializers/JsonSerializer.cpp
         src/Serializers/JsonSerializer.h
         src/Actions/ConfigAction/ConfigAction.cpp
@@ -198,6 +204,8 @@ add_executable(todoos main.cpp
         src/UseCase/FindUseCase.h
         src/UseCase/PriorityUseCase.cpp
         src/UseCase/PriorityUseCase.h
+        src/UseCase/SetTypeUseCase.cpp
+        src/UseCase/SetTypeUseCase.h
         src/UseCase/ResetUseCase.cpp
         src/UseCase/ResetUseCase.h
         src/UseCase/StatusUseCase.cpp

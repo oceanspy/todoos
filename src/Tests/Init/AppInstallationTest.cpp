@@ -85,24 +85,12 @@ TEST_CASE("Populate default list file", "[Installation]")
     jsonService.load(init.getDefaultListFilePath());
     std::vector<std::vector<std::string>> defaultListData = jsonService.read(std::nullopt);
     REQUIRE(defaultListData.size() == 2);
-    REQUIRE(defaultListData[0][0] == "aaaa");
-    REQUIRE(defaultListData[0][1] == "");
-    REQUIRE(defaultListData[0][2] == "test 1");
-    REQUIRE(defaultListData[0][3] == "normal");
-    REQUIRE(defaultListData[0][4] == "queued");
-    REQUIRE(defaultListData[0][5] == "0");
-    REQUIRE(defaultListData[0][6] == "0");
-    REQUIRE(defaultListData[0][7] == "1712487259");
-    REQUIRE(defaultListData[0][8] == "1712487259");
-    REQUIRE(defaultListData[1][0] == "bbbb");
-    REQUIRE(defaultListData[1][1] == "");
-    REQUIRE(defaultListData[1][2] == "test 2");
-    REQUIRE(defaultListData[1][3] == "minor");
-    REQUIRE(defaultListData[1][4] == "started");
-    REQUIRE(defaultListData[1][5] == "1712487259");
-    REQUIRE(defaultListData[1][6] == "0");
-    REQUIRE(defaultListData[1][7] == "1712487272");
-    REQUIRE(defaultListData[1][8] == "1712487272");
+    const std::vector<std::string> first = { "aaaa",   "",  "test 1", "normal",     "default",
+                                             "queued", "0", "0",      "1712487259", "1712487259" };
+    const std::vector<std::string> second = { "bbbb",    "",           "test 2", "minor",      "default",
+                                              "started", "1712487259", "0",      "1712487272", "1712487272" };
+    REQUIRE(defaultListData[0] == first);
+    REQUIRE(defaultListData[1] == second);
 }
 
 TEST_CASE("Real installation writes welcome items with the current row layout", "[Installation]")

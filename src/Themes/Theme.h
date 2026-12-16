@@ -49,6 +49,19 @@ class Theme
     void printMultipleList(std::vector<ListName>& listNames, std::vector<ListItemEntity>& listItems);
     void printAList(std::vector<std::string> lines);
     void printFullLine(std::string color = GRAY);
+    // The separator under the column titles: "┌───…", the type line starts from it
+    void printListSeparator();
+    // Words in lines of `length` columns at most (a trailing space after the last word of each). A word is never
+    // split, unless it is longer than a line: it is then cut between whole characters.
+    static std::vector<std::string> autoLineBreak(const std::vector<std::string>& words, int length);
+    // Type line: its own column before the ids, "│" for an untyped item and a heavy "┃" in the type color for
+    // a typed one (gray once closed). It runs along the wrapped lines of the title.
+    static const int TYPE_LINE_LENGTH = 1;
+    std::string buildTypeLine(const ListItemEntity& listItemEntity) const;
+    // "· Feature" (the name of the type) put after the title, "" for the default type
+    std::string typeTag(const ListItemEntity& listItemEntity) const;
+    // The tag in the type color (gray for a closed item), italic
+    std::string buildTypeTag(const ListItemEntity& listItemEntity) const;
     std::string buildId(const ListItemEntity& listItemEntity);
     std::string buildStatus(const ListItemEntity& listItemEntity);
     std::string buildPriority(const ListItemEntity& listItemEntity);
@@ -124,7 +137,6 @@ class Theme
     int statsPercentageLength = 0;
 
     void renderListStatLine(ListName& listName, time_t from, time_t to, std::string name);
-    static std::string autoLineBreak(const std::string& value, const int& length, const int leadingSpaces = 0);
 
   private:
     static std::vector<std::string> splitString(const std::string& str);

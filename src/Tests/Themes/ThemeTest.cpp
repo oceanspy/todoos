@@ -230,6 +230,103 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(archivedHeader.find("TITLE") == activeHeader.find("TITLE") + 1);
     }
 
+    // ---- type line and tag ------------------------------------------------------
+
+    SECTION("type line — its own column before the ids: gray │ for an untyped item, heavy ┃ in the type color")
+    {
+        ListItemEntity untyped = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        ListItemEntity feature = buildOpenItem("bbbb", "test value", "normal", "queued", listName);
+        feature.setTypeSlug("feature");
+        theme.fitIdColumn({ untyped, feature });
+
+        REQUIRE(theme.buildTypeLine(untyped) == StringHelpers::colorize("│", GRAY));
+        REQUIRE(theme.buildTypeLine(feature) == StringHelpers::colorize("┃", LIGHT_BLUE));
+        // The id column is left as it is, the row starts with the type line
+        REQUIRE(theme.buildId(untyped).rfind(" aaaa", 0) == 0);
+        REQUIRE(theme.printListRow(untyped, true).rfind(StringHelpers::colorize("│", GRAY) + " aaaa", 0) == 0);
+        REQUIRE(theme.printListRow(feature, true).rfind(StringHelpers::colorize("┃", LIGHT_BLUE) + " bbbb", 0) == 0);
+        REQUIRE(theme.printListTitleRow().rfind("  ID", 0) == 0);
+        // Typed or not, rows have the same length
+        REQUIRE(StringHelpers::countCharsWithoutBashCodes(theme.printListRow(untyped, true)) ==
+                StringHelpers::countCharsWithoutBashCodes(theme.printListRow(feature, true)));
+    }
+
+    SECTION("type tag — \"· {name}\" right after the title, italic, in the type color")
+    {
+        ListItemEntity bug = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        bug.setTypeSlug("bug");
+        theme.fitIdColumn({ bug });
+        const std::string value = theme.buildValue(bug, 0);
+        REQUIRE(value.find(StringHelpers::colorize(StringHelpers::colorize("· Bug", RED), ITALIC)) !=
+                std::string::npos);
+        REQUIRE(StringHelpers::stripBashCodes(value).rfind("test value · Bug ", 0) == 0);
+    }
+
+    SECTION("closed typed item — heavy line and tag in gray")
+    {
+        ListItemEntity done = buildClosedItem("aaaa", "test value", listName);
+        done.setTypeSlug("feature");
+        theme.fitIdColumn({ done });
+        REQUIRE(theme.buildTypeLine(done) == StringHelpers::colorize("┃", GRAY));
+        REQUIRE(theme.buildValue(done, 0).find(
+                    StringHelpers::colorize(StringHelpers::colorize("· Feature", GRAY), ITALIC)) != std::string::npos);
+    }
+
+    SECTION("type tag — wrapped with the title, never split, the line runs along the wrapped lines")
+    {
+        Default narrowTheme(ioService, listService, listItemService, 80, 80);
+        // Every title length: the tag always ends up whole, on the last line
+        for (int words = 1; words <= 30; words++) {
+            std::string title;
+            for (int i = 0; i < words; i++) {
+                title += "word" + std::to_string(i) + " ";
+            }
+            ListItemEntity item = buildOpenItem("aaaa", title, "normal", "queued", listName);
+            item.setTypeSlug("feature");
+            narrowTheme.fitIdColumn({ item });
+            const std::string plain = StringHelpers::stripBashCodes(narrowTheme.buildValue(item, 0));
+            const std::string lastLine = plain.substr(plain.rfind('\n') == std::string::npos ? 0 : plain.rfind('\n'));
+            REQUIRE(lastLine.find("· Feature") != std::string::npos);
+            REQUIRE(plain.find("· Feature") == plain.rfind("· Feature"));
+            // Wrapped lines start with the heavy line of the item
+            size_t lineBreak = plain.find('\n');
+            while (lineBreak != std::string::npos) {
+                REQUIRE(plain.compare(lineBreak + 1, std::string("┃").size(), "┃") == 0);
+                lineBreak = plain.find('\n', lineBreak + 1);
+            }
+        }
+    }
+
+    // ---- autoLineBreak ------------------------------------------------------------
+
+    SECTION("autoLineBreak — words fill lines of at most `length` columns, a trailing space after each")
+    {
+        REQUIRE(Theme::autoLineBreak({ "aa", "bb", "cc" }, 6) == std::vector<std::string>{ "aa bb ", "cc " });
+        REQUIRE(Theme::autoLineBreak({ "aa", "bb" }, 20) == std::vector<std::string>{ "aa bb " });
+    }
+
+    SECTION("autoLineBreak — a word with a space (the type tag) is never split")
+    {
+        REQUIRE(Theme::autoLineBreak({ "title", "· Feature" }, 12) ==
+                std::vector<std::string>{ "title ", "· Feature " });
+    }
+
+    SECTION("autoLineBreak — no words: one empty line")
+    {
+        REQUIRE(Theme::autoLineBreak({}, 10) == std::vector<std::string>{ "" });
+    }
+
+    SECTION("autoLineBreak — a word longer than the line is cut, no empty line after it")
+    {
+        REQUIRE(Theme::autoLineBreak({ "abcdefgh" }, 4) == std::vector<std::string>{ "abcd", "efgh" });
+        REQUIRE(Theme::autoLineBreak({ "abcdef", "gh" }, 4) == std::vector<std::string>{ "abcd", "ef ", "gh " });
+    }
+
+    SECTION("autoLineBreak — widths are columns: an emoji takes 2 and is never cut")
+    {
+        REQUIRE(Theme::autoLineBreak({ "a😀b😀" }, 3) == std::vector<std::string>{ "a😀", "b😀" });
+    }
+
     SECTION("buildListSource — empty without a source, grayed \"List chosen by\" with one")
     {
         REQUIRE(Theme::buildListSource(ListName("work", "default")).empty());
@@ -937,7 +1034,9 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
         REQUIRE(middle.size() >= 2);
         const long connectorColumn = columnOf(middle[0], "├─ ");
         for (size_t i = 1; i < middle.size(); i++) {
-            REQUIRE(columnOf(middle[i], "│") == connectorColumn);
+            // The first "│" is the type line, in its own column: the connector's comes after it
+            REQUIRE(middle[i].rfind("│", 0) == 0);
+            REQUIRE(columnOf(middle[i].substr(std::string("│").size()), "│") + 1 == connectorColumn);
             // the text starts 3 columns after the connector column: "│" + 2 spaces
             REQUIRE(textColumn(middle[i]) == connectorColumn + 3);
         }
@@ -945,7 +1044,8 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
         std::vector<std::string> last = visibleLines(theme.childRow(item, "└─ "));
         REQUIRE(last.size() == middle.size());
         for (size_t i = 1; i < last.size(); i++) {
-            REQUIRE(last[i].find("│") == std::string::npos);
+            // Only the type line: no connector "│" after it
+            REQUIRE(last[i].find("│", std::string("│").size()) == std::string::npos);
             REQUIRE(textColumn(last[i]) == connectorColumn + 3);
         }
 
@@ -1127,8 +1227,9 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
     {
         REQUIRE_FALSE(Theme::isWide(120));
         REQUIRE(Theme::isWide(121));
-        REQUIRE(Theme::titleWidth(80) == 80 - 6 - Theme::PRIORITY_LENGTH);
-        REQUIRE(Theme::titleWidth(140) == 140 - 6 - Theme::PRIORITY_LENGTH - 20 - 25 - Theme::WIDE_ROW_MARGIN);
+        REQUIRE(Theme::titleWidth(80) == 80 - Theme::TYPE_LINE_LENGTH - 6 - Theme::PRIORITY_LENGTH);
+        REQUIRE(Theme::titleWidth(140) ==
+                140 - Theme::TYPE_LINE_LENGTH - 6 - Theme::PRIORITY_LENGTH - 20 - 25 - Theme::WIDE_ROW_MARGIN);
 
         ListItemEntity plain = buildOpenItem("aaaa", "short", "major", "queued", listName);
         for (const int width : { 80, 120, 121, 140, 200 }) {

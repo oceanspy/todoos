@@ -64,6 +64,7 @@ AppInstallation::populate()
           "",
           "Welcome to todoos!",
           "major",
+          "default",
           "queued",
           "0",
           "0",
@@ -73,6 +74,7 @@ AppInstallation::populate()
           "",
           "Please look at 'todoos -h' to get started!",
           "normal",
+          "default",
           "queued",
           "0",
           "0",
@@ -82,6 +84,7 @@ AppInstallation::populate()
           "",
           "Add your first task by doing: 'todoos add \"My first task\"'",
           "minor",
+          "default",
           "queued",
           "0",
           "0",
@@ -91,6 +94,7 @@ AppInstallation::populate()
           "",
           "Enjoy! :-)",
           "optional",
+          "default",
           "queued",
           "0",
           "0",
@@ -201,6 +205,6 @@ AppInstallation::populateNewListFile(std::ofstream& outfile)
         outfile << "[\n";
         outfile << "]";
     } else if (init.getDefaultExtension() == "csv") {
-        outfile << "# ID,PARENT_ID,VALUE,PRIORITY,STATUS,DUE_AT,CLOSED_AT,CREATED_AT,UPDATED_AT\n";
+        outfile << "# ID,PARENT_ID,VALUE,PRIORITY,TYPE,STATUS,DUE_AT,CLOSED_AT,CREATED_AT,UPDATED_AT\n";
     }
 }

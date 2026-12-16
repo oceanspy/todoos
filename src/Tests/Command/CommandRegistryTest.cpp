@@ -39,6 +39,27 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
         }
     }
 
+    SECTION("set {type}: a command, --to names the items; --type only on add")
+    {
+        CommandRegistry commandList;
+        REQUIRE(commandList.isValid("set") == true);
+        REQUIRE(commandList.getCommandId("set") == CommandRegistry::SET);
+
+        Command setTo("set", { "bug" }, { { "to", "aaaa" } }, "set bug --to aaaa");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(setTo) == true);
+
+        for (const std::string name : { "add", "a" }) {
+            Command addType(name, { "new" }, { { "type", "bug" } }, name + " new --type bug");
+            REQUIRE(CommandRegistry::isCommandValidWithOptions(addType) == true);
+        }
+        for (const std::string name : { "edit", "e", "append", "prepend" }) {
+            Command editType(name, { "aaaa", "new" }, { { "type", "bug" } }, name + " aaaa new --type bug");
+            REQUIRE(CommandRegistry::isCommandValidWithOptions(editType) == true);
+        }
+        Command removeType("remove", { "aaaa" }, { { "type", "bug" } }, "remove aaaa --type bug");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(removeType) == false);
+    }
+
     SECTION("parent / child options: detach --force, clean --attached, remove --force-permanently")
     {
         Command detach("detach", { "aaaa" }, { { "force", "" } }, "detach aaaa --force");

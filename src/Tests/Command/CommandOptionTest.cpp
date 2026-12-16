@@ -41,12 +41,15 @@ TEST_CASE("CommandOptionTest", "[CommandOption]")
         REQUIRE(commandOption.isValidOption("no-quit") == true);
         REQUIRE(commandOption.isValidOption("to") == true);
         REQUIRE(commandOption.isValidOption("force-permanently") == true);
+        REQUIRE(commandOption.isValidOption("type") == true);
+        REQUIRE(commandOption.isValidOption("T") == true);
     }
 
     SECTION("isValidOption with invalid options")
     {
         REQUIRE(commandOption.isValidOption("y") == false);
         REQUIRE(commandOption.isValidOption("z") == false);
+        REQUIRE(commandOption.isValidOption("q") == false);
         REQUIRE(commandOption.isValidOption("unknown") == false);
         REQUIRE(commandOption.isValidOption("") == false);
     }
@@ -112,6 +115,7 @@ TEST_CASE("CommandOptionTest", "[CommandOption]")
         REQUIRE(commandOption.getLongOptionName("l") == "list");
         REQUIRE(commandOption.getLongOptionName("p") == "priority");
         REQUIRE(commandOption.getLongOptionName("A") == "archived");
+        REQUIRE(commandOption.getLongOptionName("T") == "type");
     }
 
     SECTION("getLongOptionName with long options")
@@ -123,7 +127,7 @@ TEST_CASE("CommandOptionTest", "[CommandOption]")
 
     SECTION("getLongOptionName throws on invalid option")
     {
-        REQUIRE_THROWS_AS(commandOption.getLongOptionName("y"), std::invalid_argument);
+        REQUIRE_THROWS_AS(commandOption.getLongOptionName("z"), std::invalid_argument);
         REQUIRE_THROWS_AS(commandOption.getLongOptionName("unknown"), std::invalid_argument);
         REQUIRE_THROWS_AS(commandOption.getLongOptionName(""), std::invalid_argument);
     }

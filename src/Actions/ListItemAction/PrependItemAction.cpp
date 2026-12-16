@@ -32,10 +32,21 @@ PrependItemAction::execute(Command& command, ListName& listName)
         return;
     }
 
+    // --type {type}: only a defined type is accepted, checked before anything is changed
+    if (command.hasOption("type") && !listItemService.type().isSlugValid(command.getOption("type"))) {
+        ioService.br();
+        ioService.error("Invalid type. Available types: " + listItemService.type().getSlugsAsString());
+        ioService.br();
+        return;
+    }
+
     itemValueFromArguments.erase(itemValueFromArguments.begin());
 
     try {
         listItemService.prepend(id, listName, StringHelpers::vectorToString(itemValueFromArguments));
+        if (command.hasOption("type")) {
+            listItemService.updateType(id, listName, command.getOption("type"));
+        }
         if (command.hasOption("priority") && listItemService.priority().isNameValid(command.getOption("priority"))) {
             std::string priority = command.getOption("priority");
             listItemService.setPriority(id, listName, &priority);

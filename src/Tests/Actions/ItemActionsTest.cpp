@@ -3,6 +3,7 @@
 #include "../../Actions/ListItemAction/EditItemAction.h"
 #include "../../Actions/ListItemAction/PrependItemAction.h"
 #include "../../Actions/MoveAction/CopyItemAction.h"
+#include "../../Actions/TypeAction/SetTypeAction.h"
 #include "../../Command/CommandOption.h"
 #include "../../Command/CommandRegistry.h"
 #include "../../Command/CommandService.h"
@@ -1056,4 +1057,153 @@ TEST_CASE("CopyItemAction", "[Actions][CopyItem]")
         installation.wipe();
         installation.make();
     }
+}
+
+// ---------------------------------------------------------------------------
+// SetTypeAction
+// ---------------------------------------------------------------------------
+
+TEST_CASE("SetTypeAction", "[Actions][SetType]")
+{
+    IOService ioService("cli");
+    ConfSerializer confService(ioService);
+    JsonSerializer jsonService(ioService);
+    std::unique_ptr<DataSerializerInterface> storagePtr = std::make_unique<JsonSerializer>(ioService);
+    std::unique_ptr<DataSerializerInterface> configStoragePtr = std::make_unique<ConfSerializer>(ioService);
+
+    MockAppInitialization init(ioService, "_todoos_SetTypeActionTest");
+    MockAppInstallation installation(ioService, jsonService, confService, init);
+    installation.wipe();
+    installation.make();
+
+    ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
+    ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
+    PriorityService priorityService;
+    StatusService statusService;
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
+    ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
+    DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+    ListItemService listItemService(
+        ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+    Command emptyCommand("", {}, {}, "");
+    ListName listName = CurrentList(configService).determine(emptyCommand);
+    SetTypeAction action(ioService, listItemService);
+
+    const time_t aaaaBefore = *listItemService.find("aaaa", listName).getUpdatedAt();
+    const time_t bbbbBefore = *listItemService.find("bbbb", listName).getUpdatedAt();
+
+    SECTION("set {type} --to {ids} updates every item: --to takes the first id, the others follow it")
+    {
+        Command command("set", { "bug", "bbbb" }, { { "to", "aaaa" } }, "set bug --to aaaa bbbb");
+        REQUIRE_NOTHROW(action.execute(command, listName));
+        REQUIRE(*listItemService.find("aaaa", listName).getUpdatedAt() > aaaaBefore);
+        REQUIRE(*listItemService.find("bbbb", listName).getUpdatedAt() > bbbbBefore);
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "bug");
+        REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == "bug");
+    }
+
+    SECTION("without --to, nothing changes: set {type} {ids} is refused")
+    {
+        Command command("set", { "feature", "aaaa", "bbbb" }, {}, "set feature aaaa bbbb");
+        REQUIRE_NOTHROW(action.execute(command, listName));
+        REQUIRE(*listItemService.find("aaaa", listName).getUpdatedAt() == aaaaBefore);
+        REQUIRE(*listItemService.find("bbbb", listName).getUpdatedAt() == bbbbBefore);
+    }
+
+    SECTION("an unknown type, or no id, changes nothing")
+    {
+        Command unknownType("set", { "task" }, { { "to", "aaaa" } }, "set task --to aaaa");
+        REQUIRE_NOTHROW(action.execute(unknownType, listName));
+        Command noId("set", { "bug" }, { { "to", "" } }, "set bug --to");
+        REQUIRE_NOTHROW(action.execute(noId, listName));
+        Command nothing("set", {}, {}, "set");
+        REQUIRE_NOTHROW(action.execute(nothing, listName));
+        REQUIRE(*listItemService.find("aaaa", listName).getUpdatedAt() == aaaaBefore);
+    }
+
+    installation.wipe();
+}
+
+// ---------------------------------------------------------------------------
+// -T/--type on edit / append / prepend
+// ---------------------------------------------------------------------------
+
+TEST_CASE("Type option on edit, append and prepend", "[Actions][Type]")
+{
+    IOService ioService("cli");
+    ConfSerializer confService(ioService);
+    JsonSerializer jsonService(ioService);
+    std::unique_ptr<DataSerializerInterface> storagePtr = std::make_unique<JsonSerializer>(ioService);
+    std::unique_ptr<DataSerializerInterface> configStoragePtr = std::make_unique<ConfSerializer>(ioService);
+
+    MockAppInitialization init(ioService, "_todoos_TypeOptionActionTest");
+    MockAppInstallation installation(ioService, jsonService, confService, init);
+    installation.wipe();
+    installation.make();
+
+    CommandRegistry commandList;
+    CommandOption commandOption;
+    CommandService commandService(commandList, commandOption);
+    ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
+    ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
+    PriorityService priorityService;
+    StatusService statusService;
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
+    ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
+    DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+    ListItemService listItemService(
+        ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+    Command emptyCommand("", {}, {}, "");
+    ListName listName = CurrentList(configService).determine(emptyCommand);
+    const std::string aaaaValue = *listItemService.find("aaaa", listName).getValue();
+
+    SECTION("edit {id} {value} -T {type} changes the value and the type")
+    {
+        Command command("edit", { "aaaa", "new", "value" }, { { "type", "bug" } }, "edit aaaa new value -T bug");
+        EditItemAction(ioService, commandService, listItemService).execute(command, listName);
+        ListItemEntity item = listItemService.find("aaaa", listName);
+        REQUIRE(*item.getValue() == "new value");
+        REQUIRE(item.getTypeSlug() == "bug");
+    }
+
+    SECTION("edit {id} -T {type} alone changes only the type, and the same type again is not an error")
+    {
+        Command command("edit", { "aaaa" }, { { "type", "feature" } }, "edit aaaa -T feature");
+        EditItemAction(ioService, commandService, listItemService).execute(command, listName);
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "feature");
+        REQUIRE(*listItemService.find("aaaa", listName).getValue() == aaaaValue);
+
+        Command again("edit", { "aaaa", "other" }, { { "type", "feature" } }, "edit aaaa other -T feature");
+        EditItemAction(ioService, commandService, listItemService).execute(again, listName);
+        REQUIRE(*listItemService.find("aaaa", listName).getValue() == "other");
+    }
+
+    SECTION("append / prepend {id} {value} -T {type} change the value and the type")
+    {
+        Command append("append", { "aaaa", "end" }, { { "type", "chore" } }, "append aaaa end -T chore");
+        AppendItemAction(ioService, commandService, listItemService).execute(append, listName);
+        REQUIRE(*listItemService.find("aaaa", listName).getValue() == aaaaValue + " end");
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "chore");
+
+        Command prepend("prepend", { "aaaa", "start" }, { { "type", "quick" } }, "prepend aaaa start -T quick");
+        PrependItemAction(ioService, commandService, listItemService).execute(prepend, listName);
+        REQUIRE(*listItemService.find("aaaa", listName).getValue() == "start " + aaaaValue + " end");
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "quick");
+    }
+
+    SECTION("an unknown type changes nothing")
+    {
+        Command edit("edit", { "aaaa", "new" }, { { "type", "task" } }, "edit aaaa new -T task");
+        EditItemAction(ioService, commandService, listItemService).execute(edit, listName);
+        Command append("append", { "aaaa", "end" }, { { "type", "task" } }, "append aaaa end -T task");
+        AppendItemAction(ioService, commandService, listItemService).execute(append, listName);
+        Command prepend("prepend", { "aaaa", "start" }, { { "type", "task" } }, "prepend aaaa start -T task");
+        PrependItemAction(ioService, commandService, listItemService).execute(prepend, listName);
+
+        ListItemEntity item = listItemService.find("aaaa", listName);
+        REQUIRE(*item.getValue() == aaaaValue);
+        REQUIRE(item.getTypeSlug() == TypeService::DEFAULT_SLUG);
+    }
+
+    installation.wipe();
 }

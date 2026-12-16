@@ -22,6 +22,7 @@ class ListItemService
                     StatusService& statusService);
     PriorityService& priority();
     StatusService& status();
+    TypeService& type();
     std::vector<ListItemEntity> get(ListName& listName);
     ListItemEntity find(const std::string& id, ListName& listName);
     bool remove(const std::string& id, ListName& listName);
@@ -32,7 +33,8 @@ class ListItemService
                     const std::string* status = nullptr,
                     time_t dueAt = 0,
                     const std::string& parentId = "",
-                    const std::string& requestedId = "");
+                    const std::string& requestedId = "",
+                    const std::string& typeSlug = TypeService::DEFAULT_SLUG);
     const std::string makeId(ListName& listName);
     bool isIdAvailable(const std::string& id, ListName& listName);
     void edit(const std::string& id,
@@ -49,6 +51,11 @@ class ListItemService
     void decreasePriority(const std::string& id, ListName& listName);
     void setPriority(const std::string& id, ListName& listName, const std::string* priorityName);
     void setStatus(const std::string& id, ListName& listName, const std::string* statusName);
+    // Throws for an unknown type, or when the item already has it
+    // set {type}: throws when the item already has this type
+    void setType(const std::string& id, ListName& listName, const std::string& typeSlug);
+    // edit / append / prepend -T {type}: false (nothing written) when the item already has this type
+    bool updateType(const std::string& id, ListName& listName, const std::string& typeSlug);
     // Moves / copies an item to another list. A parent takes its children along (a child keeps its id
     // when free in the target list, gets a new one otherwise); a child on its own becomes top-level.
     // Descriptions follow their items. Returns the (old id, new id) of the children that followed.
@@ -80,6 +87,8 @@ class ListItemService
     bool hasLegacyVariantIds(ListName& listName);
     // TEMPORARY: true when the list (or its archive / delete) still holds rows without parent_id
     bool hasLegacyRowLayout(ListName& listName);
+    // TEMPORARY: true when the list (or its archive / delete) still holds rows without the type column
+    bool hasRowsWithoutType(ListName& listName);
     // Empties the list into the archive: items still open are cancelled first
     void archiveAll(ListName& listName);
     // Archives completed / cancelled items. Children and parents that still have children are kept,
@@ -135,11 +144,14 @@ class ListItemService
     DescriptionRepository& descriptionRepository;
     PriorityService priorityService;
     StatusService statusService;
+    TypeService typeService;
     std::vector<ListItemEntity> sort(std::vector<ListItemEntity> listItems);
     std::string makeVariantId(const std::string& baseId, ListName& listName);
     bool exists(const std::string& id, ListName& listName);
     // True when the item's parent is in the same list
     bool hasParentInList(const ListItemEntity& item, ListName& listName);
+    // True when the list, its archive or its delete holds a row of `rowSize` columns
+    bool hasRowsOfSize(ListName& listName, size_t rowSize);
     bool hasOpenChild(const std::string& parentId, ListName& listName);
     void validateParent(const std::string& id, const std::string& parentId, ListName& listName);
     void autoArchive(const std::string& id, ListName& listName);

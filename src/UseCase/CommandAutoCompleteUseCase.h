@@ -23,6 +23,7 @@ class CommandAutoCompleteUseCase
     void autocompleteOptionList(Command& command, const std::string& optionName);
     void autocompleteBase();
     void autocompletePriority(const Command& firstSubCommand, std::vector<ListName>& listNames);
+    void autocompleteType(const Command& firstSubCommand, std::vector<ListName>& listNames);
     void autocompleteStatus(const Command& firstSubCommand, std::vector<ListName>& listNames);
     void autocompleteListActions(const Command& firstSubCommand, Command& command);
     // list rules [remove|pause|resume {id}]

@@ -28,6 +28,7 @@
 #include "../UseCase/RemoveUseCase.h"
 #include "../UseCase/ResetUseCase.h"
 #include "../UseCase/RestoreUseCase.h"
+#include "../UseCase/SetTypeUseCase.h"
 #include "../UseCase/ShowListUseCase.h"
 #include "../UseCase/ShowUseCase.h"
 #include "../UseCase/StatsUseCase.h"
@@ -121,6 +122,9 @@ CommandRouter::execute(Command& command, ListName& currentList)
         case CommandRegistry::DECREASE:
             PriorityUseCase(ioService, listItemService, listService, configService, themeService)
                 .execute(command, currentList, "decrease");
+            return;
+        case CommandRegistry::SET:
+            SetTypeUseCase(ioService, listItemService, listService, themeService).execute(command, currentList);
             return;
         case CommandRegistry::STATUS:
             StatusUseCase(ioService, listItemService, listService, configService, themeService)

@@ -438,6 +438,43 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE(*(*listItemEntity2.priority()).getName() == "optional");
     }
 
+    SECTION("set type — only a defined type, never the one the item already has")
+    {
+        REQUIRE_THROWS_AS(listItemService.setType("aaaa", listName, "task"), std::invalid_argument);
+        REQUIRE_THROWS_AS(listItemService.setType("aaaa", listName, "default"), std::invalid_argument);
+        REQUIRE_THROWS(listItemService.setType("zzzz", listName, "bug"));
+
+        const time_t before = *listItemService.find("aaaa", listName).getUpdatedAt();
+        REQUIRE_NOTHROW(listItemService.setType("aaaa", listName, "bug"));
+        REQUIRE(*listItemService.find("aaaa", listName).getUpdatedAt() > before);
+
+        listItemRepository.resetCache("");
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "bug");
+    }
+
+    SECTION("updateType: writes only a different type, refuses an unknown one")
+    {
+        REQUIRE_THROWS_AS(listItemService.updateType("aaaa", listName, "task"), std::invalid_argument);
+        REQUIRE_FALSE(listItemService.updateType("aaaa", listName, TypeService::DEFAULT_SLUG));
+        REQUIRE(listItemService.updateType("aaaa", listName, "external"));
+        REQUIRE_FALSE(listItemService.updateType("aaaa", listName, "external"));
+        listItemRepository.resetCache("");
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "external");
+    }
+
+    SECTION("add — with a defined type, an unknown one adds nothing")
+    {
+        const size_t count = listItemService.get(listName).size();
+        REQUIRE_THROWS_AS(listItemService.add(listName, "typed", nullptr, nullptr, 0, "", "", "task"),
+                          std::invalid_argument);
+        REQUIRE(listItemService.get(listName).size() == count);
+
+        const std::string id = listItemService.add(listName, "typed", nullptr, nullptr, 0, "", "", "feature");
+        REQUIRE(listItemService.get(listName).size() == count + 1);
+        listItemRepository.resetCache("");
+        REQUIRE(listItemService.find(id, listName).getTypeSlug() == "feature");
+    }
+
     SECTION("set status")
     {
         std::string id = "aaaa";
@@ -1092,6 +1129,19 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         listItemRepository.resetCache("");
         REQUIRE(listItemService.hasLegacyRowLayout(tempListName));
         REQUIRE_FALSE(listItemService.hasLegacyRowLayout(tempListName2));
+    }
+
+    SECTION("hasRowsWithoutType: detects 9-column rows in the list, its archive or its delete list")
+    {
+        REQUIRE_FALSE(listItemService.hasRowsWithoutType(tempListName));
+
+        jsonService.load(
+            configService.getListDeleteFilePathFromFilePath(configService.getListFilePath("tempListName")));
+        jsonService.write({ { "eeeea", "", "no type", "normal", "queued", "0", "0", "1", "1" } });
+        listItemRepository.resetCache("");
+        REQUIRE(listItemService.hasRowsWithoutType(tempListName));
+        REQUIRE_FALSE(listItemService.hasLegacyRowLayout(tempListName));
+        REQUIRE_FALSE(listItemService.hasRowsWithoutType(tempListName2));
     }
 
     SECTION("restore: unknown id throws")

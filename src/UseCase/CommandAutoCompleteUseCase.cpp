@@ -61,7 +61,7 @@ CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
             return true;
         } else if (command.hasOption("to") && isItemIdTarget(command) &&
                    !isValidListItemId(command.getOption("to"), listName)) {
-            // add / attach --to {id}: the target is a parent item of the current list
+            // add / attach --to {id}: the target is a parent item of the current list; set --to {id}: an item
             try {
                 std::vector<ListName> listNames = { listName };
                 showListItemId(listNames);
@@ -89,6 +89,10 @@ CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
             } catch (std::exception& e) {
                 return true;
             }
+            return true;
+        } else if (command.hasOption("type") && !listItemService.type().isSlugValid(command.getOption("type"))) {
+            // add / edit / append / prepend --type {type}
+            ioService.print(listItemService.type().getSlugsAsString());
             return true;
         } else if (command.hasOption("status") && !listItemService.status().isNameValid(command.getOption("status"))) {
             try {
@@ -265,6 +269,15 @@ CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
         }
 
         return true;
+    } else if (CommandService::isCommand(firstSubCommand, "set")) {
+        try {
+            std::vector<ListName> listNames = { listName };
+            autocompleteType(firstSubCommand, listNames);
+        } catch (std::exception& e) {
+            return true;
+        }
+
+        return true;
     } else if (CommandService::isCommand(firstSubCommand, "status")) {
         try {
             std::vector<ListName> listNames = { listName };
@@ -362,6 +375,27 @@ CommandAutoCompleteUseCase::autocompletePriority(const Command& firstSubCommand,
         return;
     }
     ioService.print(priorityList);
+}
+
+void
+CommandAutoCompleteUseCase::autocompleteType(const Command& firstSubCommand, std::vector<ListName>& listNames)
+{
+    // set {type} --to {ids}: the types; after the type, nothing until --to (which suggests the ids), then the
+    // other ids
+    const std::string typeList = listItemService.type().getSlugsAsString();
+
+    if (commandService.hasSubCommand(firstSubCommand)) {
+        Command secondSubCommand = commandService.getSubCommand(firstSubCommand);
+        if (!StringHelpers::containsWord(typeList, secondSubCommand.getName())) {
+            ioService.print(typeList);
+            return;
+        }
+        if (secondSubCommand.hasOption("to")) {
+            autocompleteIdIndefinitely(secondSubCommand, listNames);
+        }
+        return;
+    }
+    ioService.print(typeList);
 }
 
 void
@@ -521,7 +555,8 @@ CommandAutoCompleteUseCase::isItemIdTarget(Command& command)
     }
 
     Command subCommand = commandService.getSubCommand(command);
-    return CommandService::isCommand(subCommand, "add") || CommandService::isCommand(subCommand, "attach");
+    return CommandService::isCommand(subCommand, "add") || CommandService::isCommand(subCommand, "attach") ||
+           CommandService::isCommand(subCommand, "set");
 }
 
 bool
