@@ -57,12 +57,12 @@ class Theme
     std::string buildDescriptionMark(const ListItemEntity& listItemEntity);
     // Line count of a description, at most 7 cells: "42 ln", "1k ln" (1,000-9,999), "99k ln", "+99k ln" (100,000+)
     static std::string formatLineCount(int lines);
-    // Color of the title text: the status color, soft gray for a low priority item (up to normal) whose
-    // status has no color of its own
+    // Color of the title text (and of the description mark): the status color
     std::string titleColor(const ListItemEntity& listItemEntity);
-    // The title with the description mark: wide terminals put the mark column on the status line (last line),
-    // narrow ones at the end of the first line
-    std::string buildValueWithDescription(const ListItemEntity& listItemEntity, const int leftOffset);
+    // The title, then the description mark and rightColumns (status, date): on the first line of a wrapped title
+    std::string buildValueWithDescription(const ListItemEntity& listItemEntity,
+                                          const int leftOffset,
+                                          const std::string& rightColumns = "");
     std::string buildDate(const ListItemEntity& listItemEntity);
     std::string buildPriorityCounts(const ListCountSummary& summary);
     // Icon and terminal color of a priority, as PriorityService defines them: the stats lines match the rows

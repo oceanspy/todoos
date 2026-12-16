@@ -288,17 +288,14 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
 
     // ---- titleColor -------------------------------------------------------------
 
-    SECTION("titleColor — soft gray up to normal, the text color above")
+    SECTION("titleColor — the text color for every priority (no gray: unreadable on light themes)")
     {
-        for (const std::string priority : { "optional", "minor", "normal" }) {
-            REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", priority, "queued", listName)) == SOFT_GRAY);
-        }
-        for (const std::string priority : { "major", "critical" }) {
+        for (const std::string priority : { "optional", "minor", "normal", "major", "critical" }) {
             REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", priority, "queued", listName)) == WHITE);
         }
     }
 
-    SECTION("titleColor — a status color wins over the low priority gray; closed rows stay gray")
+    SECTION("titleColor — the status color; closed rows stay gray")
     {
         REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", "minor", "started", listName)) == LIGHT_YELLOW);
         REQUIRE(theme.titleColor(buildOpenItem("aaaa", "v", "optional", "blocked", listName)) == MAGENTA);
@@ -309,7 +306,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
     {
         ListItemEntity low = buildOpenItem("aaaa", "low task", "minor", "queued", listName);
         ListItemEntity high = buildOpenItem("bbbb", "high task", "major", "queued", listName);
-        REQUIRE(theme.buildValue(low, 0).find(std::string(SOFT_GRAY) + "low task") != std::string::npos);
+        REQUIRE(theme.buildValue(low, 0).find(std::string(WHITE) + "low task") != std::string::npos);
         REQUIRE(theme.buildValue(high, 0).find(std::string(WHITE) + "high task") != std::string::npos);
     }
 
@@ -443,7 +440,7 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
                 StringHelpers::countCharsWithoutBashCodes(narrowTheme.buildValueWithDescription(shortItem, 0)));
     }
 
-    SECTION("buildValueWithDescription — wide, wrapped title: the label column is on the last line")
+    SECTION("buildValueWithDescription — wide, wrapped title: the label and right columns end the first line")
     {
         ListItemEntity item = buildOpenItem(
             "aaaa",
@@ -452,12 +449,17 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
             "queued",
             listName);
         item.setHasDescription(true);
-        std::string result = theme.buildValueWithDescription(item, 0);
+        std::string result = theme.buildValueWithDescription(item, 0, "|columns|");
 
-        const size_t lastLineStart = result.rfind('\n');
-        REQUIRE(lastLineStart != std::string::npos);
-        REQUIRE(result.substr(lastLineStart).find(Theme::DESCRIPTION_MARK) != std::string::npos);
-        REQUIRE(result.substr(0, lastLineStart).find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        const size_t firstLineEnd = result.find('\n');
+        REQUIRE(firstLineEnd != std::string::npos);
+        const std::string firstLine = result.substr(0, firstLineEnd);
+        REQUIRE(firstLine.find(Theme::DESCRIPTION_MARK) != std::string::npos);
+        REQUIRE(firstLine.ends_with("|columns|"));
+        REQUIRE(result.substr(firstLineEnd).find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        REQUIRE(result.substr(firstLineEnd).find("|columns|") == std::string::npos);
+        // Nothing follows the last line: no trailing padding
+        REQUIRE_FALSE(result.ends_with(" "));
     }
 
     // ---- buildStatus ------------------------------------------------------------
@@ -947,10 +949,10 @@ TEST_CASE("Theme child rows", "[ThemeAbstract]")
             REQUIRE(textColumn(last[i]) == connectorColumn + 3);
         }
 
-        // the last line ends at the same column as a top-level row's last line
+        // the first line (with the right columns) ends at the same column as a top-level row's first line
         std::vector<std::string> topLevel = visibleLines(theme.printListRow(item, true));
-        REQUIRE(StringHelpers::countCharsWithoutBashCodes(last.back()) ==
-                StringHelpers::countCharsWithoutBashCodes(topLevel.back()));
+        REQUIRE(StringHelpers::countCharsWithoutBashCodes(last[0]) ==
+                StringHelpers::countCharsWithoutBashCodes(topLevel[0]));
     }
 
     installation.wipe();
@@ -1076,7 +1078,7 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
         REQUIRE(row.find(std::string(GRAY) + Theme::DESCRIPTION_MARK) != std::string::npos);
     }
 
-    SECTION("breakpoint: 120 columns gets the icon on the first line, 121 the label on the status line")
+    SECTION("breakpoint: 120 columns gets the icon on the first line, 121 the label and status on it")
     {
         Default atNarrow(ioService, listService, listItemService, 120, 120);
         Default atWide(ioService, listService, listItemService, 121, 121);
@@ -1093,8 +1095,10 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
 
         std::vector<std::string> wideRow = visibleLines(atWide.printListRow(described("aaaa", veryLongValue), true));
         REQUIRE(wideRow.size() >= 2);
-        REQUIRE(wideRow.back().find("0 ln " + std::string(Theme::DESCRIPTION_MARK)) != std::string::npos);
-        REQUIRE(wideRow[0].find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        REQUIRE(wideRow[0].find("0 ln " + std::string(Theme::DESCRIPTION_MARK)) != std::string::npos);
+        REQUIRE(wideRow[0].find("queued") != std::string::npos);
+        REQUIRE(wideRow.back().find(Theme::DESCRIPTION_MARK) == std::string::npos);
+        REQUIRE(wideRow.back().find("queued") == std::string::npos);
         REQUIRE(widestLine(wideRow) <= 121);
     }
 
@@ -1172,10 +1176,10 @@ TEST_CASE("Theme description mark layout", "[ThemeAbstract]")
             REQUIRE(widestLine(emojiRow) <= width - margin);
             REQUIRE(widestLine(childRow) <= width - margin);
             if (Theme::isWide(width)) {
-                // Status line: the label and the status start at the same column as on a plain row
-                REQUIRE(displayColumnOf(emojiRow.back(), "0 ln") == displayColumnOf(asciiRow.back(), "0 ln"));
-                REQUIRE(displayColumnOf(emojiRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
-                REQUIRE(displayColumnOf(childRow.back(), "queued") == displayColumnOf(asciiRow.back(), "queued"));
+                // First line: the label and the status start at the same column as on a plain row
+                REQUIRE(displayColumnOf(emojiRow[0], "0 ln") == displayColumnOf(asciiRow[0], "0 ln"));
+                REQUIRE(displayColumnOf(emojiRow[0], "queued") == displayColumnOf(asciiRow[0], "queued"));
+                REQUIRE(displayColumnOf(childRow[0], "queued") == displayColumnOf(asciiRow[0], "queued"));
             } else {
                 REQUIRE(displayColumnOf(emojiRow[0], Theme::DESCRIPTION_MARK) ==
                         displayColumnOf(asciiRow[0], Theme::DESCRIPTION_MARK));

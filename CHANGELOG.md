@@ -12,7 +12,6 @@
   `Linux/Zsh/_todoos` after upgrading, otherwise zsh completion stops working.
 - Priority icons, one shape per level: `optional` `✦`, `minor` `▸`, `normal` `◆`, `major` `▲`, `critical` `▣`,
   in light gray / blue / green / yellow / white (standard terminal colors, they follow the terminal theme).
-  The title of an item up to `normal` is soft gray, unless its status gives it a color (started, paused…).
   The stats lines use the same icons and colors as the rows.
 - Items with a description show the hollow icon (`✧ ▹ ◇ △ ▢`) and a mark in the color of their title:
   `12 ln ✎` (the description's line count, right-aligned before the icon; `1k ln`…`99k ln`, `+99k ln`) before the status on wide terminals, `✎` at the end of the first line on narrow ones. The mark

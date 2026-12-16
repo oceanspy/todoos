@@ -188,12 +188,8 @@ Theme::buildPriority(const ListItemEntity& listItemEntity)
 std::string
 Theme::titleColor(const ListItemEntity& listItemEntity)
 {
-    const std::string statusColor = (*listItemEntity.status()).getColor();
-    const bool lowPriority = *(*listItemEntity.priority()).getId() <= PriorityService::NORMAL;
-    if (lowPriority && statusColor == WHITE) {
-        return SOFT_GRAY;
-    }
-    return statusColor;
+    // The status color, whatever the priority: a gray for low priorities was unreadable on light themes
+    return (*listItemEntity.status()).getColor();
 }
 
 std::string
@@ -237,24 +233,32 @@ Theme::buildDescriptionMark(const ListItemEntity& listItemEntity)
 }
 
 std::string
-Theme::buildValueWithDescription(const ListItemEntity& listItemEntity, const int leftOffset)
+Theme::buildValueWithDescription(const ListItemEntity& listItemEntity,
+                                 const int leftOffset,
+                                 const std::string& rightColumns)
 {
     const std::string value = buildValue(listItemEntity, leftOffset);
-    const std::string mark = buildDescriptionMark(listItemEntity);
+    const std::string columns = buildDescriptionMark(listItemEntity) + rightColumns;
     const size_t firstLineEnd = value.find('\n');
-    if (wideDescription || mark.empty() || firstLineEnd == std::string::npos) {
-        // The last line is padded to the title width: the mark lines up after it
-        return value + mark;
+    if (firstLineEnd == std::string::npos) {
+        // One line, padded to the title width: the columns line up after it
+        return value + columns;
+    }
+    if (columns.empty()) {
+        return value;
     }
 
-    // Narrow, wrapped title: pad the first line to the title width, then the mark
+    // Wrapped title: pad the first line to the title width, then the columns
     std::string firstLine = value.substr(0, firstLineEnd);
     const int titleWidth = consoleRowLength - leftOffset - idColumnExtraLength() - descriptionColumnLength;
     const int padding = titleWidth - static_cast<int>(StringHelpers::countCharsWithoutBashCodes(firstLine));
     if (padding > 0) {
         firstLine += std::string(padding, ' ');
     }
-    return firstLine + mark + value.substr(firstLineEnd);
+    // The last line is padded to the title width too: drop that padding, nothing follows it any more
+    std::string rest = value.substr(firstLineEnd);
+    rest.erase(rest.find_last_not_of(' ') + 1);
+    return firstLine + columns + rest;
 }
 
 std::string

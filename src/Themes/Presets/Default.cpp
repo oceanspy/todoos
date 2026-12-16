@@ -124,11 +124,10 @@ Default::printListRow(const ListItemEntity& listItemEntity, bool hideListNameInL
         listNameLeftOffset = 12;
         line += StringHelpers::adjustStringLength((*listItemEntity.getListName()).getName() + " ", LISTNAME_LENGTH);
     }
-    line += buildValueWithDescription(listItemEntity, listNameLeftOffset);
-    if (isWide(consoleRowMaxLength)) {
-        line += buildStatus(listItemEntity);
-        line += buildDate(listItemEntity);
-    }
+    // Status and date go on the first line of a wrapped title, with the description mark
+    const std::string rightColumns =
+        isWide(consoleRowMaxLength) ? buildStatus(listItemEntity) + buildDate(listItemEntity) : "";
+    line += buildValueWithDescription(listItemEntity, listNameLeftOffset, rightColumns);
     return line;
 }
 
