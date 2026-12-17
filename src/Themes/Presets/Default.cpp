@@ -40,7 +40,7 @@ Default::printMultipleListTitles(std::vector<ListName>& listNames)
 
     ListName temporaryName = ListName(names, variant);
 
-    std::string line1 = " > " + buildListTitle(temporaryName);
+    std::string line1 = " > " + buildListTitle(temporaryName) + buildListTitleSuffix(temporaryName);
     std::string line2 = "   " + buildListLastUpdate(summary.getLastUpdate());
     std::string line3 = "   " + StringHelpers::colorize("──────────────────────────────", GRAY);
     std::string line4 = "   " + buildShortStatsCounts(summary);
@@ -58,7 +58,7 @@ Default::printListTitle(ListName& listName)
 {
     ListCountSummary summary = listItemService.getCountSummary({ listName });
 
-    std::string line1 = " > " + buildListTitle(listName) + buildListSourceSuffix(listName);
+    std::string line1 = " > " + buildListTitle(listName) + buildListTitleSuffix(listName);
     std::string line2 = "   " + buildListLastUpdate(summary.getLastUpdate());
     std::string line3 = "   " + StringHelpers::colorize("──────────────────────────────", GRAY);
     std::string line4 = "   " + buildShortStatsCounts(summary);

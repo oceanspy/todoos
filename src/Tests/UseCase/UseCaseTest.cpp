@@ -34,6 +34,8 @@
 #include "../Mock/MockAppInitialization.h"
 #include "../Mock/MockAppInstallation.h"
 #include <catch2/catch_test_macros.hpp>
+#include <iostream>
+#include <sstream>
 
 // ---------------------------------------------------------------------------
 // ShowUseCase
@@ -99,6 +101,49 @@ TEST_CASE("ShowUseCase", "[UseCase][Show]")
         REQUIRE_NOTHROW(
             ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
                 .execute(command, currentList));
+    }
+
+    SECTION("describeFilters — the filters of the command, in the order they apply; empty for none")
+    {
+        Command none("show", {}, {}, "show");
+        REQUIRE(ShowUseCase::describeFilters(none).empty());
+        Command all("show",
+                    {},
+                    { { "type", "bug" },
+                      { "status", "queued" },
+                      { "priority", "major" },
+                      { "deadline", "next-week" },
+                      { "described", "" } },
+                    "show -T bug -s queued -p major -x next-week -d");
+        REQUIRE(ShowUseCase::describeFilters(all) ==
+                "priority major+, status queued, type bug, deadline next-week, described");
+    }
+
+    SECTION("show -T {type} shows only the items of that type")
+    {
+        Command command("show", {}, { { "type", "chore" } }, "show -T chore");
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
+        PriorityService priorityService;
+        StatusService statusService;
+        ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
+        DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+        ListItemService listItemService(
+            ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+        ListRepository listRepository(configService, storagePtr.get());
+        ListService listService(ioService, configService, listRepository, bus);
+        ListName currentList = CurrentList(configService).determine(command);
+        listItemService.setType("bbbb", currentList, "chore");
+
+        ThemeService themeService(ioService, configService, listService, listItemService);
+        std::ostringstream output;
+        std::streambuf* coutBuffer = std::cout.rdbuf(output.rdbuf());
+        ShowUseCase(ioService, help, commandService, configService, listService, listItemService, themeService)
+            .execute(command, currentList);
+        std::cout.rdbuf(coutBuffer);
+
+        REQUIRE(output.str().find("bbbb") != std::string::npos);
+        REQUIRE(output.str().find("aaaa") == std::string::npos);
+        listItemService.setType("bbbb", currentList, TypeService::DEFAULT_SLUG);
     }
 }
 

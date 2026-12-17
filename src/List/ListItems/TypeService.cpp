@@ -75,6 +75,13 @@ TypeService::isSlugValid(const std::string& slug) const
                                [&slug](const TypeEntity& type) { return type.getSlug() == slug && !type.isDeleted(); });
 }
 
+bool
+TypeService::isSlugKnown(const std::string& slug) const
+{
+    return slug == DEFAULT_SLUG ||
+           std::ranges::any_of(getCatalogue(), [&slug](const TypeEntity& type) { return type.getSlug() == slug; });
+}
+
 std::vector<std::string>
 TypeService::getSlugs() const
 {

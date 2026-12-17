@@ -106,7 +106,7 @@ TEST_CASE("HelpPrinter tests", "[HelpPrinter]")
         }
 
         // and the option hints column
-        const long hintColumn = columnOf("[-p] [-s] [-x] [-A]");
+        const long hintColumn = columnOf("[-p] [-s] [-T] [-x] [-A]");
         for (const std::string hint : { "[-f] [-F]",
                                         "[-f] switch parent",
                                         "[-f] all, on a parent",

@@ -59,6 +59,8 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
             Command editType(name, { "aaaa", "new" }, { { "type", "bug" } }, name + " aaaa new --type bug");
             REQUIRE(CommandRegistry::isCommandValidWithOptions(editType) == true);
         }
+        Command showType("show", {}, { { "type", "bug" } }, "show --type bug");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(showType) == true);
         Command removeType("remove", { "aaaa" }, { { "type", "bug" } }, "remove aaaa --type bug");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(removeType) == false);
     }

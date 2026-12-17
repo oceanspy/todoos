@@ -16,6 +16,7 @@ ShowAction::execute(std::vector<ListItemEntity>& listItems, ListName& listName, 
 {
     ListItemService::groupChildren(listItems);
     auto theme = themeService.adaptConsoleRowLengthWithMaxItemValueLength(listItems).getTheme();
+    theme->setFilter(filter);
     theme->print(listName, listItems, showListName, showTitle);
 }
 
@@ -28,5 +29,12 @@ ShowAction::executeMultipleList(std::vector<ListItemEntity>& listItems, std::vec
 
     ListItemService::groupChildren(listItems);
     auto theme = themeService.adaptConsoleRowLengthWithMaxItemValueLength(listItems).getTheme();
+    theme->setFilter(filter);
     theme->printMultipleList(listNames, listItems);
+}
+
+void
+ShowAction::setFilter(const std::string& filter)
+{
+    this->filter = filter;
 }

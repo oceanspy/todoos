@@ -21,7 +21,7 @@ Theme::print(ListName& listName, std::vector<ListItemEntity> listItems, bool sho
     }
 
     if (listItems.empty() && showTitle) {
-        ioService.print(" No items found.");
+        ioService.print(buildEmptyRow());
         return;
     }
 
@@ -42,13 +42,23 @@ Theme::buildListSource(const ListName& listName)
     return StringHelpers::colorize("List chosen by " + listName.getSource(), GRAY);
 }
 
-std::string
-Theme::buildListSourceSuffix(const ListName& listName)
+void
+Theme::setFilter(const std::string& filter)
 {
-    if (listName.getSource().empty()) {
+    this->filter = filter;
+}
+
+std::string
+Theme::buildListTitleSuffix(const ListName& listName) const
+{
+    std::string suffix = filter.empty() ? "" : "filter: " + filter;
+    if (!listName.getSource().empty()) {
+        suffix += (suffix.empty() ? "" : " \xC2\xB7 ") + listName.getSource();
+    }
+    if (suffix.empty()) {
         return "";
     }
-    return "  " + StringHelpers::colorize("\xC2\xB7 " + listName.getSource(), GRAY);
+    return "  " + StringHelpers::colorize("\xC2\xB7 " + suffix, GRAY);
 }
 
 void
@@ -63,7 +73,7 @@ Theme::printMultipleList(std::vector<ListName>& listNames, std::vector<ListItemE
     printListSeparator();
 
     if (listItems.empty()) {
-        ioService.print(" No items found.");
+        ioService.print(buildEmptyRow());
         return;
     }
 
@@ -123,6 +133,13 @@ Theme::buildTypeLine(const ListItemEntity& listItemEntity) const
         return StringHelpers::colorize("│", GRAY);
     }
     return StringHelpers::colorize("┃", *(*listItemEntity.status()).isClosed() ? std::string(GRAY) : color);
+}
+
+std::string
+Theme::buildEmptyRow() const
+{
+    // The type line runs down to it, as along the rows
+    return StringHelpers::colorize("│", GRAY) + " No items found.";
 }
 
 std::string

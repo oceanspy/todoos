@@ -281,6 +281,11 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
                 std::string::npos);
     }
 
+    SECTION("empty list — the type line runs down to \"No items found.\"")
+    {
+        REQUIRE(theme.buildEmptyRow() == StringHelpers::colorize("│", GRAY) + " No items found.");
+    }
+
     SECTION("closed typed item — heavy line and tag in gray")
     {
         ListItemEntity done = buildClosedItem("aaaa", "test value", listName);
@@ -353,11 +358,18 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
                 StringHelpers::colorize("List chosen by rule \xC2\xB7 dir: ~/work", GRAY));
     }
 
-    SECTION("buildListSourceSuffix — empty without a source, grayed \"· {source}\" after the name with one")
+    SECTION("buildListTitleSuffix — grayed after the name: the filter, then what chose the list")
     {
-        REQUIRE(Theme::buildListSourceSuffix(ListName("work", "default")).empty());
-        REQUIRE(Theme::buildListSourceSuffix(ListName("work", "default", "rule \xC2\xB7 dir: ~/work")) ==
+        const ListName plain("work", "default");
+        const ListName ruled("work", "default", "rule \xC2\xB7 dir: ~/work");
+        REQUIRE(theme.buildListTitleSuffix(plain).empty());
+        REQUIRE(theme.buildListTitleSuffix(ruled) ==
                 "  " + StringHelpers::colorize("\xC2\xB7 rule \xC2\xB7 dir: ~/work", GRAY));
+
+        theme.setFilter("type bug");
+        REQUIRE(theme.buildListTitleSuffix(plain) == "  " + StringHelpers::colorize("\xC2\xB7 filter: type bug", GRAY));
+        REQUIRE(theme.buildListTitleSuffix(ruled) ==
+                "  " + StringHelpers::colorize("\xC2\xB7 filter: type bug \xC2\xB7 rule \xC2\xB7 dir: ~/work", GRAY));
     }
 
     SECTION("buildId — open item contains the ID")

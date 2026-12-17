@@ -27,7 +27,7 @@ class IOService
     bool hasPrintedError() const;
 
   protected:
-    const std::string& channel;
+    const std::string channel;
     std::string lastOutput = "";
     bool errorPrinted = false;
 };

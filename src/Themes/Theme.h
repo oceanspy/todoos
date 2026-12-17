@@ -57,6 +57,8 @@ class Theme
     // Type line: its own column before the ids, "│" for an untyped item and a heavy "┃" in the type color for
     // a typed one (gray once closed). It runs along the wrapped lines of the title.
     static const int TYPE_LINE_LENGTH = 1;
+    // "│ No items found.": the row of an empty list
+    std::string buildEmptyRow() const;
     std::string buildTypeLine(const ListItemEntity& listItemEntity) const;
     // "· Feature" (the name of the type) put after the title, "" for the default type
     std::string typeTag(const ListItemEntity& listItemEntity) const;
@@ -96,8 +98,11 @@ class Theme
 
     // "List chosen by {source}" in gray, "" when listName has no source
     static std::string buildListSource(const ListName& listName);
-    // "  · {source}" in gray, to put after the list name; "" when listName has no source
-    static std::string buildListSourceSuffix(const ListName& listName);
+    // What the rows are filtered by (show -p / -s / -T / -x / -d), "" for none: shown in the list title
+    void setFilter(const std::string& filter);
+    // "  · filter: {filter} · {source}" in gray, after the list name: the filter first, then what chose the list;
+    // "" when there is neither
+    std::string buildListTitleSuffix(const ListName& listName) const;
 
     // Pure virtual — theme-specific
     virtual void printListTitle(ListName& listName) = 0;
@@ -130,6 +135,7 @@ class Theme
     // otherwise. descriptionColumnLength is 0 when no row has a description
     bool wideDescription = false;
     std::string descriptionMark = DESCRIPTION_MARK;
+    std::string filter;
     int descriptionColumnLength = NARROW_DESCRIPTION_LENGTH;
     int shownDescriptionColumnLength() const;
     int statsWhenLength = 0;

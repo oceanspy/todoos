@@ -138,7 +138,7 @@ HelpPrinter::helpListForCli()
         return std::string(3 + COMMAND_WIDTH + DESC_WIDTH, ' ') + color + text + RST;
     };
     auto note = [&](const std::string& text) { return "     " + DIM + text + RST; };
-    const Parts FILTERS = { { "[-p]", BLU }, { "[-s]", BLU }, { "[-x]", BLU } };
+    const Parts FILTERS = { { "[-p]", BLU }, { "[-s]", BLU }, { "[-T]", BLU }, { "[-x]", BLU } };
     auto withFlags = [&](Parts parts, const std::vector<std::string>& flags) {
         for (const std::string& f : flags) {
             parts.push_back({ "[" + f + "]", CYN });
@@ -173,7 +173,7 @@ HelpPrinter::helpListForCli()
         option("-t/--to {id}", "Parent item", "add, attach"),
         option("-t/--to {newId}", "New item id", "reassign"),
         option("-i/--id {id}", "Id of the new item", "add"),
-        option("-T/--type {type}", "Set type", "add, edit, append, prepend"),
+        option("-T/--type {type}", "Filter/set type"),
         option("-C {list}", "Children from list", "add"),
         note("long form: --create-attached-from-list {list}"),
         option("-w/--when dir:{path}", "Add a list rule", "use"),

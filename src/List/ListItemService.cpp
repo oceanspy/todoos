@@ -1422,6 +1422,16 @@ ListItemService::filterStatus(std::vector<ListItemEntity>& listItems, const std:
 }
 
 void
+ListItemService::filterType(std::vector<ListItemEntity>& listItems, const std::string& typeSlug)
+{
+    if (!type().isSlugKnown(typeSlug)) {
+        throw std::invalid_argument("Type: " + typeSlug + " not found.");
+    }
+
+    std::erase_if(listItems, [&typeSlug](const ListItemEntity& item) { return item.getTypeSlug() != typeSlug; });
+}
+
+void
 ListItemService::filterDeadlineBefore(std::vector<ListItemEntity>& listItems, const time_t timestamp)
 {
     listItems.erase(std::remove_if(listItems.begin(),

@@ -18,8 +18,11 @@ class ShowAction
                  bool showListName = true,
                  bool showTitle = true);
     void executeMultipleList(std::vector<ListItemEntity>& listItems, std::vector<ListName>& listNames);
+    // What the items were filtered by, shown in the list title ("" for none)
+    void setFilter(const std::string& filter);
 
   private:
+    std::string filter;
     IOService& ioService;
     ListService& listService;
     ListItemService& listItemService;

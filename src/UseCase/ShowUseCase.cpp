@@ -24,6 +24,34 @@ ShowUseCase::ShowUseCase(IOService& ioService,
 {
 }
 
+std::string
+ShowUseCase::describeFilters(Command& command)
+{
+    // In the order the filters are applied
+    std::vector<std::string> filters;
+    if (command.hasOption("priority")) {
+        filters.push_back("priority " + command.getOption("priority") + "+");
+    }
+    if (command.hasOption("status")) {
+        filters.push_back("status " + command.getOption("status"));
+    }
+    if (command.hasOption("type")) {
+        filters.push_back("type " + command.getOption("type"));
+    }
+    if (command.hasOption("deadline")) {
+        filters.push_back("deadline " + command.getOption("deadline"));
+    }
+    if (command.hasOption("described")) {
+        filters.push_back("described");
+    }
+
+    std::string description;
+    for (const std::string& filter : filters) {
+        description += (description.empty() ? "" : ", ") + filter;
+    }
+    return description;
+}
+
 void
 ShowUseCase::filterListItemsWithOptions(Command& command, std::vector<ListItemEntity>& listItems)
 {
@@ -42,6 +70,16 @@ ShowUseCase::filterListItemsWithOptions(Command& command, std::vector<ListItemEn
         try {
             int status = listItemService.status().getIdFromName(command.getOption("status"));
             listItemService.filterStatus(listItems, { status });
+        } catch (std::invalid_argument& e) {
+            ioService.br();
+            ioService.error(e.what());
+            ioService.br();
+            return;
+        }
+    }
+    if (command.hasOption("type")) {
+        try {
+            listItemService.filterType(listItems, command.getOption("type"));
         } catch (std::invalid_argument& e) {
             ioService.br();
             ioService.error(e.what());
@@ -87,6 +125,7 @@ ShowUseCase::execute(Command& command, ListName& currentList)
         }
 
         ShowAction show(ioService, listService, listItemService, themeService);
+        show.setFilter(describeFilters(command));
         try {
             show.executeMultipleList(allListItems, listNames);
         } catch (std::exception& e) {
@@ -135,6 +174,7 @@ ShowUseCase::execute(Command& command, ListName& currentList)
         }
 
         ShowAction show(ioService, listService, listItemService, themeService);
+        show.setFilter(describeFilters(command));
 
         try {
             if (listNames.size() > 1) {
@@ -167,6 +207,7 @@ ShowUseCase::execute(Command& command, ListName& currentList)
     listService.createListName(currentList.getName(), currentList.getVariant());
     ListName listName = currentList;
     ShowAction show(ioService, listService, listItemService, themeService);
+    show.setFilter(describeFilters(command));
 
     std::vector<ListItemEntity> listItems = listItemService.get(listName);
     filterListItemsWithOptions(command, listItems);

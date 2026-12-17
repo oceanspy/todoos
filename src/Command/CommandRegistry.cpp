@@ -276,7 +276,7 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
             }
         } else if (option.first == "type") {
             const std::string name = CommandShortcut::getCommandName(command.getName());
-            if (name == "add" || name == "edit" || name == "append" || name == "prepend" ||
+            if (name == "show" || name == "add" || name == "edit" || name == "append" || name == "prepend" ||
                 command.getName() == Command::COMMAND_AUTOCOMPLETE) {
                 return true;
             }

@@ -95,6 +95,30 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE(*listItems4[0].getId() == "aaaa");
     }
 
+    SECTION("filterType: the items of that type, a removed type included; an unknown type throws")
+    {
+        listItemService.setType("bbbb", listName, "chore");
+
+        std::vector<ListItemEntity> chores = listItemService.get(listName);
+        listItemService.filterType(chores, "chore");
+        REQUIRE(chores.size() == 1);
+        REQUIRE(*chores[0].getId() == "bbbb");
+
+        std::vector<ListItemEntity> defaults = listItemService.get(listName);
+        listItemService.filterType(defaults, TypeService::DEFAULT_SLUG);
+        REQUIRE(defaults.size() == 1);
+        REQUIRE(*defaults[0].getId() == "aaaa");
+
+        listItemService.type().remove("chore");
+        std::vector<ListItemEntity> removed = listItemService.get(listName);
+        listItemService.filterType(removed, "chore");
+        REQUIRE(removed.size() == 1);
+
+        std::vector<ListItemEntity> unknown = listItemService.get(listName);
+        REQUIRE_THROWS_AS(listItemService.filterType(unknown, "task"), std::invalid_argument);
+        REQUIRE(unknown.size() == 2);
+    }
+
     SECTION("find")
     {
         ListItemEntity listItemEntity = listItemService.find("aaaa", listName);

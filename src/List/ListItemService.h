@@ -140,6 +140,8 @@ class ListItemService
     static std::string itemKey(const ListItemEntity& item, const std::string& id);
     void filterPriorityAbove(std::vector<ListItemEntity>& listItems, const int priority);
     void filterStatus(std::vector<ListItemEntity>& listItems, const std::vector<int>& statuses);
+    // Keeps the items of this type (show -T); throws for a type the catalogue never had
+    void filterType(std::vector<ListItemEntity>& listItems, const std::string& typeSlug);
     void filterDeadlineBefore(std::vector<ListItemEntity>& listItems, const time_t timestamp);
     void filterDescribed(std::vector<ListItemEntity>& listItems);
 

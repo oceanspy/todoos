@@ -26,6 +26,8 @@ class TypeService
     TypeEntity find(const std::string& slug) const;
     // True when the type can be given to an item: default, or an active catalogue type
     bool isSlugValid(const std::string& slug) const;
+    // True when the type is default or in the catalogue, removed ones included (show -T finds their items)
+    bool isSlugKnown(const std::string& slug) const;
     // The types that can be given, default first
     std::vector<std::string> getSlugs() const;
     // "default feature bug quick chore external "

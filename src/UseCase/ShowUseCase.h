@@ -22,6 +22,9 @@ class ShowUseCase
                 ListItemService& listItemService,
                 ThemeService& themeService);
     void execute(Command& command, ListName& currentList);
+    // The filters of the command, as shown in the list title: "priority major+, status queued, type bug,
+    // deadline next-week, described"; "" for none
+    static std::string describeFilters(Command& command);
 
   private:
     IOService& ioService;

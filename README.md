@@ -166,7 +166,7 @@ todoos [flags] [options] <command> [args]
 | `-t/--to {id}`         | Parent item for `add` and `attach` |
 | `-t/--to {newId}`      | New id for `reassign`              |
 | `-i/--id {id}`         | Id of the new item for `add`       |
-| `-T/--type {type}`     | Type for `add`, `edit`, `append`, `prepend` |
+| `-T/--type {type}`     | Filter `show`; type for `add`, `edit`, `append`, `prepend` |
 | `-t/--to {ids}`        | Items whose type `set` changes     |
 | `-C/--create-attached-from-list {list}` | `add`: attach one child per open top-level item of `{list}` (it keeps that item's priority and type; `-T` sets the type of all) |
 
@@ -186,7 +186,7 @@ todoos [flags] [options] <command> [args]
 
 | Command                 | Description                                     |
 |-------------------------|-------------------------------------------------|
-| `show`                  | Show items (`-p`, `-s`, `-x`, `-A`, `-d`, `-D`) |
+| `show`                  | Show items (`-p`, `-s`, `-T`, `-x`, `-A`, `-d`, `-D`) |
 | `add (a) {value}`       | Add item (`-p`, `-s`, `-x`, `-d`, `-i`, `-T`)   |
 | `edit (e) {id} {value}` | Edit item (`-p`, `-s`, `-x`, `-T`)              |
 | `append {id} {value}`   | Append text to item (`-T`)                      |
