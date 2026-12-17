@@ -48,6 +48,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../List/Rules/DirListRuleMatcher.cpp
         ../List/Rules/ListRuleService.cpp
         ../FileDataStorageRepositories/ListRuleRepository.cpp
+        ../FileDataStorageRepositories/TypeRepository.cpp
         ../UseCase/AddListRuleUseCase.cpp
         ../UseCase/ListRulesUseCase.cpp
         List/Rules/ListRuleEntityTest.cpp
@@ -157,6 +158,7 @@ add_executable(TestsRun Helpers/HelpersTest.cpp
         ../UseCase/FindUseCase.cpp
         ../UseCase/PriorityUseCase.cpp
         ../UseCase/SetTypeUseCase.cpp
+        ../UseCase/TypeUseCase.cpp
         ../UseCase/ResetUseCase.cpp
         ../UseCase/StatusUseCase.cpp
         ../UseCase/RemoveUseCase.cpp

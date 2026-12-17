@@ -73,7 +73,7 @@ ListItemService::add(ListName& listName,
         throw std::invalid_argument("Item value must not exceed 255 characters.");
     }
 
-    if (!typeService.isSlugValid(typeSlug)) {
+    if (!type().isSlugValid(typeSlug)) {
         throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
     }
 
@@ -589,7 +589,7 @@ ListItemService::setStatus(const std::string& id, ListName& listName, const std:
 void
 ListItemService::setType(const std::string& id, ListName& listName, const std::string& typeSlug)
 {
-    if (!typeService.isSlugValid(typeSlug)) {
+    if (!type().isSlugValid(typeSlug)) {
         throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
     }
 
@@ -601,7 +601,7 @@ ListItemService::setType(const std::string& id, ListName& listName, const std::s
 bool
 ListItemService::updateType(const std::string& id, ListName& listName, const std::string& typeSlug)
 {
-    if (!typeService.isSlugValid(typeSlug)) {
+    if (!type().isSlugValid(typeSlug)) {
         throw std::invalid_argument("Type: " + typeSlug + " is not valid.");
     }
 
@@ -948,7 +948,10 @@ ListItemService::status()
 TypeService&
 ListItemService::type()
 {
-    return typeService;
+    if (!typeService.has_value()) {
+        typeService.emplace(TypeRepository(ioService, configService.getTypesFilePath()));
+    }
+    return *typeService;
 }
 
 long

@@ -262,6 +262,25 @@ TEST_CASE("Theme non-virtual functions", "[ThemeAbstract]")
         REQUIRE(StringHelpers::stripBashCodes(value).rfind("test value · Bug ", 0) == 0);
     }
 
+    SECTION("removed type — still shown in its color; unknown type — its slug, in gray")
+    {
+        listItemService.type().add("spike", "light-cyan");
+        listItemService.type().remove("spike");
+        ListItemEntity spike = buildOpenItem("aaaa", "test value", "normal", "queued", listName);
+        spike.setTypeSlug("spike");
+        ListItemEntity unknown = buildOpenItem("bbbb", "test value", "normal", "queued", listName);
+        unknown.setTypeSlug("legacy");
+        theme.fitIdColumn({ spike, unknown });
+
+        REQUIRE(theme.buildTypeLine(spike) == StringHelpers::colorize("┃", LIGHT_CYAN));
+        REQUIRE(theme.buildValue(spike, 0).find(StringHelpers::colorize(StringHelpers::colorize("· Spike", LIGHT_CYAN),
+                                                                        ITALIC)) != std::string::npos);
+        REQUIRE(theme.buildTypeLine(unknown) == StringHelpers::colorize("┃", GRAY));
+        REQUIRE(theme.buildValue(unknown, 0)
+                    .find(StringHelpers::colorize(StringHelpers::colorize("· legacy", GRAY), ITALIC)) !=
+                std::string::npos);
+    }
+
     SECTION("closed typed item — heavy line and tag in gray")
     {
         ListItemEntity done = buildClosedItem("aaaa", "test value", listName);

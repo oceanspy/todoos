@@ -219,14 +219,15 @@ TEST_CASE("ListItemRepositoryTest", "[ListItemRepository]")
         installation.make();
     }
 
-    SECTION("a row with an unknown type is shown as an invalid item")
+    SECTION("a row with an unknown type is kept, with its type")
     {
         jsonService.load(configService.getListFilePath(listName.getName()));
         jsonService.write({ { "eeee", "", "typo", "normal", "chores", "queued", "0", "0", "1", "1" } });
         listItemRepository.resetCache("");
         std::vector<ListItemEntity> items = listItemRepository.get(listName);
         REQUIRE(items.size() == 1);
-        REQUIRE(*items[0].getId() == "xxxx");
+        REQUIRE(*items[0].getId() == "eeee");
+        REQUIRE(items[0].getTypeSlug() == "chores");
 
         installation.wipe();
         installation.make();

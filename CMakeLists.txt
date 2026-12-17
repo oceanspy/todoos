@@ -60,6 +60,8 @@ add_executable(todoos main.cpp
         src/List/Rules/ListRuleService.cpp
         src/List/Rules/ListRuleService.h
         src/FileDataStorageRepositories/ListRuleRepository.cpp
+        src/FileDataStorageRepositories/TypeRepository.cpp
+        src/FileDataStorageRepositories/TypeRepository.h
         src/FileDataStorageRepositories/ListRuleRepository.h
         src/UseCase/AddListRuleUseCase.cpp
         src/UseCase/AddListRuleUseCase.h
@@ -206,6 +208,8 @@ add_executable(todoos main.cpp
         src/UseCase/PriorityUseCase.h
         src/UseCase/SetTypeUseCase.cpp
         src/UseCase/SetTypeUseCase.h
+        src/UseCase/TypeUseCase.cpp
+        src/UseCase/TypeUseCase.h
         src/UseCase/ResetUseCase.cpp
         src/UseCase/ResetUseCase.h
         src/UseCase/StatusUseCase.cpp

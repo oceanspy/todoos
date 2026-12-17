@@ -29,6 +29,7 @@ class CommandRegistry
         INCREASE = 21,
         DECREASE = 22,
         SET = 23,
+        TYPE = 24,
         STATUS = 30,
         QUEUE = 31,
         START = 32,

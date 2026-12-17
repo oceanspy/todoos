@@ -22,6 +22,7 @@ class ListItemService
                     StatusService& statusService);
     PriorityService& priority();
     StatusService& status();
+    // The type catalogue
     TypeService& type();
     std::vector<ListItemEntity> get(ListName& listName);
     ListItemEntity find(const std::string& id, ListName& listName);
@@ -149,7 +150,8 @@ class ListItemService
     DescriptionRepository& descriptionRepository;
     PriorityService priorityService;
     StatusService statusService;
-    TypeService typeService;
+    // Made on first use: the catalogue is only read (or written, the first time) by the commands that need it
+    std::optional<TypeService> typeService;
     std::vector<ListItemEntity> sort(std::vector<ListItemEntity> listItems);
     std::string makeVariantId(const std::string& baseId, ListName& listName);
     bool exists(const std::string& id, ListName& listName);

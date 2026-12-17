@@ -20,6 +20,7 @@
 #include "../../List/ListService.h"
 #include "../../Serializers/ConfSerializer.h"
 #include "../../Serializers/JsonSerializer.h"
+#include "../../UseCase/TypeUseCase.h"
 #include "../Mock/MockAppInitialization.h"
 #include "../Mock/MockAppInstallation.h"
 #include <catch2/catch_test_macros.hpp>
@@ -1123,6 +1124,18 @@ TEST_CASE("SetTypeAction", "[Actions][SetType]")
         REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == "bug");
     }
 
+    SECTION("a removed type can't be set any more; the items that have it keep it")
+    {
+        Command set("set", { "chore" }, { { "to", "aaaa" } }, "set chore --to aaaa");
+        action.execute(set, listName);
+        listItemService.type().remove("chore");
+
+        Command again("set", { "chore" }, { { "to", "bbbb" } }, "set chore --to bbbb");
+        action.execute(again, listName);
+        REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == TypeService::DEFAULT_SLUG);
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "chore");
+    }
+
     SECTION("without --to, nothing changes: set {type} {ids} is refused")
     {
         Command command("set", { "feature", "aaaa", "bbbb" }, {}, "set feature aaaa bbbb");
@@ -1224,6 +1237,76 @@ TEST_CASE("Type option on edit, append and prepend", "[Actions][Type]")
         ListItemEntity item = listItemService.find("aaaa", listName);
         REQUIRE(*item.getValue() == aaaaValue);
         REQUIRE(item.getTypeSlug() == TypeService::DEFAULT_SLUG);
+    }
+
+    installation.wipe();
+}
+
+// ---------------------------------------------------------------------------
+// type list / add / remove
+// ---------------------------------------------------------------------------
+
+TEST_CASE("TypeUseCase", "[UseCase][Type]")
+{
+    IOService ioService("cli");
+    ConfSerializer confService(ioService);
+    JsonSerializer jsonService(ioService);
+    std::unique_ptr<DataSerializerInterface> storagePtr = std::make_unique<JsonSerializer>(ioService);
+    std::unique_ptr<DataSerializerInterface> configStoragePtr = std::make_unique<ConfSerializer>(ioService);
+
+    MockAppInitialization init(ioService, "_todoos_TypeUseCaseTest");
+    MockAppInstallation installation(ioService, jsonService, confService, init);
+    installation.wipe();
+    installation.make();
+
+    ConfigRepository configRepository(configStoragePtr.get(), init.getConfigFilePath());
+    ConfigRepository cacheRepository(configStoragePtr.get(), init.getCacheFilePath());
+    PriorityService priorityService;
+    StatusService statusService;
+    ConfigService configService(ioService, init, configRepository, cacheRepository);
+    ListItemRepository listItemRepository(configService, storagePtr.get(), priorityService, statusService);
+    DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+    ListItemService listItemService(
+        ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+    TypeUseCase useCase(ioService, listItemService);
+
+    SECTION("type / type list show the types; the catalogue lives in the data directory, next to list.json")
+    {
+        Command list("type", {}, {}, "type");
+        REQUIRE_NOTHROW(useCase.execute(list));
+        REQUIRE(configService.getTypesFilePath().parent_path() == configService.getAppDirPath());
+        REQUIRE(configService.getTypesFilePath().filename() == ".types.json");
+        REQUIRE(std::filesystem::exists(configService.getTypesFilePath()));
+    }
+
+    SECTION("type add {slug} {color} {name...}: the name can have spaces")
+    {
+        Command add(
+            "type", { "add", "ops", "magenta", "Run", "and", "operate" }, {}, "type add ops magenta Run and operate");
+        useCase.execute(add);
+        REQUIRE(listItemService.type().isSlugValid("ops"));
+        REQUIRE(listItemService.type().find("ops").getName() == "Run and operate");
+    }
+
+    SECTION("type add without a color, with a wrong one, or an unknown action: nothing added")
+    {
+        Command noColor("type", { "add", "ops" }, {}, "type add ops");
+        useCase.execute(noColor);
+        Command badColor("type", { "add", "ops", "orange" }, {}, "type add ops orange");
+        useCase.execute(badColor);
+        Command unknown("type", { "rename", "ops" }, {}, "type rename ops");
+        useCase.execute(unknown);
+        REQUIRE_FALSE(listItemService.type().isSlugValid("ops"));
+    }
+
+    SECTION("type remove {slug}: the type can't be given any more")
+    {
+        Command remove("type", { "remove", "external" }, {}, "type remove external");
+        useCase.execute(remove);
+        REQUIRE_FALSE(listItemService.type().isSlugValid("external"));
+        Command removeDefault("type", { "remove", "default" }, {}, "type remove default");
+        REQUIRE_NOTHROW(useCase.execute(removeDefault));
+        REQUIRE(listItemService.type().isSlugValid("default"));
     }
 
     installation.wipe();

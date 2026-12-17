@@ -178,11 +178,13 @@ TEST_CASE("ListItemEntity tests", "[ListItemEntity]")
         REQUIRE(ListItemEntity::makeVector(fromRow) == row);
     }
 
-    SECTION("setFromVector refuses an unknown type")
+    SECTION("setFromVector keeps any type, known or not; an empty one is default")
     {
         std::vector<std::string> row = { "efgh", "", "typed", "normal", "Bug", "queued", "0", "0", "10", "20" };
-        REQUIRE_THROWS_AS(ListItemEntity::setFromVector(priorityService, statusService, row, listName),
-                          std::invalid_argument);
+        REQUIRE(ListItemEntity::setFromVector(priorityService, statusService, row, listName).getTypeSlug() == "Bug");
+        row[4] = "";
+        REQUIRE(ListItemEntity::setFromVector(priorityService, statusService, row, listName).getTypeSlug() ==
+                TypeService::DEFAULT_SLUG);
     }
 
     SECTION("setFromVector refuses rows that do not have the 10-column layout")

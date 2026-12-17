@@ -44,6 +44,7 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
         CommandRegistry commandList;
         REQUIRE(commandList.isValid("set") == true);
         REQUIRE(commandList.getCommandId("set") == CommandRegistry::SET);
+        REQUIRE(commandList.getCommandId("type") == CommandRegistry::TYPE);
 
         Command setTo("set", { "bug" }, { { "to", "aaaa" } }, "set bug --to aaaa");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(setTo) == true);

@@ -131,6 +131,14 @@ ConfigService::getAppDirPath()
     return expandTilde(*configEntity.getValue());
 }
 
+std::filesystem::path
+ConfigService::getTypesFilePath()
+{
+    std::filesystem::path path = getAppDirPath() / ".types";
+    path += "." + init.getDefaultSystemExtension();
+    return path;
+}
+
 std::string
 ConfigService::getFileDataStorageType()
 {

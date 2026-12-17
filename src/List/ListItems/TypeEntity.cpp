@@ -1,10 +1,21 @@
 #include "TypeEntity.h"
+#include <algorithm>
 #include <stdexcept>
+#include <utility>
 
-const std::string&
-TypeEntity::getName() const
+// clang-format off
+const std::vector<std::string> TypeEntity::COLOR_NAMES = {
+    "RED",     "LIGHT_RED",     "GREEN", "LIGHT_GREEN", "YELLOW", "LIGHT_YELLOW", "BLUE", "LIGHT_BLUE",
+    "MAGENTA", "LIGHT_MAGENTA", "CYAN",  "LIGHT_CYAN",  "GRAY",   "LIGHT_GRAY",   "WHITE"
+};
+// clang-format on
+
+TypeEntity::TypeEntity(std::string slug, std::string name, std::string colorName, time_t deletedAt)
+  : slug(std::move(slug))
+  , name(std::move(name))
+  , colorName(std::move(colorName))
+  , deletedAt(deletedAt)
 {
-    return name;
 }
 
 const std::string&
@@ -13,10 +24,34 @@ TypeEntity::getSlug() const
     return slug;
 }
 
+const std::string&
+TypeEntity::getName() const
+{
+    return name;
+}
+
 std::string
 TypeEntity::getColor() const
 {
-    return color.empty() ? "" : TerminalStyle::getBashCode(color);
+    return colorName.empty() ? "" : TerminalStyle::getBashCode(colorName);
+}
+
+const std::string&
+TypeEntity::getColorName() const
+{
+    return colorName;
+}
+
+time_t
+TypeEntity::getDeletedAt() const
+{
+    return deletedAt;
+}
+
+bool
+TypeEntity::isDeleted() const
+{
+    return deletedAt != 0;
 }
 
 void
@@ -26,27 +61,52 @@ TypeEntity::setName(const std::string& name)
 }
 
 void
-TypeEntity::setSlug(const std::string& slug)
+TypeEntity::setColorName(const std::string& colorName)
 {
-    this->slug = slug;
+    this->colorName = colorName;
 }
 
 void
-TypeEntity::setColor(const std::string& color)
+TypeEntity::setDeletedAt(time_t deletedAt)
 {
-    this->color = color;
+    this->deletedAt = deletedAt;
+}
+
+std::string
+TypeEntity::toColorName(const std::string& input)
+{
+    std::string colorName = input;
+    std::ranges::transform(colorName, colorName.begin(), [](unsigned char c) {
+        return c == '-' ? '_' : static_cast<char>(std::toupper(c));
+    });
+
+    return std::ranges::find(COLOR_NAMES, colorName) != COLOR_NAMES.end() ? colorName : "";
+}
+
+std::string
+TypeEntity::toColorInput(const std::string& colorName)
+{
+    std::string input = colorName;
+    std::ranges::transform(
+        input, input.begin(), [](unsigned char c) { return c == '_' ? '-' : static_cast<char>(std::tolower(c)); });
+    return input;
 }
 
 TypeEntity
-TypeEntity::setFromVector(const std::vector<std::string>& item)
+TypeEntity::setFromVector(const std::vector<std::string>& row)
 {
-    if (item.size() != 3) {
-        throw std::invalid_argument("Invalid type: expected a name, a slug and a color");
+    if (row.size() != 4) {
+        throw std::invalid_argument("Invalid type: expected a slug, a name, a color and a deletion date");
+    }
+    if (row[0].empty()) {
+        throw std::invalid_argument("Invalid type: the slug is empty");
     }
 
-    TypeEntity entity;
-    entity.setName(item[0]);
-    entity.setSlug(item[1]);
-    entity.setColor(item[2]);
-    return entity;
+    return { row[0], row[1], row[2], static_cast<time_t>(std::stoll(row[3])) };
+}
+
+std::vector<std::string>
+TypeEntity::makeVector(const TypeEntity& type)
+{
+    return { type.slug, type.name, type.colorName, std::to_string(type.deletedAt) };
 }

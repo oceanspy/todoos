@@ -251,12 +251,8 @@ ListItemEntity::setFromVector(PriorityService& priorityService,
     listItemEntity.setParentId(item[1]);
     listItemEntity.setValue(item[2]);
     listItemEntity.setPriority(priorityService.getPriorityFromName(item[3]));
-    // Only a defined type is read: an unknown one makes the row invalid
-    static const TypeService typeService;
-    if (!typeService.isSlugValid(item[4])) {
-        throw std::invalid_argument("Invalid item: unknown type " + item[4]);
-    }
-    listItemEntity.setTypeSlug(item[4]);
+    // Any slug is kept, known or not: an unknown one shows in gray, it never makes the row invalid
+    listItemEntity.setTypeSlug(item[4].empty() ? TypeService::DEFAULT_SLUG : item[4]);
     listItemEntity.setStatus(statusService.getStatusFromName(item[5]));
     listItemEntity.setDueAt(std::stoi(item[6]));
     listItemEntity.setClosedAt(std::stoi(item[7]));

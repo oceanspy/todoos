@@ -264,11 +264,14 @@ takes no room in a list without described items. Its icon is set by `description
 
 ## Type
 
-| Command                  | Description                                      |
-|--------------------------|--------------------------------------------------|
-| `set {type} --to {ids}`  | Set the type of items (`-a`: their children too) |
+| Command                             | Description                                      |
+|-------------------------------------|--------------------------------------------------|
+| `set {type} --to {ids}`             | Set the type of items (`-a`: their children too) |
+| `type` / `type list`                | Show the types                                   |
+| `type add {slug} {color} [{name}]`  | Add a type                                       |
+| `type remove {slug}`                | Remove a type                                    |
 
-Types: `default` · `feature` · `bug` · `quick` · `chore` · `external`, only these. New items are `default`,
+Types: `default`, built in, plus the types of the catalogue. New items are `default`,
 unless given `-T/--type`, which `edit`, `append` and `prepend` also take (`todoos e ab12 -T bug` alone changes
 only the type); `set default --to {ids}` removes a type. `quick` is for small things done in a few
 minutes, `chore` for routine upkeep, `external` for items that wait on something outside the list (gray, like
@@ -278,7 +281,8 @@ A gray line `│` runs down from the separator (`┌───`), in its own colu
 it (`┃`, in the type color) and shows `· {name}` in italic right after its title (`· Feature`); once the item is
 completed or cancelled, both turn gray.
 
-Each type has a slug, typed in commands and kept on the items, and a name, shown after the title:
+Each type has a slug, typed in commands and kept on the items, and a name, shown after the title. The catalogue
+starts with these:
 
 | Slug       | Shown as   | Color                         |
 |------------|------------|-------------------------------|
@@ -288,6 +292,21 @@ Each type has a slug, typed in commands and kept on the items, and a name, shown
 | `quick`    | `Quick`    | light yellow                  |
 | `chore`    | `Chore`    | yellow (brown in most themes) |
 | `external` | `External` | gray                          |
+
+```
+todoos type add spike light-cyan            # shown as "· Spike"
+todoos type add ops magenta "Operations"    # the name is optional, the slug capitalized otherwise
+todoos type remove spike
+```
+
+- The slug: lowercase letters, digits and `-`, up to 20 characters. The color: `red`, `light-red`, `green`,
+  `light-green`, `yellow`, `light-yellow`, `blue`, `light-blue`, `magenta`, `light-magenta`, `cyan`, `light-cyan`,
+  `gray`, `light-gray`, `white` (terminal colors: they follow the theme).
+- `type remove` keeps the type: it can't be given any more, but the items that have it still show it. `type add`
+  with the same slug brings it back. `default` can't be removed.
+- The catalogue is `.types.json` in the data directory, next to `list.json`, so it syncs with the lists. It is
+  written with the types above the first time it is needed. An item whose type is not in the catalogue shows its
+  slug in gray.
 
 ## Deadline
 

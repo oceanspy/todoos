@@ -2213,6 +2213,23 @@ TEST_CASE("CommandAutocompleteService Tests", "[CommandAutocompleteService]")
             ids);
     }
 
+    SECTION("Autocomplete: type suggests its actions, the removable types, then the colors")
+    {
+        REQUIRE(completionOf(Command("__complete", { "type" }, {}, "__complete type")) == "list add remove\n");
+        REQUIRE(completionOf(Command("__complete", { "type", "re" }, {}, "__complete type re")) == "list add remove\n");
+        REQUIRE(completionOf(Command("__complete", { "type", "remove" }, {}, "__complete type remove")) ==
+                "feature bug quick chore external \n");
+        REQUIRE(
+            completionOf(Command("__complete", { "type", "remove", "bug" }, {}, "__complete type remove bug")).empty());
+        REQUIRE(completionOf(Command("__complete", { "type", "add" }, {}, "__complete type add")).empty());
+        const std::string colors =
+            completionOf(Command("__complete", { "type", "add", "spike" }, {}, "__complete type add spike"));
+        REQUIRE(colors.rfind("red light-red green", 0) == 0);
+        REQUIRE(completionOf(
+                    Command("__complete", { "type", "add", "spike", "cyan" }, {}, "__complete type add spike cyan"))
+                    .empty());
+    }
+
     // ---- list rules ------------------------------------------------------------------------
 
     SECTION("Autocomplete: use --when suggests the rule types until one is typed")

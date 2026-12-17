@@ -1,4 +1,5 @@
 #include "CommandAutoCompleteUseCase.h"
+#include "TypeUseCase.h"
 
 CommandAutoCompleteUseCase::CommandAutoCompleteUseCase(IOService& ioService,
                                                        CommandService& commandService,
@@ -269,6 +270,9 @@ CommandAutoCompleteUseCase::execute(Command& command, ListName& currentList)
         }
 
         return true;
+    } else if (CommandService::isCommand(firstSubCommand, "type")) {
+        autocompleteTypeCatalogue(firstSubCommand);
+        return true;
     } else if (CommandService::isCommand(firstSubCommand, "set")) {
         try {
             std::vector<ListName> listNames = { listName };
@@ -396,6 +400,37 @@ CommandAutoCompleteUseCase::autocompleteType(const Command& firstSubCommand, std
         return;
     }
     ioService.print(typeList);
+}
+
+void
+CommandAutoCompleteUseCase::autocompleteTypeCatalogue(Command typeCommand)
+{
+    // type list | type add {slug} {color} [{name}] | type remove {slug}
+    const std::string actions = TypeUseCase::ACTIONS;
+    const std::vector<std::string> arguments = typeCommand.getArguments();
+    if (arguments.empty() || (arguments.size() == 1 && !StringHelpers::containsWord(actions, arguments.at(0)))) {
+        ioService.print(actions);
+        return;
+    }
+
+    const std::string& action = arguments.at(0);
+    if (action == "remove") {
+        std::string slugs;
+        for (const std::string& slug : listItemService.type().getRemovableSlugs()) {
+            slugs += slug + " ";
+        }
+        if (arguments.size() == 1 || (arguments.size() == 2 && !StringHelpers::containsWord(slugs, arguments.at(1)))) {
+            ioService.print(slugs);
+        }
+    } else if (action == "add" && arguments.size() >= 2 &&
+               (arguments.size() == 2 || TypeEntity::toColorName(arguments.at(2)).empty()) && arguments.size() <= 3) {
+        // the slug is typed, then the color
+        std::string colors;
+        for (const std::string& colorName : TypeEntity::COLOR_NAMES) {
+            colors += TypeEntity::toColorInput(colorName) + " ";
+        }
+        ioService.print(colors);
+    }
 }
 
 void

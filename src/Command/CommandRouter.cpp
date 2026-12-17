@@ -34,6 +34,7 @@
 #include "../UseCase/StatsUseCase.h"
 #include "../UseCase/StatusUseCase.h"
 #include "../UseCase/SwitchListUseCase.h"
+#include "../UseCase/TypeUseCase.h"
 
 CommandRouter::CommandRouter(IOService& ioService,
                              HelpPrinter& help,
@@ -122,6 +123,9 @@ CommandRouter::execute(Command& command, ListName& currentList)
         case CommandRegistry::DECREASE:
             PriorityUseCase(ioService, listItemService, listService, configService, themeService)
                 .execute(command, currentList, "decrease");
+            return;
+        case CommandRegistry::TYPE:
+            TypeUseCase(ioService, listItemService).execute(command);
             return;
         case CommandRegistry::SET:
             SetTypeUseCase(ioService, listItemService, listService, themeService).execute(command, currentList);

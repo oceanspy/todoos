@@ -24,6 +24,9 @@ class ConfigService
     void remove(std::string& key);
     std::filesystem::path expandTilde(const std::string& p);
     std::filesystem::path getAppDirPath();
+    // The type catalogue, in the data directory so it syncs with the lists; stored like list.json. Hidden: a list
+    // named "types" would use types.json
+    std::filesystem::path getTypesFilePath();
     std::string getFileDataStorageType();
     std::string getDefaultSystemExtension();
     // The list saved as in use; the list a command works on is decided by CurrentList
