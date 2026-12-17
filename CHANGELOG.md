@@ -1,7 +1,7 @@
 # ToDoOs
 ## Unreleased
 - Item types: `default`, `feature`, `bug`, `quick`, `chore`, `external` (only these). `set {type} --to {ids}` sets the type (`--to` is
-  required), `add … -T/--type {type}` gives it at creation, and `edit`, `append`, `prepend` take `-T` too. A gray line `│` runs down from the
+  required; `-a` gives it to their children too, closed ones included), `add … -T/--type {type}` gives it at creation (with `-C`, the attached items take it too, otherwise they keep the type of their source item), and `edit`, `append`, `prepend` take `-T` too. A gray line `│` runs down from the
   separator (`┌───`), in its own column before the ids (titles are one column narrower); a typed item thickens
   it (`┃`, in the type color, gray once closed) and shows its name in italic right after its title (`· Feature`).
   A type has a slug (`feature`, used in commands) and a name (`Feature`, shown).

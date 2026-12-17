@@ -151,7 +151,7 @@ todoos [flags] [options] <command> [args]
 | `-d/--described`         | Filter/include items with descriptions | `add`, `show`, `find`, `clean`               |
 | `-f/--force`             | Force the action                       | `remove`, `move`, `copy`, `attach`, `detach`, `empty` |
 | `-F/--force-permanently` | Delete for good (no restore)           | `remove`, `empty`                            |
-| `-a/--attached`          | Include child items                    | `archive`, `clean`                           |
+| `-a/--attached`          | Include child items                    | `archive`, `clean`, status commands, `set`   |
 | `-Q/--no-quit`           | Keep app alive after command           |                                              |
 
 ## Options
@@ -168,7 +168,7 @@ todoos [flags] [options] <command> [args]
 | `-i/--id {id}`         | Id of the new item for `add`       |
 | `-T/--type {type}`     | Type for `add`, `edit`, `append`, `prepend` |
 | `-t/--to {ids}`        | Items whose type `set` changes     |
-| `-C/--create-attached-from-list {list}` | `add`: attach one child per open top-level item of `{list}` |
+| `-C/--create-attached-from-list {list}` | `add`: attach one child per open top-level item of `{list}` (it keeps that item's priority and type; `-T` sets the type of all) |
 
 ## Lists
 
@@ -264,9 +264,9 @@ takes no room in a list without described items. Its icon is set by `description
 
 ## Type
 
-| Command                  | Description              |
-|--------------------------|--------------------------|
-| `set {type} --to {ids}`  | Set the type of items    |
+| Command                  | Description                                      |
+|--------------------------|--------------------------------------------------|
+| `set {type} --to {ids}`  | Set the type of items (`-a`: their children too) |
 
 Types: `default` · `feature` · `bug` · `quick` · `chore` · `external`, only these. New items are `default`,
 unless given `-T/--type`, which `edit`, `append` and `prepend` also take (`todoos e ab12 -T bug` alone changes

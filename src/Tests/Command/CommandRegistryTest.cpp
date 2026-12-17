@@ -47,6 +47,8 @@ TEST_CASE("CommandRegistry Tests", "[CommandRegistry]")
 
         Command setTo("set", { "bug" }, { { "to", "aaaa" } }, "set bug --to aaaa");
         REQUIRE(CommandRegistry::isCommandValidWithOptions(setTo) == true);
+        Command setAttached("set", { "bug" }, { { "attached", "" } }, "set bug -a");
+        REQUIRE(CommandRegistry::isCommandValidWithOptions(setAttached) == true);
 
         for (const std::string name : { "add", "a" }) {
             Command addType(name, { "new" }, { { "type", "bug" } }, name + " new --type bug");

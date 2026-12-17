@@ -452,6 +452,20 @@ TEST_CASE("ListItemServiceTest", "[ListItemService]")
         REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "bug");
     }
 
+    SECTION("getChildIdsFollowingType: every child without the type, closed ones included")
+    {
+        listItemService.attach("bbbb", "aaaa", listName);
+        std::string completed = "completed";
+        listItemService.setStatus("bbbb", listName, &completed);
+
+        REQUIRE(listItemService.getChildIdsFollowingType("aaaa", listName, "bug") ==
+                std::vector<std::string>{ "bbbb" });
+        listItemService.setType("bbbb", listName, "bug");
+        REQUIRE(listItemService.getChildIdsFollowingType("aaaa", listName, "bug").empty());
+        REQUIRE(listItemService.getChildIdsFollowingType("bbbb", listName, "bug").empty());
+        REQUIRE_THROWS(listItemService.getChildIdsFollowingType("zzzz", listName, "bug"));
+    }
+
     SECTION("updateType: writes only a different type, refuses an unknown one")
     {
         REQUIRE_THROWS_AS(listItemService.updateType("aaaa", listName, "task"), std::invalid_argument);

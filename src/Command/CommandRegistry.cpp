@@ -237,7 +237,8 @@ CommandRegistry::isCommandValidWithOptions(Command& command)
         } else if (option.first == "attached") {
             const std::string name = CommandShortcut::getCommandName(command.getName());
             if (name == "clean" || name == "archive" || name == "status" || name == "queue" || name == "start" ||
-                name == "triage" || name == "pause" || name == "block" || name == "complete" || name == "cancel") {
+                name == "triage" || name == "pause" || name == "block" || name == "complete" || name == "cancel" ||
+                name == "set") {
                 return true;
             }
         } else if (option.first == "force") {

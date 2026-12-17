@@ -707,6 +707,50 @@ TEST_CASE("AddItemAction controller", "[CommandRouter][AddItemAction]")
         installation.make();
     }
 
+    SECTION("add --create-attached-from-list: the children take --type, otherwise the type of their source item")
+    {
+        ConfigService configService(ioService, init, configRepository, cacheRepository);
+        ListItemRepository listItemRepository(
+            configService, fileDataStorageServicePtr.get(), priorityService, statusService);
+        DescriptionRepository descriptionRepository(configService.getDescriptionsDirPath());
+        ListItemService listItemService(
+            ioService, configService, listItemRepository, descriptionRepository, priorityService, statusService);
+        ListRepository listRepository(configService, fileDataStorageServicePtr.get());
+        ListService listService(ioService, configService, listRepository, bus);
+        AddItemAction actions(ioService, commandService, listItemService, listService);
+
+        // Source list: cccc "test 1" becomes a bug, dddd "test 2" stays default
+        ListName sourceListName = listService.createListName("tempList2Name");
+        listItemService.setType("cccc", sourceListName, "bug");
+
+        Command withoutType = Command(
+            "add", { "example" }, { { "create-attached-from-list", "tempList2Name" } }, "add example -C tempList2Name");
+        ListName listName = CurrentList(configService).determine(withoutType);
+        std::string id = actions.execute(withoutType, listName);
+        std::map<std::string, std::string> typeByValue;
+        for (const ListItemEntity& child : listItemService.getChildren(id, listName)) {
+            typeByValue[*child.getValue()] = child.getTypeSlug();
+        }
+        REQUIRE(listItemService.find(id, listName).getTypeSlug() == TypeService::DEFAULT_SLUG);
+        REQUIRE(typeByValue["test 1"] == "bug");
+        REQUIRE(typeByValue["test 2"] == TypeService::DEFAULT_SLUG);
+
+        Command withType = Command("add",
+                                   { "example" },
+                                   { { "create-attached-from-list", "tempList2Name" }, { "type", "feature" } },
+                                   "add example -C tempList2Name -T feature");
+        id = actions.execute(withType, listName);
+        REQUIRE(listItemService.find(id, listName).getTypeSlug() == "feature");
+        const std::vector<ListItemEntity> children = listItemService.getChildren(id, listName);
+        REQUIRE(children.size() == 2);
+        for (const ListItemEntity& child : children) {
+            REQUIRE(child.getTypeSlug() == "feature");
+        }
+
+        installation.wipe();
+        installation.make();
+    }
+
     SECTION("add --create-attached-from-list adds nothing with an unknown list or with --to")
     {
         Command unknownCommand =

@@ -113,8 +113,10 @@ AddItemAction::execute(Command& command, ListName& listName)
     long attachedCount = 0;
     for (const ListItemEntity& sourceItem : sourceItems) {
         const std::string sourcePriority = *sourceItem.priority()->getName();
+        // The child takes the --type given, otherwise the type of its source item (as it takes its priority)
+        const std::string childTypeSlug = command.hasOption("type") ? typeSlug : sourceItem.getTypeSlug();
         try {
-            listItemService.add(listName, *sourceItem.getValue(), &sourcePriority, nullptr, 0, id);
+            listItemService.add(listName, *sourceItem.getValue(), &sourcePriority, nullptr, 0, id, "", childTypeSlug);
             attachedCount++;
         } catch (std::exception& e) {
             ioService.br();

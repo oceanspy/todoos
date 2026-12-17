@@ -115,6 +115,11 @@ class ListItemService
     std::vector<std::string> getChildIdsFollowingStatus(const std::string& parentId,
                                                         ListName& listName,
                                                         const StatusEntity& targetStatus);
+    // Ids of the children of `parentId` that follow it to `typeSlug` (set {type} --attached): every child, closed
+    // ones included (a type says what the item is, not where it stands), that does not have the type yet.
+    std::vector<std::string> getChildIdsFollowingType(const std::string& parentId,
+                                                      ListName& listName,
+                                                      const std::string& typeSlug);
     bool isParent(const std::string& id, ListName& listName);
     // An item already attached to another parent is only re-attached with force
     void attach(const std::string& id, const std::string& parentId, ListName& listName, bool force = false);

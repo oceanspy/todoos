@@ -35,13 +35,40 @@ SetTypeAction::execute(Command& command, ListName& listName)
         }
     }
 
+    const bool withAttachedItems = command.hasOption("attached");
+    // An id handled once (listed, or as the child of a listed parent) is not handled again
+    std::vector<std::string> doneIds;
+
     ioService.br();
     for (const std::string& id : ids) {
+        if (std::ranges::find(doneIds, id) != doneIds.end()) {
+            continue;
+        }
+        doneIds.push_back(id);
+
+        // With --attached, the children follow it, even when the item itself already has the type
+        std::vector<std::string> childIds;
         try {
+            if (withAttachedItems) {
+                childIds = listItemService.getChildIdsFollowingType(id, listName, typeSlug);
+            }
             listItemService.setType(id, listName, typeSlug);
             ioService.success("Type of: " + id + " set to " + typeSlug + ".");
         } catch (std::exception& e) {
             ioService.error(e.what());
+        }
+
+        for (const std::string& childId : childIds) {
+            if (std::ranges::find(doneIds, childId) != doneIds.end()) {
+                continue;
+            }
+            doneIds.push_back(childId);
+            try {
+                listItemService.setType(childId, listName, typeSlug);
+                ioService.success("Type of: " + childId + " (child of " + id + ") set to " + typeSlug + ".");
+            } catch (std::exception& e) {
+                ioService.error(e.what());
+            }
         }
     }
     ioService.br();

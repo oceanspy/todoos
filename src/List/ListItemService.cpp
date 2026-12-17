@@ -1171,6 +1171,21 @@ ListItemService::getChildIdsFollowingStatus(const std::string& parentId,
     return childIds;
 }
 
+std::vector<std::string>
+ListItemService::getChildIdsFollowingType(const std::string& parentId, ListName& listName, const std::string& typeSlug)
+{
+    find(parentId, listName); // throws when the parent does not exist
+
+    std::vector<std::string> childIds;
+    for (const ListItemEntity& child : getChildren(parentId, listName)) {
+        if (child.getTypeSlug() != typeSlug) {
+            childIds.push_back(*child.getId());
+        }
+    }
+
+    return childIds;
+}
+
 bool
 ListItemService::isParent(const std::string& id, ListName& listName)
 {

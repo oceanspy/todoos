@@ -1102,6 +1102,27 @@ TEST_CASE("SetTypeAction", "[Actions][SetType]")
         REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == "bug");
     }
 
+    SECTION("set {type} --to {id} -a gives the type to the children too; without -a they keep theirs")
+    {
+        listItemService.attach("bbbb", "aaaa", listName);
+
+        Command alone("set", { "feature" }, { { "to", "aaaa" } }, "set feature --to aaaa");
+        action.execute(alone, listName);
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "feature");
+        REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == TypeService::DEFAULT_SLUG);
+
+        // the parent already has the type: its children still follow
+        Command attached("set", { "feature" }, { { "to", "aaaa" }, { "attached", "" } }, "set feature --to aaaa -a");
+        action.execute(attached, listName);
+        REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == "feature");
+
+        // a child listed next to its parent is handled once
+        Command both("set", { "bug", "bbbb" }, { { "to", "aaaa" }, { "attached", "" } }, "set bug --to aaaa bbbb -a");
+        action.execute(both, listName);
+        REQUIRE(listItemService.find("aaaa", listName).getTypeSlug() == "bug");
+        REQUIRE(listItemService.find("bbbb", listName).getTypeSlug() == "bug");
+    }
+
     SECTION("without --to, nothing changes: set {type} {ids} is refused")
     {
         Command command("set", { "feature", "aaaa", "bbbb" }, {}, "set feature aaaa bbbb");
